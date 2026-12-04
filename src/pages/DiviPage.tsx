@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Icon } from '../components/Icon'
+import { markProgress } from '../lib/projectHome'
 import { StarterPackTab } from '../components/divi/StarterPack'
 import { EmptyState, PageHeader, PageTabs } from '../components/shell/Page'
 import { Button } from '../components/tremor/Button'
@@ -265,7 +266,7 @@ function ImportTab({ sys, source }: { sys: NonNullable<ReturnType<typeof useDesi
       )}
 
       <div className="row wrap">
-        <button className="btn btn-primary" onClick={() => downloadText(json, `${slug}-divi5-import.json`, 'application/json')}>
+        <button className="btn btn-primary" onClick={() => (downloadText(json, `${slug}-divi5-import.json`, 'application/json'), markProgress('diviImport'))}>
           <Icon name="download" size={16} /> Download Divi 5 import file
         </button>
         <button className="btn" onClick={() => setShowAll((s) => !s)}>

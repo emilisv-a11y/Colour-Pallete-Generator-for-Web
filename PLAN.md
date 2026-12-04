@@ -150,5 +150,5 @@ Tech: Tremor's current components are copy-paste (`tremorlabs/tremor` on GitHub,
 
 - [x] **Phase 1 · foundation + app frame:** Tailwind v4, Inter (self-hosted), Tremor tokens for the old variables (all pages pick up the look), left sidebar with project switcher at the top (Tremor dashboard layout; drawer on phones), dialogs, toasts, menus, buttons, sign-in screen.
 - [x] **Phase 2 · main tools:** Generator, Design system, Divi 5, Contrast, Library rebuilt with Tremor components; one timeline of saves per project (sessions + autosave + design-system versions); Divi starter pack ZIP (import file, CSS, Theme Builder, chosen pages + numbered import guide).
-- [ ] **Phase 3 · project dashboard:** project home with cards and charts (palette, fonts, accessibility, Divi files, checklist, handoff); guided first steps (Palette → Design system → Divi).
+- [x] **Phase 3 · project dashboard:** project home with cards and charts (palette, fonts, accessibility, Divi files, checklist, handoff); guided first steps (Palette → Design system → Divi).
 - [ ] **Phase 4 · other tools + clean-up:** Explore, Image, Gradient, Mesh, Visualizer, Collage, Tailwind, Text on image, Logo, Brand assets, Starter kits, Brand kit, Account; remove the legacy stylesheet.

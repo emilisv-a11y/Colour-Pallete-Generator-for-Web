@@ -3,6 +3,7 @@ import {
   RiBox3Line,
   RiBubbleChartLine,
   RiCompass3Line,
+  RiDashboardLine,
   RiContrast2Line,
   RiDropLine,
   RiFolder3Line,
@@ -27,6 +28,7 @@ export const NAV_GROUPS: { label: string | null; items: NavItem[] }[] = [
   {
     label: null,
     items: [
+      { to: '/home', label: 'Overview', icon: RiDashboardLine },
       { to: '/generate', label: 'Generator', icon: RiPaletteLine },
       { to: '/explore', label: 'Explore', icon: RiCompass3Line },
       { to: '/visualize', label: 'Visualizer', icon: RiLayoutMasonryLine },

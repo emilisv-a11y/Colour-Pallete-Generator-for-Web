@@ -5,6 +5,7 @@ import { FULL_PAGES } from '../../data/diviSections'
 import { DEFAULT_DIVI_OPTIONS, type DiviExport, type DiviOptions } from '../../lib/divi'
 import { downloadBlob } from '../../lib/exports'
 import { placeholderImages } from '../../lib/placeholders'
+import { markProgress } from '../../lib/projectHome'
 import { DEFAULT_DARK, DEFAULT_PACK, FOOTERS, HEADERS, packPaths, pagePlaceholders, starterPackFiles, zipPack, type PackLang, type StarterPackOptions } from '../../lib/starterPack'
 import type { DesignSystem } from '../../lib/system'
 import { Icon } from '../Icon'
@@ -65,6 +66,7 @@ export function StarterPackTab({ sys, source }: { sys: DesignSystem; source: Div
       }
       const { blob, name } = zipPack(sys, files)
       downloadBlob(blob, name)
+      markProgress('starterPack')
       toast('Starter pack downloaded')
     } finally {
       setBusy('')
