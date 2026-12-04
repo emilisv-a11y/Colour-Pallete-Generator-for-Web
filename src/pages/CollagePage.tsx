@@ -127,6 +127,7 @@ export default function CollagePage() {
   const [labels, setLabels] = useState(true)
   const [source, setSource] = useState<'generator' | 'images'>('generator')
   const [extracted, setExtracted] = useState<string[]>([])
+  const [busy, setBusy] = useState(false)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const fileRef = useRef<HTMLInputElement>(null)
   const palette = source === 'images' && extracted.length ? extracted : state.present.map((s) => s.hex)
@@ -172,13 +173,20 @@ export default function CollagePage() {
   }
 
   const exportPng = () => {
-    const c = document.createElement('canvas')
-    c.width = R.w * 2
-    c.height = R.h * 2
-    const ctx = c.getContext('2d')!
-    ctx.scale(2, 2)
-    render(ctx, opts)
-    c.toBlob((b) => b && downloadBlob(b, `moodboard-${ratio.replace(':', 'x')}.png`), 'image/png')
+    setBusy(true)
+    // let the button show "Preparing…" before the (slow) 2× render and PNG encoding
+    setTimeout(() => {
+      const c = document.createElement('canvas')
+      c.width = R.w * 2
+      c.height = R.h * 2
+      const ctx = c.getContext('2d')!
+      ctx.scale(2, 2)
+      render(ctx, opts)
+      c.toBlob((b) => {
+        if (b) downloadBlob(b, `moodboard-${ratio.replace(':', 'x')}.png`)
+        setBusy(false)
+      }, 'image/png')
+    }, 30)
   }
 
   return (
@@ -285,8 +293,8 @@ export default function CollagePage() {
           <label className="row">
             <input type="checkbox" checked={labels} onChange={(e) => setLabels(e.target.checked)} /> Show colour codes
           </label>
-          <button className="btn btn-dark" onClick={exportPng}>
-            <Icon name="download" size={16} /> Download PNG
+          <button className="btn btn-dark" onClick={exportPng} disabled={busy}>
+            <Icon name="download" size={16} /> {busy ? 'Preparing…' : 'Download PNG'}
           </button>
         </aside>
       </div>
