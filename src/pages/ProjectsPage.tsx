@@ -43,7 +43,7 @@ export default function ProjectsPage() {
       <header className="page-head row space-between wrap">
         <div>
           <h1>Projects</h1>
-          <p className="muted">One project per client: its own design system, palettes, sessions and Divi settings. Switch projects from the header.</p>
+          <p className="muted">One project per client: its own design system, palettes, sessions and Divi settings. Switch projects at the top of the sidebar.</p>
         </div>
         <button className="btn btn-primary" onClick={() => setEditing('new')}>
           <Icon name="plus" size={16} /> New project

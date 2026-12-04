@@ -73,7 +73,7 @@ export default function GeneratorPage() {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement
       if (t.closest('input, textarea, select, [contenteditable]')) return
-      if (document.querySelector('.modal-backdrop, .popover')) return
+      if (document.querySelector('[role=dialog], .popover')) return
       const mod = e.ctrlKey || e.metaKey
       if (e.code === 'Space' && !mod) {
         e.preventDefault()

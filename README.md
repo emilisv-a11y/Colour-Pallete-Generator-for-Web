@@ -74,7 +74,7 @@ The full feature roadmap is in [PLAN.md](./PLAN.md).
 
 ## Client projects & handoff
 
-- **Projects:** one per client, each with its own design system, palettes, sessions and Divi settings, plus client name, website, notes and status. Switch projects from the header; manage them on the Projects page (duplicate, archive, delete).
+- **Projects:** one per client, each with its own design system, palettes, sessions and Divi settings, plus client name, website, notes and status. Switch projects at the top of the sidebar; manage them on the Projects page (duplicate, archive, delete).
 - **Handoff ZIP:** one download per project for the client or developer, in English or Lithuanian: a README with Divi install steps, standalone brand guidelines (open in a browser, print to PDF), palette files (PDF, Adobe ASE, GIMP, PNG, SVG), design tokens, fluid typography, Divi 5 import file + CSS + section plan, and self-hosted fonts. Choose what to include and see the size first.
 
 ## Server features (your own domain on Hostinger)
@@ -92,8 +92,8 @@ Data is stored in the browser's `localStorage`. The data shapes are plain JSON s
 
 ## Quality of life
 
-- **Works on phones and tablets:** below laptop width the header shows one Menu button (with the current page name) that opens every page and tool; changes sync to your team as soon as you leave the tab.
-- **Command palette:** press Ctrl + K (⌘ + K on a Mac) or the search icon in the header to jump to any tool, run an action (new palette, version history, backup, theme, new project, starter kits) or switch project.
+- **Works on phones and tablets:** below laptop width a slim top bar shows the page name and a Menu button that slides in the sidebar with every page and tool; changes sync to your team as soon as you leave the tab.
+- **Command palette:** press Ctrl + K (⌘ + K on a Mac) or the search box in the sidebar to jump to any tool, run an action (new palette, version history, backup, theme, new project, starter kits) or switch project.
 - **Installable app:** the site can be installed from the browser (Chrome/Edge: install icon in the address bar; Safari: Share → Add to Dock / Home Screen) and opens offline after the first visit. The PHP API is never cached, so sign-in, sync and review links always use live data.
 
 ## Development

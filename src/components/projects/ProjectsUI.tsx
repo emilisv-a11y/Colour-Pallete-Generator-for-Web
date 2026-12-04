@@ -21,11 +21,11 @@ import {
   type ProjectStatus,
 } from '../../lib/projects'
 import { defaultWeights, fetchPlan, fetchSizes, formatBytes, type FontFile } from '../../lib/selfHost'
-import { getSessions, getSystem, setActiveSessionId, setSystem, useStorageVersion, type Session } from '../../lib/storage'
+import { getSessions, getSystem, setActiveSessionId, setSystem, type Session } from '../../lib/storage'
 import { useGenerator } from '../../state/GeneratorContext'
 import { freshSnapshot } from '../../state/palette'
 import { Icon } from '../Icon'
-import { Modal, Popover, Segmented, useToast } from '../ui'
+import { Modal, Segmented, useToast } from '../ui'
 
 /**
  * Switch projects, loading the target's working state. A project without one (e.g. made on another
@@ -150,73 +150,6 @@ export function ProjectModal({ project, onClose }: { project?: Project; onClose:
   )
 }
 
-/* ---------- header switcher ---------- */
-
-export function ProjectSwitcher() {
-  useStorageVersion()
-  const navigate = useNavigate()
-  const switchTo = useSwitchProject()
-  const [open, setOpen] = useState(false)
-  const [creating, setCreating] = useState(false)
-  const activeId = getActiveProjectId()
-  const list = getProjectList()
-  const active = list.find((p) => p.id === activeId)
-  const visible = list.filter((p) => !p.archived).sort((a, b) => b.updatedAt - a.updatedAt)
-  return (
-    <div className="pop-anchor">
-      <button className="project-switch" onClick={() => setOpen((o) => !o)} aria-haspopup="menu" aria-expanded={open} title="Switch client project">
-        <Icon name="folder" size={16} />
-        <span className="project-switch-name">{active?.name ?? 'Projects'}</span>
-        <Icon name="chevronDown" size={14} />
-      </button>
-      {open && (
-        <Popover onClose={() => setOpen(false)} className="project-menu">
-          <span className="field-label">Projects</span>
-          {visible.map((p) => (
-            <button
-              key={p.id}
-              role="menuitemradio"
-              aria-checked={p.id === activeId}
-              className={`project-item ${p.id === activeId ? 'on' : ''}`}
-              onClick={() => {
-                switchTo(p.id)
-                setOpen(false)
-              }}
-            >
-              <span className={`status-dot s-${p.status}`} />
-              <span className="grow">
-                <strong>{p.name}</strong>
-                {p.client && <span className="muted small"> · {p.client}</span>}
-              </span>
-              {p.id === activeId && <Icon name="check" size={14} />}
-            </button>
-          ))}
-          <div className="project-menu-foot">
-            <button
-              className="btn btn-small"
-              onClick={() => {
-                setOpen(false)
-                setCreating(true)
-              }}
-            >
-              <Icon name="plus" size={14} /> New project
-            </button>
-            <button
-              className="btn btn-small"
-              onClick={() => {
-                setOpen(false)
-                navigate('/projects')
-              }}
-            >
-              Manage projects
-            </button>
-          </div>
-        </Popover>
-      )}
-      {creating && <ProjectModal onClose={() => setCreating(false)} />}
-    </div>
-  )
-}
 
 /* ---------- handoff ---------- */
 

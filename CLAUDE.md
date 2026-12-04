@@ -26,7 +26,8 @@ A colour palette and design-system platform for web design, with extra tools for
 | D · Quality of life | Version history, command palette (Ctrl/⌘+K), installable app (PWA), colour-blindness view | live |
 | Layout library v2 | 27 sections in 5 groups, 6 full pages, placeholder pictures, 2 headers + 2 footers | live |
 | Layouts v3 | 46 sections in 9 groups, 13 full pages, Shop/Video modules, large iframe preview, hover/focus states, rem units, gradient stops linked to global colours | live |
-| Projects | Client projects (header switcher, `/projects`) + handoff ZIP (EN/LT) | live |
+| Redesign (Tremor) | Phase 1 built 04/12/2026: Tailwind v4 + Tremor components, left sidebar, new dialogs/sign-in. Phases 2–4 in `PLAN.md` | phase 1 on branch, awaiting review |
+| Projects | Client projects (sidebar switcher, `/projects`) + handoff ZIP (EN/LT) | live |
 | Backend | PHP/MySQL API on Hostinger Business: sign-in, team, sync, client review links (`#/review/<token>`) | **live at https://webtools.emilisvastakas.co.uk** (setup done; files in `public_html/webtools`). The whole app is behind a sign-in screen there (`LoginGate`). |
 
 The full roadmap and checklist are in `PLAN.md`; the feature list is in `README.md`.
@@ -84,12 +85,14 @@ Hosting: Hostinger via `.github/workflows/deploy-hostinger.yml` (FTP upload on e
 - `vite preview` proxies `/api` like dev, so to test the no-server (GitHub Pages) case serve `dist/` with `python3 -m http.server`.
 - Local full stack: a fresh container has PHP but no MariaDB: `apt-get install -y mariadb-server php-mysql` first. Then `server/dev/start.sh` (MariaDB + `php -S` with `server/dev/router.php` mimicking .htaccess; `npm run dev` proxies `/api`). `node server/dev/api-test.mjs` needs an empty DB.
 - `src/lib/imageText.ts`: per-pixel text-on-image contrast, overlays (solid / scrim with hold / box), `findOpacity`.
-- Pages are in `src/pages/*`; the less-used ones are lazy-loaded in `App.tsx`. Tools live under the "Tools" dropdown (`MORE` list in `App.tsx`). Below 1260px the link row is replaced by `MobileMenu` (one "Menu" button + full-width panel with `MAIN` + `MORE`); add new pages to both lists.
+- Pages are in `src/pages/*`; the less-used ones are lazy-loaded in `App.tsx`.
+- **App frame (Tremor redesign):** `components/shell/AppShell.tsx` = left sidebar (`aside.app-sidebar`, from `lg`/1024px) with brand, project switcher (`.sb-project`, Tremor DropdownMenu), search (`.sb-search`, fires `d5wt:command-palette`), nav, collapsible Tools, theme switch (radios "System/Light/Dark theme") and account menu (`.sb-account`); below 1024px a top bar (`.app-topbar`) with `.sb-menu-btn` opens the same sidebar in a Tremor Drawer. Add new pages to `NAV_GROUPS` or `TOOLS` in `components/shell/nav.ts` (and `lib/commands.ts`). `Modal` in `components/ui.tsx` wraps the Tremor Dialog (Radix: Esc, focus trap, `[role=dialog]`).
+- **Styling:** `src/styles.css` sets `@layer theme, base, legacy, components, utilities`, imports Tailwind v4, self-hosted Inter/JetBrains Mono (@fontsource) and the old `index.css` as `layer(legacy)`, so Tailwind utilities beat old rules. `@theme` adds the `brand-50…950` scale (#ff5a36 at 500; buttons use 600/700 for 4.5:1) and Tremor animations; `dark:` follows `[data-theme=dark]` or the system setting. `src/components/tremor/` holds Tremor Raw components (copied from github.com/tremorlabs/tremor, Apache 2.0, `blue-`→`brand-`); their variant exports add 4 oxlint `only-export-components` warnings (accepted). Don't reuse old class names on new elements: legacy rules still apply to properties utilities don't set (`.project-switch` once squashed the new switcher, hence the `sb-*` prefix).
 
 ## Conventions and gotchas (learned the hard way)
 
 - **Sticky bars inside `.app-main` use `top: 0`.** A negative `top` (once `-28px` on `.system-tabs`) pins part of the bar above the scroll area, so it looks hidden behind the header.
-- **Header width:** with the account avatar and a long project name the desktop link row needs ~1250px, so below 1260px `MobileMenu` replaces it. Test the header with a stand-in avatar when no backend runs (`.account-btn` only exists when signed in).
+- **Sidebar:** test the signed-in state with a mocked API (`page.route('**/api/**')` answering `health` + `auth/me`); `.sb-account` only exists when signed in. Tremor's password field has a show-password button, so `getByLabel('Password')` is ambiguous: use `#signin-password`.
 - **Samples painted in brand colours must set their own text colour.** The app has a dark mode; a box with a light token background (`light.surface`) and inherited text turns white-on-white. Set `color` from the same mode's tokens (brand kit shadows, buttons, mode cards).
 - **Type previews use the real fluid value** (`fontSize: t.css`), never a px cap, or the steps above the cap look identical.
 - **`.page > section` only.** A generic `.page section` style once broke grid layouts inside previews. Keep page-level selectors scoped to direct children, and use `<div>` inside templates.

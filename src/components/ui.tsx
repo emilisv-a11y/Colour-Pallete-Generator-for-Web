@@ -2,6 +2,8 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { HexColorPicker } from 'react-colorful'
 import { normalizeHex } from '../lib/color'
 import { Icon } from './Icon'
+import { Dialog, DialogClose, DialogContent, DialogTitle } from './tremor/Dialog'
+import { cx } from './tremor/utils'
 
 /* ---------- Toasts ---------- */
 
@@ -50,7 +52,7 @@ export function useCopy() {
   )
 }
 
-/* ---------- Modal ---------- */
+/* ---------- Modal (Tremor Dialog on Radix: focus trap, Escape, click outside) ---------- */
 
 export function Modal({
   title,
@@ -66,31 +68,33 @@ export function Modal({
   footer?: ReactNode
 }) {
   const ref = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
-    }
-    window.addEventListener('keydown', onKey)
-    const prev = document.activeElement as HTMLElement | null
-    ref.current?.querySelector<HTMLElement>('input, select, textarea, button:not(.modal-close)')?.focus()
-    return () => {
-      window.removeEventListener('keydown', onKey)
-      prev?.focus?.()
-    }
-  }, [onClose])
   return (
-    <div className="modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className={`modal ${wide ? 'modal-wide' : ''}`} role="dialog" aria-modal="true" aria-label={title} ref={ref}>
-        <header className="modal-head">
-          <h2>{title}</h2>
-          <button className="icon-btn modal-close" onClick={onClose} aria-label="Close">
-            <Icon name="x" />
-          </button>
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent
+        ref={ref}
+        aria-describedby={undefined}
+        className={cx('modal flex max-h-[calc(100dvh-32px)] flex-col gap-0 overflow-hidden p-0', wide ? 'max-w-3xl' : 'max-w-lg')}
+        // like before: focus the first field, not the close button
+        onOpenAutoFocus={(e) => {
+          const first = ref.current?.querySelector<HTMLElement>('.modal-body input, .modal-body select, .modal-body textarea, .modal-body button, .modal-foot button')
+          if (first) {
+            e.preventDefault()
+            first.focus()
+          }
+        }}
+      >
+        <header className="flex items-center justify-between gap-4 px-6 pt-5 pb-1">
+          <DialogTitle className="text-base font-semibold">{title}</DialogTitle>
+          <DialogClose asChild>
+            <button type="button" className="icon-btn modal-close -mr-2" aria-label="Close">
+              <Icon name="x" />
+            </button>
+          </DialogClose>
         </header>
-        <div className="modal-body">{children}</div>
-        {footer && <footer className="modal-foot">{footer}</footer>}
-      </div>
-    </div>
+        <div className="modal-body flex flex-col gap-4 overflow-auto px-6 pt-3 pb-6">{children}</div>
+        {footer && <footer className="modal-foot flex justify-end gap-2 border-t border-gray-200 px-6 py-3 dark:border-gray-800">{footer}</footer>}
+      </DialogContent>
+    </Dialog>
   )
 }
 

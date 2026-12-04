@@ -57,7 +57,7 @@ await m.evaluate(() => document.querySelector('.app-main').scrollWidth)
 
 ## Sign-in screen checks (own domain behaviour)
 
-Run the local full stack, then: open any route and expect `text=Sign in to open the tool` with no `.app-header`; a wrong password shows `.form-error`; after signing in the requested route opens and survives a reload; avatar (`.account-btn`) → `.account-menu >> text=Sign out` returns to the sign-in screen; `#/review/<token>` opens without signing in.
+Run the local full stack, then: open any route and expect `text=Sign in to open the tool` with no `.app-sidebar`; a wrong password shows `.form-error`; after signing in the requested route opens and survives a reload; account button (`.sb-account`) → menu item `Sign out` returns to the sign-in screen; `#/review/<token>` opens without signing in.
 
 ## Service worker (installable app)
 
@@ -78,7 +78,7 @@ Production builds register `sw.js`. A fresh Playwright context starts with no ca
 - Seed first with a starter kit (`#/starters` → "Start a project"), or many tabs show empty states.
 - Montage screenshots with Pillow into contact sheets (one PNG per page group) so they can be read in a few images.
 - Logic probes beat screenshots for maths: a throwaway `src/lib/__tests__/zz-probe.test.ts` looping over `STARTER_KITS` + a few hundred seeded random palettes (`checkPairs` in both modes; `buildDiviImport` → `findBrokenRefs`, re-import ids, `readDiviSite` read-back). Delete it afterwards and turn real findings into a proper test.
-- Header/nav: check `.app-header` `scrollWidth <= clientWidth` at 360, 390, 768, 1024, 1200, 1259/1261 and 1400, open `.mobile-nav-btn`, click a link, and check it closes on Esc and outside click.
+- App frame: from 1024px the sidebar (`aside.app-sidebar`) shows; below it `.app-topbar` with `.sb-menu-btn` opens a drawer (`[role=dialog]`); click a nav link and check the drawer closes, and Esc closes it. Check `.app-main` `scrollWidth` at 390 and 1023/1025. Dialogs are Radix: wait for `[role=dialog]`, Esc closes, focus starts in the first field.
 - Sticky bars: scroll `.app-main` and compare the bar's `getBoundingClientRect().top` with `.app-main`'s top (must be ≥).
 
 ## Selector pitfalls seen here
