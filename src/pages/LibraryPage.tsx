@@ -24,7 +24,8 @@ import {
   type SavedPalette,
 } from '../lib/storage'
 import { useGenerator } from '../state/GeneratorContext'
-import { getActiveProject, getActiveProjectId, syncActive } from '../lib/projects'
+import { getActiveProject, getActiveProjectId, getProjectList, syncActive } from '../lib/projects'
+import { useSwitchProject } from '../components/projects/ProjectsUI'
 
 export default function LibraryPage() {
   useStorageVersion()
@@ -32,6 +33,7 @@ export default function LibraryPage() {
   const toast = useToast()
   const copy = useCopy()
   const gen = useGenerator()
+  const switchTo = useSwitchProject()
   const [tab, setTab] = useState<'palettes' | 'colors' | 'sessions'>('palettes')
   const [project, setProject] = useState('')
   const [scope, setScope] = useState<'project' | 'all'>('project')
@@ -219,7 +221,12 @@ export default function LibraryPage() {
                   <button
                     className="btn btn-small btn-primary"
                     onClick={() => {
-                      if (s.id !== activeId && !confirm(`Load “${s.name}”? Your current working palette and history will be replaced.`)) return
+                      // a session from another project opens in that project, so each project keeps its own work
+                      const owner = s.projectId && s.projectId !== getActiveProjectId() ? getProjectList().find((p) => p.id === s.projectId) : undefined
+                      if (owner) {
+                        if (!confirm(`“${s.name}” belongs to the project “${owner.name}”. Switch to that project and load it? Your current project's work is kept.`)) return
+                        switchTo(owner.id, true)
+                      } else if (s.id !== activeId && !confirm(`Load “${s.name}”? Your current working palette and history will be replaced.`)) return
                       gen.loadSnapshot(s.generator)
                       if (s.extra?.system) setSystem(s.extra.system as never)
                       saveSession({ ...s })

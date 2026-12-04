@@ -41,6 +41,8 @@ The full roadmap and checklist are in `PLAN.md`; the feature list is in `README.
 
 **Last session (23/11/2026):** full test pass of the whole app (all pages/tabs at desktop + 390px, contrast and Divi probes over kits + random palettes, local full stack, two-browser sync). Fixed: round trip read the first tint of our own scales, sync now also runs when the tab is hidden/closed, Design system tab bar slid under the header (negative sticky `top`), and the header got a phone/tablet `MobileMenu`. All deployed.
 
+**27/11/2026:** brand kit fixes, deployed: the type scale previews use the real `clamp()` (`t.css`) instead of a 44px cap (h1–h4 looked equal), and the shadow samples set the light text colour (white on white in dark mode). Same in the handoff brand kit (`handoff.ts`). The owner couldn't run the staging test from a cloud session: their local WordPress (`localhost/onthetop`) needs a session on their own computer (Claude desktop app) or a folder shared via Remote Control.
+
 **Next session starts here:** the owner is testing the Divi imports on a staging site. Ask for the results first and work through the "Staging test checklist" in `PLAN.md`.
 
 **Waiting on the owner:** a presets export containing a nested number variable and a field with a variable combination (calc etc.); the Divi dev docs (`@divi/global-data`) don't document that format. When it arrives: add semantic variables (e.g. `section-padding` → `space-xl-3xl`, `card-padding` → `space-m`) as nested references in `buildDiviImport`, use combinations where a field needs two values, extend `diviRead` (`resolveValue` already resolves nested content refs) and the tests.
@@ -54,7 +56,7 @@ Vite + React 19 + TypeScript (TS 7), `culori` for colour maths, `react-colorful`
 ```bash
 npm install
 npm run dev            # http://localhost:5173
-npm test               # vitest (127+ tests)
+npm test               # vitest (128+ tests)
 npx tsc -b             # type-check (tests are included in tsconfig: no node: imports in tests, use JSON imports)
 npm run build          # static site in dist/
 npm run fonts:update   # rebuild src/data/google-fonts.json from the npm package google-font-metadata
@@ -88,6 +90,8 @@ Hosting: Hostinger via `.github/workflows/deploy-hostinger.yml` (FTP upload on e
 
 - **Sticky bars inside `.app-main` use `top: 0`.** A negative `top` (once `-28px` on `.system-tabs`) pins part of the bar above the scroll area, so it looks hidden behind the header.
 - **Header width:** with the account avatar and a long project name the desktop link row needs ~1250px, so below 1260px `MobileMenu` replaces it. Test the header with a stand-in avatar when no backend runs (`.account-btn` only exists when signed in).
+- **Samples painted in brand colours must set their own text colour.** The app has a dark mode; a box with a light token background (`light.surface`) and inherited text turns white-on-white. Set `color` from the same mode's tokens (brand kit shadows, buttons, mode cards).
+- **Type previews use the real fluid value** (`fontSize: t.css`), never a px cap, or the steps above the cap look identical.
 - **`.page > section` only.** A generic `.page section` style once broke grid layouts inside previews. Keep page-level selectors scoped to direct children, and use `<div>` inside templates.
 - **Fieldsets need `min-width: 0`**, or long select labels cause horizontal overflow on phones. Selects use `padding-block: 0` + `min-height: 36px` (text clipped otherwise). Checkboxes get `flex: none`.
 - Buttons inside forms must be `type="button"` unless they submit (the shared `Segmented` once submitted the review form).
@@ -97,6 +101,7 @@ Hosting: Hostinger via `.github/workflows/deploy-hostinger.yml` (FTP upload on e
 - When testing pages with non-ASCII text, add `<meta charset="utf-8">`, or unicode-range checks give wrong results.
 - Never commit the owner's real Divi export (the repo is public). Tests use the synthetic `src/lib/__tests__/fixtures/divi-export.json`.
 - UI copy: British spelling ("colour"); short, plain, practical labels.
+- **GitHub:** the GitHub MCP tools are retired here; use `gh api` REST only (`gh pr`/`gh repo` porcelain fails, GraphQL refused). PR: `gh api repos/emilisv-a11y/Colour-Pallete-Generator-for-Web/pulls -f title=… -f head=<branch> -f base=main -f body=…`; merge: `gh api -X PUT repos/emilisv-a11y/Colour-Pallete-Generator-for-Web/pulls/<n>/merge -f merge_method=merge`; deploy status: `gh api "repos/emilisv-a11y/Colour-Pallete-Generator-for-Web/actions/workflows/deploy-hostinger.yml/runs?per_page=1"`.
 - Commits end with the `Co-Authored-By` / `Claude-Session` lines given by the harness; never put model names in commits or PRs.
 - `npm run build` runs `tsc -b`, which also type-checks the test files: a type error in a test fails the build (and the Hostinger deploy). Run the build before reporting success.
 - Multi-line `python3 - <<EOF` edits are sometimes refused by the shell safety check; write the script to the scratchpad and run it from there.

@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { buildHandoffZip, DEFAULT_PARTS, estimateSize, type HandoffInput, type HandoffParts } from '../../lib/handoff'
 import type { Lang } from '../../lib/handoffText'
 import type { DiviExport, DiviOptions, SectionKind } from '../../lib/divi'
-import { downloadBlob } from '../../lib/exports'
+import { downloadBlob, paletteSlug } from '../../lib/exports'
 import { metaFor } from '../../lib/fonts'
 import { loadLibrary } from '../../lib/googleFonts'
 import { loadNames } from '../../lib/names'
@@ -21,21 +21,41 @@ import {
   type ProjectStatus,
 } from '../../lib/projects'
 import { defaultWeights, fetchPlan, fetchSizes, formatBytes, type FontFile } from '../../lib/selfHost'
-import { useStorageVersion } from '../../lib/storage'
+import { getSessions, getSystem, setActiveSessionId, setSystem, useStorageVersion, type Session } from '../../lib/storage'
 import { useGenerator } from '../../state/GeneratorContext'
 import { freshSnapshot } from '../../state/palette'
 import { Icon } from '../Icon'
 import { Modal, Popover, Segmented, useToast } from '../ui'
 
-/** Switch projects, loading the target's generator state (or a fresh palette). */
+/**
+ * Switch projects, loading the target's working state. A project without one (e.g. made on another
+ * device or before autosave) opens its latest saved session; otherwise a fresh palette.
+ */
 export function useSwitchProject() {
   const gen = useGenerator()
   const toast = useToast()
+  const navigate = useNavigate()
+  const location = useLocation()
   return (id: string, quiet = false) => {
     if (id === getActiveProjectId()) return
-    const next = switchProject(id, gen.snapshot())
-    gen.loadSnapshot(next ?? freshSnapshot())
-    if (!quiet) toast(`Switched to “${getProjectList().find((p) => p.id === id)?.name}”`)
+    let next = switchProject(id, gen.snapshot())
+    let opened: Session | undefined
+    if (!next) {
+      opened = getSessions()
+        .filter((s) => s.projectId === id)
+        .sort((a, b) => b.updatedAt - a.updatedAt)[0]
+      if (opened) {
+        next = opened.generator
+        if (opened.extra?.system && !getSystem()) setSystem(opened.extra.system as never)
+        setActiveSessionId(opened.id)
+      }
+    }
+    const snap = next ?? freshSnapshot()
+    gen.loadSnapshot(snap)
+    // the generator keeps the palette in its address; point it at the new project's colours,
+    // or it would load the old project's palette back over the one just opened
+    if (location.pathname.startsWith('/generate')) navigate(`/generate/${paletteSlug(snap.present.map((s) => s.hex))}`, { replace: true })
+    if (!quiet) toast(`Switched to “${getProjectList().find((p) => p.id === id)?.name}”${opened ? ` · opened session “${opened.name}”` : ''}`)
   }
 }
 
