@@ -90,3 +90,31 @@ describe('Divi starter pack', () => {
     expect(txt).not.toContain('Theme Builder → Portability')
   })
 })
+
+describe('project home', async () => {
+  const { firstSteps, contrastByArea, a11yResults, markProgress, getProgress } = await import('../projectHome')
+  const { WORKING_KEYS } = await import('../projects')
+  it('walks palette → system → contrast → Divi → handoff', () => {
+    const none = firstSteps({ system: null, saves: 0, progress: {}, status: 'draft' })
+    expect(none.map((s) => s.done)).toEqual([false, false, false, false, false])
+    const withSave = firstSteps({ system: null, saves: 1, progress: {}, status: 'draft' })
+    expect(withSave[0].done).toBe(true)
+    const fails = a11yResults(sys).fails
+    const built = firstSteps({ system: sys, saves: 0, progress: { starterPack: 1 }, status: 'progress' })
+    expect(built.slice(0, 2).every((s) => s.done)).toBe(true)
+    expect(built[2].done).toBe(fails === 0)
+    expect(built[3].done).toBe(true)
+    expect(built[4].done).toBe(false)
+    expect(firstSteps({ system: sys, saves: 0, progress: {}, status: 'done' })[4].done).toBe(true)
+  })
+  it('remembers downloads per project and charts contrast by area', () => {
+    expect(WORKING_KEYS).toContain('d5wt:projectProgress')
+    markProgress('diviImport', 123)
+    expect(getProgress()).toEqual({ diviImport: 123 })
+    const areas = contrastByArea(sys)
+    expect(areas.map((a) => a.name)).toEqual(expect.arrayContaining(['Body text', 'Buttons', 'Badges & alerts', 'Brand text & links', 'Borders & focus']))
+    const r = a11yResults(sys)
+    expect(areas.reduce((n, a) => n + a.total, 0)).toBe(r.total)
+    expect(areas.every((a) => a.value >= 0 && a.value <= 100)).toBe(true)
+  })
+})

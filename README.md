@@ -14,6 +14,7 @@ The full feature roadmap is in [PLAN.md](./PLAN.md).
 - **Export:** CSS variables, SCSS, LESS, Tailwind v4 `@theme`, Tailwind v3 config, JSON, JS array, XML, GIMP/Inkscape `.gpl`, PNG, SVG, share link, HTML snippet.
 - **Colour details page:** every notation, tints and shades, harmonies, contrast on white/black, colour-blindness views, similar named colours.
 - **Contrast checker:** WCAG 2.2 AA/AAA for text and UI components, a live preview, and one-click fixes that keep hue and saturation.
+- **Overview:** the project's home page (opens first): next steps from palette to design system to Divi and handoff, with one button for the next one, plus cards for brand colours, fonts, accessibility (score and contrast by area), Divi status, recent saves and notes.
 - **Library:** a **Timeline** of everything saved in the project (sessions, palettes, design-system versions, by day, with a 14-day activity bar; open or restore from there), saved palettes (grouped), saved colours and sessions.
 - **Sessions:** save or load your whole working state (palette, locks, full undo history, settings).
   - The working state is also autosaved in the browser.

@@ -3,6 +3,7 @@
 export type Command = { id: string; label: string; group: 'Go to' | 'Actions' | 'Projects'; keywords?: string; run: () => void }
 
 export const PAGES: { to: string; label: string; keywords?: string }[] = [
+  { to: '/home', label: 'Overview', keywords: 'project home dashboard steps progress' },
   { to: '/generate', label: 'Generator', keywords: 'palette colours space' },
   { to: '/explore', label: 'Explore palettes', keywords: 'browse curated inspiration' },
   { to: '/visualize', label: 'Visualizer', keywords: 'mockup landing page' },

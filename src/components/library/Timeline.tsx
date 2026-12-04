@@ -22,7 +22,7 @@ const KIND: Record<TimelineKind, { label: string; icon: 'folder' | 'save' | 'his
 
 const time = (at: number) => new Date(at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
 
-function ActivityBar({ items }: { items: TimelineItem[] }) {
+export function ActivityBar({ items }: { items: TimelineItem[] }) {
   const days = activity(items, 14)
   const max = Math.max(1, ...days.map((d) => d.count))
   const total = days.reduce((n, d) => n + d.count, 0)

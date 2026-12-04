@@ -1,3 +1,4 @@
+import { markProgress } from '../../lib/projectHome'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { buildHandoffZip, DEFAULT_PARTS, estimateSize, type HandoffInput, type HandoffParts } from '../../lib/handoff'
@@ -276,6 +277,7 @@ export function HandoffModal({ project, onClose }: { project: Project; onClose: 
               const { blob, name, files } = await buildHandoffZip(input, lang, parts, setBusy)
               downloadBlob(blob, name)
               toast(`Downloaded ${files.length} files`)
+              if (project.id === getActiveProjectId()) markProgress('handoff')
               if (project.status === 'draft' || project.status === 'progress') updateProject(project.id, { status: 'handoff' })
             } catch (e) {
               alert(`Could not build the package: ${(e as Error).message}`)

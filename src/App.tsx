@@ -6,6 +6,7 @@ import ColorPage from './pages/ColorPage'
 import ContrastPage from './pages/ContrastPage'
 import GeneratorPage from './pages/GeneratorPage'
 import LibraryPage from './pages/LibraryPage'
+import HomePage from './pages/HomePage'
 const ExplorePage = lazy(() => import('./pages/ExplorePage'))
 const ImagePage = lazy(() => import('./pages/ImagePage'))
 const GradientPage = lazy(() => import('./pages/GradientPage'))
@@ -78,7 +79,8 @@ export default function App() {
             <ProjectMain>
               <Suspense fallback={<div className="page muted">Loading…</div>}>
               <Routes>
-                <Route path="/" element={<Navigate to="/generate" replace />} />
+                <Route path="/" element={<Navigate to="/home" replace />} />
+                <Route path="/home" element={<HomePage />} />
                 <Route path="/generate/:colors?" element={<GeneratorPage />} />
                 <Route path="/color/:hex?" element={<ColorPage />} />
                 <Route path="/contrast/:fg?/:bg?" element={<ContrastPage />} />
@@ -99,7 +101,7 @@ export default function App() {
                 <Route path="/divi" element={<DiviPage />} />
                 <Route path="/projects" element={<ProjectsPage />} />
                 <Route path="/account" element={<AccountPage />} />
-                <Route path="*" element={<Navigate to="/generate" replace />} />
+                <Route path="*" element={<Navigate to="/home" replace />} />
               </Routes>
               </Suspense>
             </ProjectMain>
