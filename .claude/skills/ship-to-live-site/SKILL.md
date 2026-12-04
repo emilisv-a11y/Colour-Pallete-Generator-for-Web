@@ -33,10 +33,16 @@ Then follow the `verify-in-browser` skill (pages behind the sign-in need the loc
 
 Ask with one question ("Merge and deploy (Recommended)" / "Not yet"). Earlier approval doesn't carry over. On yes:
 
-1. `mcp__github__create_pull_request`: base `main`, head the session branch, with bullets of what changed and the test count. End with the PR attribution lines.
-2. `mcp__github__merge_pull_request` with merge method `merge`.
-3. Wait about 70 seconds using an until-loop on a deadline (plain `sleep` is blocked). Then check the run with `mcp__github__actions_list` (`list_workflow_runs`, `perPage: 1`). Look for the "Deploy to Hostinger" run and expect `status: completed`, `conclusion: success`.
-4. If it failed, fetch the logs with `mcp__github__get_job_logs` (`failed_only: true`).
+The GitHub MCP tools are retired in these sessions; use `gh api` (REST). `gh pr …` and other porcelain fail because GraphQL is refused.
+
+1. Create the PR (bullets of what changed + test count, ending with the PR attribution lines):
+   `gh api repos/emilisv-a11y/Colour-Pallete-Generator-for-Web/pulls -f title='…' -f head=<session-branch> -f base=main -f body="$(cat body.md)" --jq .number`
+2. Merge it: `gh api -X PUT repos/emilisv-a11y/Colour-Pallete-Generator-for-Web/pulls/<n>/merge -f merge_method=merge`
+3. The deploy takes about a minute (queued → in_progress → completed). Wait with an until-loop on a deadline (plain `sleep` is blocked), then:
+   `gh api "repos/emilisv-a11y/Colour-Pallete-Generator-for-Web/actions/workflows/deploy-hostinger.yml/runs?per_page=1" --jq '.workflow_runs[0] | [.display_title,.status,.conclusion] | @tsv'`
+   Expect your merge title, `completed`, `success`. If it isn't finished yet, say so honestly and check again on the next turn.
+4. If it failed: list jobs with `gh api repos/emilisv-a11y/Colour-Pallete-Generator-for-Web/actions/runs/<run_id>/jobs` and read the failing job's log with `gh api repos/emilisv-a11y/Colour-Pallete-Generator-for-Web/actions/jobs/<job_id>/logs`.
+5. "Update it" / "deploy it" / "put it live" from the owner counts as the go-ahead for the change just made.
 
 The sandbox can't open the owner's domain (proxy 403), so confirm deploys through the workflow status and its log ("Sync complete"). If the owner sees an old version, suggest a hard refresh, then purging Hostinger's CDN/cache in hPanel.
 
