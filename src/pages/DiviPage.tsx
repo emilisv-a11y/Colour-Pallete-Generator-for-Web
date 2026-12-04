@@ -1,6 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Icon } from '../components/Icon'
+import { StarterPackTab } from '../components/divi/StarterPack'
+import { EmptyState, PageHeader, PageTabs } from '../components/shell/Page'
+import { Button } from '../components/tremor/Button'
+import { ProgressBar } from '../components/tremor/ProgressBar'
 import { useDesignSystem } from '../components/system/useDesignSystem'
 import { CodeBlock, Segmented, useToast } from '../components/ui'
 import {
@@ -47,7 +51,8 @@ function save(key: string, v: unknown) {
   }
 }
 
-type Tab = 'import' | 'diff' | 'layouts' | 'dark' | 'planner' | 'css' | 'checklist'
+type Tab = 'starter' | 'import' | 'diff' | 'layouts' | 'dark' | 'planner' | 'css' | 'checklist'
+const TAB_KEY = 'd5wt:diviTab'
 
 /* ---------- Current Divi site ---------- */
 
@@ -61,7 +66,7 @@ function SiteCard({ source, setSource }: { source: DiviExport | null; setSource:
     <section className="divi-site">
       <div className="row space-between wrap">
         <div>
-          <h2 style={{ margin: 0 }}>Your Divi site</h2>
+          <h2 className="m-0 text-base font-semibold text-gray-900 dark:text-gray-50">Your Divi site</h2>
           <p className="muted small" style={{ margin: '2px 0 0' }}>
             {source
               ? `Divi ${summary!.version} export: ${summary!.colors.length} global colours, ${summary!.variables.length} variables, ${summary!.moduleCount + summary!.groupCount} presets. Stored only in this browser.`
@@ -450,10 +455,11 @@ function ChecklistTab({ sys }: { sys: NonNullable<ReturnType<typeof useDesignSys
   const n = steps.filter((s) => done[s.id]).length
   return (
     <div className="stack">
-      <div className="row space-between wrap">
-        <strong>
+      <div className="flex flex-wrap items-center gap-4">
+        <strong className="text-sm">
           {n} of {steps.length} done
         </strong>
+        <ProgressBar value={(n / steps.length) * 100} className="max-w-xs flex-1" />
         <button
           className="btn btn-small"
           onClick={() => {
@@ -504,16 +510,24 @@ export default function DiviPage() {
       /* ignore */
     }
   }
-  const [tab, setTab] = useState<Tab>(() => {
+  const [tab, setTabState] = useState<Tab>(() => {
     try {
       const t = sessionStorage.getItem(OPEN_TAB_KEY)
       sessionStorage.removeItem(OPEN_TAB_KEY)
       if (t === 'diff') return 'diff'
+      return (localStorage.getItem(TAB_KEY) as Tab) || 'starter'
+    } catch {
+      return 'starter'
+    }
+  })
+  const setTab = (t: Tab) => {
+    setTabState(t)
+    try {
+      localStorage.setItem(TAB_KEY, t)
     } catch {
       /* ignore */
     }
-    return 'import'
-  })
+  }
   const shownTab: Tab = tab === 'diff' && !source ? 'import' : tab
   useEffect(() => {
     if (sys) loadFonts([sys.fonts.heading, sys.fonts.body], sys.fonts.meta)
@@ -521,27 +535,33 @@ export default function DiviPage() {
 
   return (
     <div className="page divi-page">
-      <header className="page-head">
-        <h1>Divi 5</h1>
-        <p className="muted">Turn your design system into Divi 5 global colours, variables and presets, plan section colours, and get CSS for Theme Options. Taking over an existing site? Upload its export and build a design system from it.</p>
-      </header>
+      <PageHeader
+        title="Divi 5"
+        description="Turn your design system into Divi 5 global colours, variables and presets, plan section colours, and get CSS for Theme Options. Taking over an existing site? Upload its export and build a design system from it."
+      />
 
       <SiteCard source={source} setSource={setSource} />
 
       {!sys ? (
-        <div className="system-empty">
-          <p>Create a design system first. Everything on this page is built from it.{source ? ' Or build one from the uploaded site above.' : ''}</p>
-          <Link className="btn btn-primary" to="/system">
-            Go to Design system
-          </Link>
-        </div>
+        <EmptyState
+          icon={<Icon name="grid" />}
+          title="Create a design system first"
+          action={
+            <Button asChild>
+              <Link to="/system">Go to Design system</Link>
+            </Button>
+          }
+        >
+          Everything on this page is built from it.{source ? ' Or build one from the uploaded site above.' : ''}
+        </EmptyState>
       ) : (
         <>
-          <Segmented
+          <PageTabs
             label="Divi section"
             value={shownTab}
             onChange={setTab}
-            options={[
+            items={[
+              { id: 'starter', label: 'Starter pack' },
               { id: 'import', label: 'Import file' },
               ...(source ? [{ id: 'diff' as Tab, label: 'Site differences' }] : []),
               { id: 'layouts', label: 'Layouts' },
@@ -551,6 +571,7 @@ export default function DiviPage() {
               { id: 'checklist', label: 'Checklist' },
             ]}
           />
+          {shownTab === 'starter' && <StarterPackTab sys={sys} source={source} />}
           {shownTab === 'import' && <ImportTab sys={sys} source={source} />}
           {shownTab === 'diff' && source && <DiffTab sys={sys} source={source} />}
           {shownTab === 'layouts' && <LayoutsTab sys={sys} source={source} />}

@@ -160,3 +160,16 @@
     }
   }
 }
+
+/* Unlayered on purpose: react-colorful injects its own unlayered <style>,
+   which beats anything inside the legacy layer. */
+.color-field .react-colorful {
+  width: 100%;
+  height: 180px;
+}
+.color-field .react-colorful__saturation {
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+}
+.color-field .react-colorful__last-control {
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+}

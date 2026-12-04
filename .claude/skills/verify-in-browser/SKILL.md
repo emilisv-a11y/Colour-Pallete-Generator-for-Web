@@ -78,6 +78,7 @@ Production builds register `sw.js`. A fresh Playwright context starts with no ca
 - Seed first with a starter kit (`#/starters` → "Start a project"), or many tabs show empty states.
 - Montage screenshots with Pillow into contact sheets (one PNG per page group) so they can be read in a few images.
 - Logic probes beat screenshots for maths: a throwaway `src/lib/__tests__/zz-probe.test.ts` looping over `STARTER_KITS` + a few hundred seeded random palettes (`checkPairs` in both modes; `buildDiviImport` → `findBrokenRefs`, re-import ids, `readDiviSite` read-back). Delete it afterwards and turn real findings into a proper test.
+- Converted pages use `role=tab` tabs (`getByRole('tab', { name })`, selected one via `{ selected: true }`) and Tremor `SelectNative`. Starter pack: tick pages with `getByLabel(/Restaurant/)`, the download takes a few seconds (placeholder pictures), check the ZIP with Python `zipfile` (numbered folders + `IMPORT-GUIDE.*`). Timeline items are `.tl-item` grouped in `.tl-day`.
 - App frame: from 1024px the sidebar (`aside.app-sidebar`) shows; below it `.app-topbar` with `.sb-menu-btn` opens a drawer (`[role=dialog]`); click a nav link and check the drawer closes, and Esc closes it. Check `.app-main` `scrollWidth` at 390 and 1023/1025. Dialogs are Radix: wait for `[role=dialog]`, Esc closes, focus starts in the first field.
 - Sticky bars: scroll `.app-main` and compare the bar's `getBoundingClientRect().top` with `.app-main`'s top (must be ≥).
 

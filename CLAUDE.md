@@ -26,7 +26,7 @@ A colour palette and design-system platform for web design, with extra tools for
 | D · Quality of life | Version history, command palette (Ctrl/⌘+K), installable app (PWA), colour-blindness view | live |
 | Layout library v2 | 27 sections in 5 groups, 6 full pages, placeholder pictures, 2 headers + 2 footers | live |
 | Layouts v3 | 46 sections in 9 groups, 13 full pages, Shop/Video modules, large iframe preview, hover/focus states, rem units, gradient stops linked to global colours | live |
-| Redesign (Tremor) | Phase 1 built 04/12/2026: Tailwind v4 + Tremor components, left sidebar, new dialogs/sign-in. Phases 2–4 in `PLAN.md` | phase 1 live (04/12/2026); next: phase 2 |
+| Redesign (Tremor) | Phase 1: Tailwind v4 + Tremor, left sidebar, dialogs/sign-in. Phase 2: Generator, Design system, Divi 5, Contrast, Library on Tremor pieces + saves timeline + Divi starter pack. Phases 3–4 in `PLAN.md` | phase 1 live; phase 2 on branch, awaiting review |
 | Projects | Client projects (sidebar switcher, `/projects`) + handoff ZIP (EN/LT) | live |
 | Backend | PHP/MySQL API on Hostinger Business: sign-in, team, sync, client review links (`#/review/<token>`) | **live at https://webtools.emilisvastakas.co.uk** (setup done; files in `public_html/webtools`). The whole app is behind a sign-in screen there (`LoginGate`). |
 
@@ -57,7 +57,7 @@ Vite + React 19 + TypeScript (TS 7), `culori` for colour maths, `react-colorful`
 ```bash
 npm install
 npm run dev            # http://localhost:5173
-npm test               # vitest (128+ tests)
+npm test               # vitest (132+ tests)
 npx tsc -b             # type-check (tests are included in tsconfig: no node: imports in tests, use JSON imports)
 npm run build          # static site in dist/
 npm run fonts:update   # rebuild src/data/google-fonts.json from the npm package google-font-metadata
@@ -87,10 +87,14 @@ Hosting: Hostinger via `.github/workflows/deploy-hostinger.yml` (FTP upload on e
 - `src/lib/imageText.ts`: per-pixel text-on-image contrast, overlays (solid / scrim with hold / box), `findOpacity`.
 - Pages are in `src/pages/*`; the less-used ones are lazy-loaded in `App.tsx`.
 - **App frame (Tremor redesign):** `components/shell/AppShell.tsx` = left sidebar (`aside.app-sidebar`, from `lg`/1024px) with brand, project switcher (`.sb-project`, Tremor DropdownMenu), search (`.sb-search`, fires `d5wt:command-palette`), nav, collapsible Tools, theme switch (radios "System/Light/Dark theme") and account menu (`.sb-account`); below 1024px a top bar (`.app-topbar`) with `.sb-menu-btn` opens the same sidebar in a Tremor Drawer. Add new pages to `NAV_GROUPS` or `TOOLS` in `components/shell/nav.ts` (and `lib/commands.ts`). `Modal` in `components/ui.tsx` wraps the Tremor Dialog (Radix: Esc, focus trap, `[role=dialog]`).
+- **Page pieces (phase 2):** `components/shell/Page.tsx`: `PageHeader` (title/description/actions, children = custom title), `PageTabs` (underline tabs, `role=tab`, arrow keys, optional `count` badge with `tone`, `end` slot), `EmptyState`, `StatCard`, `Tip` (Tremor Tooltip on an icon button). Use these on converted pages instead of `.page-head` / `Segmented` tabs. Extra Tremor copies: Table, ProgressBar, ProgressCircle, SelectNative (chevron added via inline style), Switch, Checkbox.
+- **Saves timeline:** `lib/timeline.ts` (`projectTimeline(projectId)` merges sessions, palettes and `getVersions()` (versions are a working key, so always the active project's), `groupByDay`, `activity`); UI `components/library/Timeline.tsx` = Library's default tab (Open session/palette, Restore version).
+- **Divi starter pack:** `lib/starterPack.ts` (`packPaths` numbers folders in import order, `starterPackFiles` builds text files + `broken` refs, `guideHtml`/`guideText` EN/LT, `zipPack`); UI `components/divi/StarterPack.tsx` (Divi page first tab, settings in `d5wt:starterPack`, Divi options from `d5wt:diviOpts`, placeholder pictures drawn per page before packing). Divi page remembers its tab in `d5wt:diviTab`. LT guide text needs the owner's proofreading.
 - **Styling:** `src/styles.css` sets `@layer theme, base, legacy, components, utilities`, imports Tailwind v4, self-hosted Inter/JetBrains Mono (@fontsource) and the old `index.css` as `layer(legacy)`, so Tailwind utilities beat old rules. `@theme` adds the `brand-50…950` scale (#ff5a36 at 500; buttons use 600/700 for 4.5:1) and Tremor animations; `dark:` follows `[data-theme=dark]` or the system setting. `src/components/tremor/` holds Tremor Raw components (copied from github.com/tremorlabs/tremor, Apache 2.0, `blue-`→`brand-`); their variant exports add 4 oxlint `only-export-components` warnings (accepted). Don't reuse old class names on new elements: legacy rules still apply to properties utilities don't set (`.project-switch` once squashed the new switcher, hence the `sb-*` prefix).
 
 ## Conventions and gotchas (learned the hard way)
 
+- **Unlayered third-party CSS beats the legacy layer.** react-colorful injects an unlayered `<style>`, so its overrides (`.color-field .react-colorful` size/radius) live unlayered at the end of `styles.css`; in `index.css` they silently lost (pickers shrank to 200px).
 - **Sticky bars inside `.app-main` use `top: 0`.** A negative `top` (once `-28px` on `.system-tabs`) pins part of the bar above the scroll area, so it looks hidden behind the header.
 - **Sidebar:** test the signed-in state with a mocked API (`page.route('**/api/**')` answering `health` + `auth/me`); `.sb-account` only exists when signed in. Tremor's password field has a show-password button, so `getByLabel('Password')` is ambiguous: use `#signin-password`.
 - **Samples painted in brand colours must set their own text colour.** The app has a dark mode; a box with a light token background (`light.surface`) and inherited text turns white-on-white. Set `color` from the same mode's tokens (brand kit shadows, buttons, mode cards).

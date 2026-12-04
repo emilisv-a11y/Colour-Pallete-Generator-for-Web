@@ -1,8 +1,13 @@
 import { useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Icon } from '../components/Icon'
+import { Timeline } from '../components/library/Timeline'
+import { EmptyState, PageHeader, PageTabs } from '../components/shell/Page'
+import { Button } from '../components/tremor/Button'
+import { Input } from '../components/tremor/Input'
+import { SelectNative } from '../components/tremor/SelectNative'
 import { MiniPalette } from '../components/generator/Panels'
-import { Segmented, useCopy, useToast } from '../components/ui'
+import { useCopy, useToast } from '../components/ui'
 import { downloadText, paletteSlug } from '../lib/exports'
 import { readableOn } from '../lib/color'
 import { useColorNames } from '../lib/names'
@@ -22,6 +27,7 @@ import {
   setSystem,
   useStorageVersion,
   type SavedPalette,
+  type Session,
 } from '../lib/storage'
 import { useGenerator } from '../state/GeneratorContext'
 import { getActiveProject, getActiveProjectId, getProjectList, syncActive } from '../lib/projects'
@@ -34,7 +40,7 @@ export default function LibraryPage() {
   const copy = useCopy()
   const gen = useGenerator()
   const switchTo = useSwitchProject()
-  const [tab, setTab] = useState<'palettes' | 'colors' | 'sessions'>('palettes')
+  const [tab, setTab] = useState<'timeline' | 'palettes' | 'colors' | 'sessions'>('timeline')
   const [project, setProject] = useState('')
   const [scope, setScope] = useState<'project' | 'all'>('project')
   const currentProject = getActiveProject()
@@ -51,6 +57,19 @@ export default function LibraryPage() {
   const { name: colorName } = useColorNames()
   const savedColors = getSavedColors().filter((c) => !q || `${c.hex} ${colorName(c.hex)}`.toLowerCase().includes(q.toLowerCase()))
 
+  const loadSession = (s: Session) => {
+    // a session from another project opens in that project, so each project keeps its own work
+    const owner = s.projectId && s.projectId !== getActiveProjectId() ? getProjectList().find((p) => p.id === s.projectId) : undefined
+    if (owner) {
+      if (!confirm(`“${s.name}” belongs to the project “${owner.name}”. Switch to that project and load it? Your current project's work is kept.`)) return
+      switchTo(owner.id, true)
+    } else if (s.id !== activeId && !confirm(`Load “${s.name}”? Your current working palette and history will be replaced.`)) return
+    gen.loadSnapshot(s.generator)
+    if (s.extra?.system) setSystem(s.extra.system as never)
+    saveSession({ ...s })
+    navigate(`/generate/${paletteSlug(s.generator.present.map((x) => x.hex))}`)
+  }
+
   const rename = (p: SavedPalette) => {
     const name = prompt('Palette name', p.name)
     if (name === null) return
@@ -60,78 +79,87 @@ export default function LibraryPage() {
 
   return (
     <div className="page library-page">
-      <header className="page-head row space-between wrap">
-        <div>
-          <h1>Library</h1>
-          <p className="muted">Everything is stored in this browser. Download a backup to move it to another computer.</p>
-        </div>
-        <div className="row wrap">
-          <button className="btn" onClick={() => (syncActive(gen.snapshot()), downloadText(JSON.stringify(makeBackup(), null, 2), `d5-webtool-backup-${new Date().toISOString().slice(0, 10)}.json`, 'application/json'))}>
-            <Icon name="download" size={16} /> Download backup
-          </button>
-          <button className="btn" onClick={() => fileRef.current?.click()}>
-            <Icon name="upload" size={16} /> Import backup
-          </button>
-          <input
-            ref={fileRef}
-            type="file"
-            accept="application/json,.json"
-            hidden
-            onChange={async (e) => {
-              const f = e.target.files?.[0]
-              if (!f) return
-              try {
-                const r = importBackup(await f.text())
-                toast(`Imported ${r.palettes} palette(s), ${r.sessions} session(s) and saved colours`)
-              } catch (err) {
-                alert((err as Error).message)
-              }
-              e.target.value = ''
-            }}
-          />
-        </div>
-      </header>
+      <PageHeader
+        title="Library"
+        description={currentProject ? `Saves for ${currentProject.name}. Everything is stored in this browser (and synced when you're signed in); download a backup to move it.` : 'Everything is stored in this browser. Download a backup to move it to another computer.'}
+        actions={
+          <>
+            <Button
+              variant="secondary"
+              className="gap-1.5"
+              onClick={() => (syncActive(gen.snapshot()), downloadText(JSON.stringify(makeBackup(), null, 2), `d5-webtool-backup-${new Date().toISOString().slice(0, 10)}.json`, 'application/json'))}
+            >
+              <Icon name="download" size={16} /> Download backup
+            </Button>
+            <Button variant="secondary" className="gap-1.5" onClick={() => fileRef.current?.click()}>
+              <Icon name="upload" size={16} /> Import backup
+            </Button>
+            <input
+              ref={fileRef}
+              type="file"
+              accept="application/json,.json"
+              hidden
+              onChange={async (e) => {
+                const f = e.target.files?.[0]
+                if (!f) return
+                try {
+                  const r = importBackup(await f.text())
+                  toast(`Imported ${r.palettes} palette(s), ${r.sessions} session(s) and saved colours`)
+                } catch (err) {
+                  alert((err as Error).message)
+                }
+                e.target.value = ''
+              }}
+            />
+          </>
+        }
+      />
 
-      <div className="row wrap library-controls">
-        <Segmented
+      <div className="flex flex-col gap-4">
+        <PageTabs
           label="Library section"
           value={tab}
           onChange={setTab}
-          options={[
-            { id: 'palettes', label: `Palettes (${getPalettes().filter(inScope).length})` },
-            { id: 'colors', label: `Colours (${getSavedColors().length})` },
-            { id: 'sessions', label: `Sessions (${getSessions().filter(inScope).length})` },
+          items={[
+            { id: 'timeline', label: 'Timeline' },
+            { id: 'palettes', label: 'Palettes', count: getPalettes().filter(inScope).length },
+            { id: 'colors', label: 'Colours', count: getSavedColors().length },
+            { id: 'sessions', label: 'Sessions', count: getSessions().filter(inScope).length },
           ]}
         />
-        <label className="color-search grow">
-          <Icon name="search" size={16} />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name, project or hex" aria-label="Search library" />
-        </label>
-        {tab !== 'colors' && (
-          <select value={scope} onChange={(e) => setScope(e.target.value as 'project' | 'all')} aria-label="Which project">
-            <option value="project">{currentProject ? `Project: ${currentProject.name}` : 'This project'}</option>
-            <option value="all">All projects</option>
-          </select>
-        )}
-        {tab === 'palettes' && projects.length > 0 && (
-          <select value={project} onChange={(e) => setProject(e.target.value)} aria-label="Filter by group">
-            <option value="">All groups</option>
-            {projects.map((p) => (
-              <option key={p}>{p}</option>
-            ))}
-          </select>
-        )}
+        <div className="library-controls flex flex-wrap items-center gap-2">
+          <Input type="search" className="min-w-0 flex-1 basis-60" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name, group or hex" aria-label="Search library" />
+          {tab !== 'colors' && tab !== 'timeline' && (
+            <SelectNative className="w-auto" value={scope} onChange={(e) => setScope(e.target.value as 'project' | 'all')} aria-label="Which project">
+              <option value="project">{currentProject ? `Project: ${currentProject.name}` : 'This project'}</option>
+              <option value="all">All projects</option>
+            </SelectNative>
+          )}
+          {tab === 'palettes' && projects.length > 0 && (
+            <SelectNative className="w-auto" value={project} onChange={(e) => setProject(e.target.value)} aria-label="Filter by group">
+              <option value="">All groups</option>
+              {projects.map((p) => (
+                <option key={p}>{p}</option>
+              ))}
+            </SelectNative>
+          )}
+        </div>
       </div>
+
+      {tab === 'timeline' && <Timeline projectId={getActiveProjectId()} onLoadSession={loadSession} query={q} />}
 
       {tab === 'palettes' && (
         <>
           {palettes.length === 0 && (
-            <div className="empty">
-              <p>No saved palettes yet.</p>
-              <Link className="btn btn-primary" to="/generate">
-                Open the generator
-              </Link>
-            </div>
+            <EmptyState
+              icon={<Icon name="save" />}
+              title="No saved palettes yet"
+              action={
+                <Button asChild>
+                  <Link to="/generate">Open the generator</Link>
+                </Button>
+              }
+            />
           )}
           <div className="card-grid">
             {palettes.map((p) => (
@@ -167,9 +195,9 @@ export default function LibraryPage() {
       {tab === 'colors' && (
         <>
           {savedColors.length === 0 && (
-            <div className="empty">
-              <p>No saved colours yet. Use the heart on a generator swatch or on a colour's detail page.</p>
-            </div>
+            <EmptyState icon={<Icon name="heart" />} title="No saved colours yet">
+              Use the heart on a generator swatch or on a colour's detail page.
+            </EmptyState>
           )}
           {savedColors.length >= 2 && (
             <div className="row">
@@ -202,9 +230,9 @@ export default function LibraryPage() {
       {tab === 'sessions' && (
         <>
           {sessions.length === 0 && (
-            <div className="empty">
-              <p>No sessions yet. In the generator, use the Sessions button to save your whole working state.</p>
-            </div>
+            <EmptyState icon={<Icon name="folder" />} title="No sessions yet">
+              In the generator, use the Sessions button to save your whole working state.
+            </EmptyState>
           )}
           <ul className="session-list">
             {sessions.map((s) => (
@@ -220,18 +248,7 @@ export default function LibraryPage() {
                 <div className="row">
                   <button
                     className="btn btn-small btn-primary"
-                    onClick={() => {
-                      // a session from another project opens in that project, so each project keeps its own work
-                      const owner = s.projectId && s.projectId !== getActiveProjectId() ? getProjectList().find((p) => p.id === s.projectId) : undefined
-                      if (owner) {
-                        if (!confirm(`“${s.name}” belongs to the project “${owner.name}”. Switch to that project and load it? Your current project's work is kept.`)) return
-                        switchTo(owner.id, true)
-                      } else if (s.id !== activeId && !confirm(`Load “${s.name}”? Your current working palette and history will be replaced.`)) return
-                      gen.loadSnapshot(s.generator)
-                      if (s.extra?.system) setSystem(s.extra.system as never)
-                      saveSession({ ...s })
-                      navigate(`/generate/${paletteSlug(s.generator.present.map((x) => x.hex))}`)
-                    }}
+                    onClick={() => loadSession(s)}
                   >
                     Load
                   </button>
