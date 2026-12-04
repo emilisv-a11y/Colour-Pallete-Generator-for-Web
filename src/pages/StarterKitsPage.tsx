@@ -3,7 +3,10 @@ import { useNavigate } from 'react-router-dom'
 import { SectionPreview } from '../components/divi/LayoutsDark'
 import { Icon } from '../components/Icon'
 import { useSwitchProject } from '../components/projects/ProjectsUI'
-import { Segmented, useToast } from '../components/ui'
+import { PageHeader, PageTabs } from '../components/shell/Page'
+import { Button } from '../components/tremor/Button'
+import { Card } from '../components/tremor/Card'
+import { useToast } from '../components/ui'
 import { KIT_GROUPS, type KitGroup, type StarterKit } from '../data/starterKits'
 import { LAYOUTS } from '../lib/diviLayouts'
 import { fontStack, loadFonts } from '../lib/fonts'
@@ -15,9 +18,29 @@ function KitCard({ kit, onUse }: { kit: StarterKit; onUse: (k: StarterKit) => vo
   const sys = useMemo(() => kitSystem(kit), [kit])
   const hero = LAYOUTS.find((l) => l.id === 'hero')!
   return (
-    <article className="kit-card">
+    <Card className="kit-card flex flex-col overflow-hidden p-0">
       <div className="lp-stage kit-stage">
-        <SectionPreview spec={{ ...hero, rows: [{ ...hero.rows[0], cols: [{ ...hero.rows[0].cols[0], items: [{ type: 'heading', level: 1, text: kit.name }, { type: 'text', html: `<p>${kit.for}</p>` }, { type: 'button', text: 'Book now', variant: 'light' }] }] }] }} sys={sys} />
+        <SectionPreview
+          spec={{
+            ...hero,
+            rows: [
+              {
+                ...hero.rows[0],
+                cols: [
+                  {
+                    ...hero.rows[0].cols[0],
+                    items: [
+                      { type: 'heading', level: 1, text: kit.name },
+                      { type: 'text', html: `<p>${kit.for}</p>` },
+                      { type: 'button', text: 'Book now', variant: 'light' },
+                    ],
+                  },
+                ],
+              },
+            ],
+          }}
+          sys={sys}
+        />
       </div>
       <div className="kit-body">
         <div className="kit-swatches">
@@ -28,7 +51,8 @@ function KitCard({ kit, onUse }: { kit: StarterKit; onUse: (k: StarterKit) => vo
         <strong>{kit.name}</strong>
         <span className="muted small">{kit.for}</span>
         <span className="small">
-          <span style={{ fontFamily: fontStack(kit.fonts.heading, sys.fonts.meta), fontWeight: 700 }}>{kit.fonts.heading}</span> + <span style={{ fontFamily: fontStack(kit.fonts.body, sys.fonts.meta) }}>{kit.fonts.body}</span> · radius {kit.radius}px
+          <span style={{ fontFamily: fontStack(kit.fonts.heading, sys.fonts.meta), fontWeight: 700 }}>{kit.fonts.heading}</span> +{' '}
+          <span style={{ fontFamily: fontStack(kit.fonts.body, sys.fonts.meta) }}>{kit.fonts.body}</span> · radius {kit.radius}px
         </span>
         <details>
           <summary className="small">Tips for this kit</summary>
@@ -38,11 +62,11 @@ function KitCard({ kit, onUse }: { kit: StarterKit; onUse: (k: StarterKit) => vo
             ))}
           </ul>
         </details>
-        <button className="btn btn-primary" type="button" onClick={() => onUse(kit)}>
+        <Button className="mt-auto gap-1.5" onClick={() => onUse(kit)}>
           <Icon name="plus" size={16} /> Start a project with this kit
-        </button>
+        </Button>
       </div>
-    </article>
+    </Card>
   )
 }
 
@@ -71,17 +95,24 @@ export default function StarterKitsPage() {
 
   return (
     <div className="page starter-page">
-      <header className="page-head">
-        <h1>Starter kits</h1>
-        <p className="muted">A hand-picked palette, font pairing, shape and section plan for common client types. Pick one to start a new project, then make it your client's own in the Design system.</p>
-      </header>
-      <Segmented label="Industry" value={group} onChange={setGroup} options={[{ id: 'all', label: 'All' }, ...KIT_GROUPS.map((g) => ({ id: g.id, label: g.label }))]} />
+      <PageHeader
+        title="Starter kits"
+        description="A hand-picked palette, font pairing, shape and section plan for common client types. Pick one to start a new project, then make it your client's own in the Design system."
+      />
+      <PageTabs<KitGroup | 'all'>
+        label="Industry"
+        value={group}
+        onChange={setGroup}
+        items={[{ id: 'all', label: 'All', count: STARTER_KITS.length }, ...KIT_GROUPS.map((g) => ({ id: g.id, label: g.label, count: STARTER_KITS.filter((k) => k.group === g.id).length }))]}
+      />
       <div className="kit-grid">
         {kits.map((k) => (
           <KitCard key={k.id} kit={k} onUse={use} />
         ))}
       </div>
-      <p className="muted small">Every font supports Lithuanian letters (Latin Extended). Colours are checked for readable text in light and dark mode once the project is created (Design system → Accessibility).</p>
+      <p className="muted small">
+        Every font supports Lithuanian letters (Latin Extended). Colours are checked for readable text in light and dark mode once the project is created (Design system → Accessibility).
+      </p>
     </div>
   )
 }

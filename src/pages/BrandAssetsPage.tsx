@@ -9,6 +9,9 @@ import { downloadBlob } from '../lib/exports'
 import { fontStack, loadFonts } from '../lib/fonts'
 import { safeSvg } from '../lib/logo'
 import { buildScales, buildTokens, type DesignSystem } from '../lib/system'
+import { EmptyState, PageHeader, PageTabs } from '../components/shell/Page'
+import { Button } from '../components/tremor/Button'
+import { SelectNative } from '../components/tremor/SelectNative'
 
 type Img = HTMLImageElement
 type Logo = { img: Img; svg?: string; name: string }
@@ -40,7 +43,11 @@ async function waitFonts(sys: DesignSystem) {
   }
 }
 
-const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'brand'
+const slug = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '') || 'brand'
 
 /* ---------- Icons ---------- */
 
@@ -55,11 +62,26 @@ function IconsTab({ sys, logo }: { sys: DesignSystem; logo: Logo | null }) {
     { label: 'Light', bg: sc.neutral[0], fg: t['primary-text'].hex },
     { label: 'No background', bg: '', fg: t['primary-text'].hex },
   ]
-  const [spec, setSpec] = useState<IconSpec>(() => ({ source: logo ? 'logo' : 'monogram', text: initials(sys.name), font: fontStack(sys.fonts.heading, sys.fonts.meta), weight: 700, bg: choices[0].bg, fg: choices[0].fg, shape: 'rounded', padding: 0.16 }))
+  const [spec, setSpec] = useState<IconSpec>(() => ({
+    source: logo ? 'logo' : 'monogram',
+    text: initials(sys.name),
+    font: fontStack(sys.fonts.heading, sys.fonts.meta),
+    weight: 700,
+    bg: choices[0].bg,
+    fg: choices[0].fg,
+    shape: 'rounded',
+    padding: 0.16,
+  }))
   const s = { ...spec, source: logo ? spec.source : 'monogram' } as IconSpec
   const [ready, setReady] = useState(0)
   const refs = useRef<Record<string, HTMLCanvasElement | null>>({})
-  const sizes = [{ id: 'tab', px: 16 }, { id: 'f32', px: 32 }, { id: 'apple', px: 180 }, { id: 'android', px: 192 }, { id: 'maskable', px: 192 }]
+  const sizes = [
+    { id: 'tab', px: 16 },
+    { id: 'f32', px: 32 },
+    { id: 'apple', px: 180 },
+    { id: 'android', px: 192 },
+    { id: 'maskable', px: 192 },
+  ]
 
   useEffect(() => {
     waitFonts(sys).then(() => setReady((r) => r + 1))
@@ -110,10 +132,10 @@ function IconsTab({ sys, logo }: { sys: DesignSystem; logo: Logo | null }) {
               </label>
               <label className="field">
                 <span className="field-label">Font</span>
-                <select value={s.font} onChange={(e) => setSpec((x) => ({ ...x, font: e.target.value }))}>
+                <SelectNative className="w-auto" value={s.font} onChange={(e) => setSpec((x) => ({ ...x, font: e.target.value }))}>
                   <option value={fontStack(sys.fonts.heading, sys.fonts.meta)}>{sys.fonts.heading} (headings)</option>
                   <option value={fontStack(sys.fonts.body, sys.fonts.meta)}>{sys.fonts.body} (body)</option>
-                </select>
+                </SelectNative>
               </label>
             </div>
           )}
@@ -171,8 +193,8 @@ function IconsTab({ sys, logo }: { sys: DesignSystem; logo: Logo | null }) {
         </div>
       </div>
       <div className="row wrap">
-        <button
-          className="btn btn-primary"
+        <Button
+          className="gap-1.5"
           type="button"
           onClick={async () => {
             await waitFonts(sys)
@@ -182,10 +204,11 @@ function IconsTab({ sys, logo }: { sys: DesignSystem; logo: Logo | null }) {
           }}
         >
           <Icon name="download" size={16} /> Download icon set (ZIP)
-        </button>
+        </Button>
       </div>
       <p className="muted small" style={{ margin: 0 }}>
-        favicon.ico (16, 32, 48), PNGs for iPhone (180) and Android (192, 512, adaptive){logo?.svg && s.source === 'logo' ? ', favicon.svg' : ''}, a web manifest and the HTML lines below. Quickest in WordPress: Appearance → Customize → Site Identity → Site Icon (upload icon-512.png).
+        favicon.ico (16, 32, 48), PNGs for iPhone (180) and Android (192, 512, adaptive){logo?.svg && s.source === 'logo' ? ', favicon.svg' : ''}, a web manifest and the HTML lines below. Quickest in
+        WordPress: Appearance → Customize → Site Identity → Site Icon (upload icon-512.png).
       </p>
       <CodeBlock code={iconTags(t.primary.hex, s.source === 'logo' && !!logo?.svg)} label="HTML" />
     </div>
@@ -211,7 +234,18 @@ function SocialTab({ sys, logo }: { sys: DesignSystem; logo: Logo | null }) {
       title,
       subtitle,
       site,
-      colors: { primary: t.primary.hex, onPrimary: t['on-primary'].hex, secondary: t.secondary.hex, accent: t.accent.hex, bg: t.bg.hex, text: t.text.hex, muted: t['text-muted'].hex, dark: sc.neutral[9], onDark: sc.neutral[0], subtle: t['primary-subtle'].hex },
+      colors: {
+        primary: t.primary.hex,
+        onPrimary: t['on-primary'].hex,
+        secondary: t.secondary.hex,
+        accent: t.accent.hex,
+        bg: t.bg.hex,
+        text: t.text.hex,
+        muted: t['text-muted'].hex,
+        dark: sc.neutral[9],
+        onDark: sc.neutral[0],
+        subtle: t['primary-subtle'].hex,
+      },
       fonts: { heading: fontStack(sys.fonts.heading, sys.fonts.meta), body: fontStack(sys.fonts.body, sys.fonts.meta) },
       radius: sys.radius,
     }),
@@ -289,12 +323,12 @@ function SocialTab({ sys, logo }: { sys: DesignSystem; logo: Logo | null }) {
                   <strong>{z.label}</strong> <span className="muted">· {z.note}</span>
                 </span>
                 <span className="row">
-                  <button className="btn btn-small" type="button" onClick={() => download(z.id, 'png')}>
+                  <Button variant="secondary" className="gap-1.5 py-1" type="button" onClick={() => download(z.id, 'png')}>
                     <Icon name="download" size={14} /> PNG
-                  </button>
-                  <button className="btn btn-small" type="button" onClick={() => download(z.id, 'jpg')}>
+                  </Button>
+                  <Button variant="secondary" className="gap-1.5 py-1" type="button" onClick={() => download(z.id, 'jpg')}>
                     <Icon name="download" size={14} /> JPG
-                  </button>
+                  </Button>
                 </span>
               </figcaption>
             </figure>
@@ -302,7 +336,8 @@ function SocialTab({ sys, logo }: { sys: DesignSystem; logo: Logo | null }) {
         </div>
       </div>
       <p className="muted small" style={{ margin: 0 }}>
-        Use the 1200 × 630 image as the default social image in your SEO plugin (Yoast: SEO → Social; Rank Math: Titles &amp; Meta → Global → OpenGraph Thumbnail), so shared links show your brand instead of a random picture.
+        Use the 1200 × 630 image as the default social image in your SEO plugin (Yoast: SEO → Social; Rank Math: Titles &amp; Meta → Global → OpenGraph Thumbnail), so shared links show your brand
+        instead of a random picture.
       </p>
     </div>
   )
@@ -334,36 +369,38 @@ export default function BrandAssetsPage() {
 
   return (
     <div className="page brand-assets-page">
-      <header className="page-head">
-        <h1>Brand assets</h1>
-        <p className="muted">Favicon, app icons and social share images in your brand colours and fonts, ready to upload.</p>
-      </header>
+      <PageHeader title="Brand assets" description="Favicon, app icons and social share images in your brand colours and fonts, ready to upload." />
       {!sys ? (
-        <div className="system-empty">
-          <p>Create a design system first: the assets use its colours and fonts.</p>
-          <Link className="btn btn-primary" to="/system">
-            Go to Design system
-          </Link>
-        </div>
+        <EmptyState
+          icon={<Icon name="image" />}
+          title="No design system yet"
+          action={
+            <Button asChild>
+              <Link to="/system">Go to Design system</Link>
+            </Button>
+          }
+        >
+          Create a design system first: the assets use its colours and fonts.
+        </EmptyState>
       ) : (
         <>
+          <PageTabs
+            label="Asset"
+            value={tab}
+            onChange={setTab}
+            items={[
+              { id: 'icons', label: 'Favicon & app icons' },
+              { id: 'social', label: 'Social share image' },
+            ]}
+          />
           <div className="row wrap">
-            <Segmented
-              label="Asset"
-              value={tab}
-              onChange={setTab}
-              options={[
-                { id: 'icons', label: 'Favicon & app icons' },
-                { id: 'social', label: 'Social share image' },
-              ]}
-            />
-            <button className="btn" type="button" onClick={() => fileRef.current?.click()}>
+            <Button variant="secondary" className="gap-1.5" type="button" onClick={() => fileRef.current?.click()}>
               <Icon name="upload" size={16} /> {logo ? `Logo: ${logo.name}` : 'Add logo (SVG or PNG)'}
-            </button>
+            </Button>
             {logo && (
-              <button className="btn btn-small" type="button" onClick={() => setLogo(null)}>
+              <Button variant="secondary" className="gap-1.5 py-1" type="button" onClick={() => setLogo(null)}>
                 Remove logo
-              </button>
+              </Button>
             )}
             <input
               ref={fileRef}

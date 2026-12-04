@@ -4,7 +4,11 @@ import { Icon } from '../components/Icon'
 import { HandoffModal, ProjectModal, statusLabel, useSwitchProject } from '../components/projects/ProjectsUI'
 import { ClientReviewModal } from '../components/projects/ClientReview'
 import { useSync } from '../state/SyncContext'
-import { Segmented, useToast } from '../components/ui'
+import { EmptyState, PageHeader, PageTabs } from '../components/shell/Page'
+import { Badge } from '../components/tremor/Badge'
+import { Button } from '../components/tremor/Button'
+import { Card } from '../components/tremor/Card'
+import { useToast } from '../components/ui'
 import { deleteProject, duplicateProject, getActiveProjectId, getProjectList, projectGenerator, projectSystem, STATUSES, updateProject, type Project, type ProjectStatus } from '../lib/projects'
 import { getPalettes, getSessions, useStorageVersion } from '../lib/storage'
 import { ROLE_KEYS } from '../lib/system'
@@ -40,27 +44,31 @@ export default function ProjectsPage() {
 
   return (
     <div className="page projects-page">
-      <header className="page-head row space-between wrap">
-        <div>
-          <h1>Projects</h1>
-          <p className="muted">One project per client: its own design system, palettes, sessions and Divi settings. Switch projects at the top of the sidebar.</p>
-        </div>
-        <button className="btn btn-primary" onClick={() => setEditing('new')}>
-          <Icon name="plus" size={16} /> New project
-        </button>
-      </header>
+      <PageHeader
+        title="Projects"
+        description="One project per client: its own design system, palettes, sessions and Divi settings. Switch projects at the top of the sidebar."
+        actions={
+          <Button className="gap-1.5" onClick={() => setEditing('new')}>
+            <Icon name="plus" size={16} /> New project
+          </Button>
+        }
+      />
 
-      <Segmented
+      <PageTabs
         label="Show"
         value={view}
         onChange={setView}
-        options={[
-          { id: 'active', label: `Current (${all.filter((p) => !p.archived).length})` },
-          { id: 'archived', label: `Archived (${all.filter((p) => p.archived).length})` },
+        items={[
+          { id: 'active', label: 'Current', count: all.filter((p) => !p.archived).length },
+          { id: 'archived', label: 'Archived', count: all.filter((p) => p.archived).length },
         ]}
       />
 
-      {list.length === 0 && <div className="empty">{view === 'archived' ? 'No archived projects.' : 'No projects yet.'}</div>}
+      {list.length === 0 && (
+        <EmptyState icon={<Icon name={view === 'archived' ? 'archive' : 'folder'} />} title={view === 'archived' ? 'No archived projects' : 'No projects yet'}>
+          {view === 'archived' ? 'Archived projects are kept here until you restore or delete them.' : 'Create a project for each client.'}
+        </EmptyState>
+      )}
 
       <div className="card-grid project-grid">
         {list.map((p) => {
@@ -68,21 +76,24 @@ export default function ProjectsPage() {
           const isActive = p.id === activeId
           const hasSystem = !!projectSystem(p, gen.snapshot())
           return (
-            <article key={p.id} className={`palette-card project-card ${isActive ? 'active' : ''}`}>
-              <div className="palette-card-swatches">
-                {colors.length ? colors.map((h, i) => <span key={i} style={{ background: h }} />) : <span className="no-colours">No colours yet</span>}
-              </div>
+            <Card key={p.id} className={`project-card flex flex-col overflow-hidden p-0 ${isActive ? 'active ring-2 ring-brand-500' : ''}`}>
+              <div className="palette-card-swatches">{colors.length ? colors.map((h, i) => <span key={i} style={{ background: h }} />) : <span className="no-colours">No colours yet</span>}</div>
               <div className="project-body">
                 <div className="row space-between">
-                  <h3>{p.name}</h3>
-                  {isActive && <span className="tag">Open</span>}
+                  <h3 className="m-0 text-base font-semibold text-gray-900 dark:text-gray-50">{p.name}</h3>
+                  {isActive && <Badge>Open</Badge>}
                 </div>
                 <div className="muted small">
                   {p.client || 'No client set'}
                   {p.website && <> · {p.website.replace(/^https?:\/\//, '')}</>}
                 </div>
                 <div className="row wrap small">
-                  <select value={p.status} onChange={(e) => updateProject(p.id, { status: e.target.value as ProjectStatus })} aria-label={`Status of ${p.name}`} className={`status-select s-${p.status}`}>
+                  <select
+                    value={p.status}
+                    onChange={(e) => updateProject(p.id, { status: e.target.value as ProjectStatus })}
+                    aria-label={`Status of ${p.name}`}
+                    className={`status-select s-${p.status}`}
+                  >
                     {STATUSES.map((s) => (
                       <option key={s.id} value={s.id}>
                         {s.label}
@@ -90,28 +101,29 @@ export default function ProjectsPage() {
                     ))}
                   </select>
                   <span className="muted">
-                    {palettes.filter((x) => x.projectId === p.id).length} palettes · {sessions.filter((x) => x.projectId === p.id).length} sessions · {hasSystem ? 'design system ✓' : 'no design system'}
+                    {palettes.filter((x) => x.projectId === p.id).length} palettes · {sessions.filter((x) => x.projectId === p.id).length} sessions ·{' '}
+                    {hasSystem ? 'design system ✓' : 'no design system'}
                   </span>
                 </div>
                 <div className="muted small">Updated {new Date(p.updatedAt).toLocaleDateString()}</div>
                 <div className="row wrap project-actions">
                   {!isActive && (
-                    <button className="btn btn-small btn-primary" onClick={() => switchTo(p.id)}>
+                    <Button className="py-1" onClick={() => switchTo(p.id)}>
                       Open
-                    </button>
+                    </Button>
                   )}
                   {isActive && (
-                    <button className="btn btn-small btn-primary" onClick={() => navigate('/system')}>
+                    <Button className="py-1" onClick={() => navigate('/system')}>
                       Design system
-                    </button>
+                    </Button>
                   )}
-                  <button className="btn btn-small" onClick={() => setHandoff(p)} title="Download the client handoff package">
+                  <Button variant="secondary" className="gap-1.5 py-1" onClick={() => setHandoff(p)} title="Download the client handoff package">
                     <Icon name="download" size={14} /> Handoff ZIP
-                  </button>
+                  </Button>
                   {sync.available && (
-                    <button className="btn btn-small" onClick={() => setReview(p)} title="Private link for client comments and approval">
+                    <Button variant="secondary" className="gap-1.5 py-1" onClick={() => setReview(p)} title="Private link for client comments and approval">
                       <Icon name="share" size={14} /> Client review
-                    </button>
+                    </Button>
                   )}
                   <button className="icon-btn" onClick={() => setEditing(p)} title="Edit details" aria-label={`Edit ${p.name}`}>
                     <Icon name="edit" size={16} />
@@ -153,7 +165,7 @@ export default function ProjectsPage() {
                   </button>
                 </div>
               </div>
-            </article>
+            </Card>
           )
         })}
       </div>
@@ -161,7 +173,9 @@ export default function ProjectsPage() {
       {editing && <ProjectModal project={editing === 'new' ? undefined : editing} onClose={() => setEditing(null)} />}
       {handoff && <HandoffModal project={handoff} onClose={() => setHandoff(null)} />}
       {review && <ClientReviewModal project={review} onClose={() => setReview(null)} />}
-      <p className="muted small">Status: {STATUSES.map((s) => statusLabel(s.id)).join(' → ')}. Downloading a handoff package moves Draft and In progress projects to “Ready for handoff”.</p>
+      <p className="m-0 text-xs text-gray-500 dark:text-gray-400">
+        Status: {STATUSES.map((s) => statusLabel(s.id)).join(' → ')}. Downloading a handoff package moves Draft and In progress projects to “Ready for handoff”.
+      </p>
     </div>
   )
 }

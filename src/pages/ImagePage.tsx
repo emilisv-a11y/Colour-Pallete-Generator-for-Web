@@ -7,6 +7,8 @@ import { readableOn } from '../lib/color'
 import { paletteSlug } from '../lib/exports'
 import { extractPalette, pickAt, samplePixels, type Extracted, type ExtractStyle, type Pixel } from '../lib/extract'
 import { useColorNames } from '../lib/names'
+import { Button } from '../components/tremor/Button'
+import { PageHeader } from '../components/shell/Page'
 
 const MAX_SIDE = 900
 
@@ -126,10 +128,7 @@ export default function ImagePage() {
 
   return (
     <div className="page image-page">
-      <header className="page-head">
-        <h1>Image picker</h1>
-        <p className="muted">Pull a palette out of a photo, screenshot or logo, then drag the pickers to fine-tune each colour. Images never leave your browser.</p>
-      </header>
+      <PageHeader title="Image picker" description="Pull a palette out of a photo, screenshot or logo, then drag the pickers to fine-tune each colour. Images never leave your browser." />
 
       {!src ? (
         <div
@@ -151,12 +150,12 @@ export default function ImagePage() {
             <strong>Drop an image here</strong>, paste one (Ctrl/⌘ + V), or
           </p>
           <div className="row wrap" style={{ justifyContent: 'center' }}>
-            <button className="btn btn-primary" onClick={() => fileRef.current?.click()}>
+            <Button className="gap-1.5" onClick={() => fileRef.current?.click()}>
               Choose a file
-            </button>
-            <button className="btn" onClick={() => setSrc(sampleImage())}>
+            </Button>
+            <Button variant="secondary" className="gap-1.5" onClick={() => setSrc(sampleImage())}>
               Try a sample image
-            </button>
+            </Button>
           </div>
         </div>
       ) : (
@@ -176,12 +175,12 @@ export default function ImagePage() {
               ))}
             </div>
             <div className="row wrap">
-              <button className="btn" onClick={() => fileRef.current?.click()}>
+              <Button variant="secondary" className="gap-1.5" onClick={() => fileRef.current?.click()}>
                 <Icon name="upload" size={16} /> Another image
-              </button>
-              <button className="btn" onClick={() => setSrc(null)}>
+              </Button>
+              <Button variant="secondary" className="gap-1.5" onClick={() => setSrc(null)}>
                 <Icon name="x" size={16} /> Clear
-              </button>
+              </Button>
             </div>
           </div>
 
@@ -206,9 +205,9 @@ export default function ImagePage() {
                 ]}
               />
             </div>
-            <button className="btn" onClick={() => setSeed((s) => s + 1)}>
+            <Button variant="secondary" className="gap-1.5" onClick={() => setSeed((s) => s + 1)}>
               <Icon name="wand" size={16} /> Try another mix
-            </button>
+            </Button>
 
             <ul className="extracted">
               {colors.map((c, i) => (
@@ -222,16 +221,18 @@ export default function ImagePage() {
             </ul>
 
             <div className="stack">
-              <Link className="btn btn-primary" to={`/generate/${paletteSlug(hexes)}`}>
-                <Icon name="wand" size={16} /> Open in generator
-              </Link>
+              <Button asChild className="gap-1.5">
+                <Link to={`/generate/${paletteSlug(hexes)}`}>
+                  <Icon name="wand" size={16} /> Open in generator
+                </Link>
+              </Button>
               <div className="row">
-                <button className="btn grow" onClick={() => setDialog('save')}>
+                <Button variant="secondary" className="gap-1.5 flex-1" onClick={() => setDialog('save')}>
                   <Icon name="save" size={16} /> Save
-                </button>
-                <button className="btn btn-dark grow" onClick={() => setDialog('export')}>
+                </Button>
+                <Button variant="secondary" className="gap-1.5 flex-1" onClick={() => setDialog('export')}>
                   <Icon name="share" size={16} /> Export
-                </button>
+                </Button>
               </div>
               <MiniPalette hexes={hexes} />
             </div>

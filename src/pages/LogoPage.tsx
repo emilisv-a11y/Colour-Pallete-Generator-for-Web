@@ -6,13 +6,21 @@ import { ColorField, useToast } from '../components/ui'
 import { downloadBlob, downloadText } from '../lib/exports'
 import { bitmapColors, monoBitmap, monoSvg, recolorSvg, safeSvg, svgColors, svgIssues, svgToPng, visibility } from '../lib/logo'
 import { buildScales, buildTokens } from '../lib/system'
+import { PageHeader } from '../components/shell/Page'
+import { Button } from '../components/tremor/Button'
 
 type Logo = { kind: 'svg'; name: string; svg: string } | { kind: 'bitmap'; name: string; url: string; data: ImageData; transparent: boolean; colors: string[] }
 
 const SAMPLE = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 64"><circle cx="32" cy="32" r="26" fill="#2457e6"/><path d="M20 34l8 8 16-18" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path fill="#1b1f2a" d="M76 20h12c9 0 15 5 15 12s-6 12-15 12H76V20zm7 6v12h5c5 0 8-2 8-6s-3-6-8-6h-5zm28-6h7v24h-7zm16 0h7v18h12v6h-19z"/></svg>`
 
 function slug(s: string) {
-  return s.replace(/\.[a-z0-9]+$/i, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'logo'
+  return (
+    s
+      .replace(/\.[a-z0-9]+$/i, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '') || 'logo'
+  )
 }
 
 function bitmapUrl(d: ImageData) {
@@ -50,7 +58,7 @@ export default function LogoPage() {
 
   const svg = logo?.kind === 'svg' ? safeSvg(logo.svg) : ''
   const colors = logo?.kind === 'svg' ? svgColors(svg) : []
-  const colorHexes = logo?.kind === 'svg' ? colors.map((c) => c.hex) : logo?.colors ?? []
+  const colorHexes = logo?.kind === 'svg' ? colors.map((c) => c.hex) : (logo?.colors ?? [])
   const edited = logo?.kind === 'svg' && Object.keys(map).length ? recolorSvg(svg, map) : svg
   const issues = logo?.kind === 'svg' ? svgIssues(logo.svg) : []
 
@@ -121,18 +129,18 @@ export default function LogoPage() {
 
   return (
     <div className="page logo-page">
-      <header className="page-head">
-        <h1>Logo checker</h1>
-        <p className="muted">Upload a logo to see it on your brand's backgrounds, check how clearly it stands out, and download recoloured versions. SVG works best; PNG with a transparent background works too.</p>
-      </header>
+      <PageHeader
+        title="Logo checker"
+        description="Upload a logo to see it on your brand's backgrounds, check how clearly it stands out, and download recoloured versions. SVG works best; PNG with a transparent background works too."
+      />
 
       <div className="row wrap">
-        <button className="btn btn-primary" type="button" onClick={() => fileRef.current?.click()}>
+        <Button className="gap-1.5" type="button" onClick={() => fileRef.current?.click()}>
           <Icon name="upload" size={16} /> {logo ? 'Upload another logo' : 'Upload logo (SVG or PNG)'}
-        </button>
-        <button className="btn" type="button" onClick={() => (setMap({}), setLogo({ kind: 'svg', name: 'sample-logo.svg', svg: SAMPLE }))}>
+        </Button>
+        <Button variant="secondary" className="gap-1.5" type="button" onClick={() => (setMap({}), setLogo({ kind: 'svg', name: 'sample-logo.svg', svg: SAMPLE }))}>
           Try a sample logo
-        </button>
+        </Button>
         {!sys && (
           <span className="muted small">
             Tip: <Link to="/system">create a design system</Link> to check against your brand colours.
@@ -163,12 +171,21 @@ export default function LogoPage() {
                     <Mark v={{ id: 'original' }} />
                     <figcaption>
                       <span>{b.label}</span>
-                      <span className={`logo-vis ${vis.level}`} title={`Best: ${vis.best.toUpperCase()} ${vis.ratio.toFixed(1)}:1 · weakest: ${vis.worst.toUpperCase()} ${vis.worstRatio.toFixed(1)}:1`}>
-                        {vis.level === 'clear' ? `✓ Clear · ${vis.ratio.toFixed(1)}:1` : vis.level === 'part' ? (
+                      <span
+                        className={`logo-vis ${vis.level}`}
+                        title={`Best: ${vis.best.toUpperCase()} ${vis.ratio.toFixed(1)}:1 · weakest: ${vis.worst.toUpperCase()} ${vis.worstRatio.toFixed(1)}:1`}
+                      >
+                        {vis.level === 'clear' ? (
+                          `✓ Clear · ${vis.ratio.toFixed(1)}:1`
+                        ) : vis.level === 'part' ? (
                           <>
                             ! Part fades <i className="logo-vis-chip" style={{ background: vis.worst }} /> {vis.worstRatio.toFixed(1)}:1
                           </>
-                        ) : vis.level === 'weak' ? `! Weak · ${vis.ratio.toFixed(1)}:1` : `✕ Hard to see · ${vis.ratio.toFixed(1)}:1`}
+                        ) : vis.level === 'weak' ? (
+                          `! Weak · ${vis.ratio.toFixed(1)}:1`
+                        ) : (
+                          `✕ Hard to see · ${vis.ratio.toFixed(1)}:1`
+                        )}
                       </span>
                     </figcaption>
                   </figure>
@@ -181,7 +198,8 @@ export default function LogoPage() {
                 <input type="color" value={custom} onChange={(e) => setCustom(e.target.value)} aria-label="Custom background colour" />
               </label>
               <p className="muted small" style={{ margin: 0, flex: 1, minWidth: 220 }}>
-                Aim for 3:1 or more between the logo and the background (the WCAG guide for graphics). “Part fades” means one of the logo's colours (shown) nearly disappears, like dark text on a dark background: use the white or one-colour version there. Logos are legally exempt, but a logo that disappears isn't doing its job.
+                Aim for 3:1 or more between the logo and the background (the WCAG guide for graphics). “Part fades” means one of the logo's colours (shown) nearly disappears, like dark text on a dark
+                background: use the white or one-colour version there. Logos are legally exempt, but a logo that disappears isn't doing its job.
               </p>
             </div>
           </section>
@@ -217,9 +235,9 @@ export default function LogoPage() {
                 })}
               </ul>
               {Object.keys(map).length > 0 && (
-                <button className="btn btn-small" type="button" onClick={() => setMap({})}>
+                <Button variant="secondary" className="gap-1.5 py-1" type="button" onClick={() => setMap({})}>
                   Undo colour changes
-                </button>
+                </Button>
               )}
               {issues.length > 0 && (
                 <ul className="rt-notes">
@@ -235,7 +253,9 @@ export default function LogoPage() {
 
           <section className="logo-section">
             <h2>Versions to download</h2>
-            {logo.kind === 'bitmap' && !logo.transparent && <p className="form-error">This image has no transparent background, so one-colour versions become solid blocks. Export the logo as SVG, or PNG with transparency.</p>}
+            {logo.kind === 'bitmap' && !logo.transparent && (
+              <p className="form-error">This image has no transparent background, so one-colour versions become solid blocks. Export the logo as SVG, or PNG with transparency.</p>
+            )}
             <div className="logo-variants">
               {variants.map((v) => (
                 <article key={v.id} className="logo-variant">
@@ -247,19 +267,23 @@ export default function LogoPage() {
                     <span className="muted small">{v.note}</span>
                     <div className="row wrap">
                       {logo.kind === 'svg' && (
-                        <button className="btn btn-small" type="button" onClick={() => download(v, 'svg')}>
+                        <Button variant="secondary" className="gap-1.5 py-1" type="button" onClick={() => download(v, 'svg')}>
                           <Icon name="download" size={14} /> SVG
-                        </button>
+                        </Button>
                       )}
-                      <button className="btn btn-small" type="button" onClick={() => download(v, 'png')}>
+                      <Button variant="secondary" className="gap-1.5 py-1" type="button" onClick={() => download(v, 'png')}>
                         <Icon name="download" size={14} /> PNG
-                      </button>
+                      </Button>
                     </div>
                   </div>
                 </article>
               ))}
             </div>
-            <p className="muted small">In one-colour versions, white details (like a tick inside a circle) take that version's background colour so they stay visible. In Divi, put the dark version in the header and the white one in the footer or on dark sections. With the dark-mode toggle (Divi 5 → Dark mode), give the normal logo the class <code>d5-hide-dark</code> and the white one <code>d5-show-dark</code>.</p>
+            <p className="muted small">
+              In one-colour versions, white details (like a tick inside a circle) take that version's background colour so they stay visible. In Divi, put the dark version in the header and the white
+              one in the footer or on dark sections. With the dark-mode toggle (Divi 5 → Dark mode), give the normal logo the class <code>d5-hide-dark</code> and the white one{' '}
+              <code>d5-show-dark</code>.
+            </p>
           </section>
         </>
       )}

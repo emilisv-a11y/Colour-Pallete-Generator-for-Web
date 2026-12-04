@@ -141,7 +141,7 @@ export default function HomePage() {
       {/* Guided first steps */}
       <Card className="home-steps flex flex-col gap-3 p-4 sm:p-6">
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 flex-1 basis-64">
             <h2 className="m-0 text-base font-semibold text-gray-900 dark:text-gray-50">{current ? 'Next steps for this project' : 'All steps done'}</h2>
             <p className="m-0 text-sm text-gray-500 dark:text-gray-400">
               {current ? `Palette → design system → Divi. ${done} of ${steps.length} done.` : 'Nice work. Everything from palette to handoff is ticked off.'}

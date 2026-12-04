@@ -8,6 +8,8 @@ import { useColorNames } from '../lib/names'
 import { autoAnchor, BRAND_ROLES, buildScales, buildTokens, checkPairs, ROLE_INFO, ROLE_KEYS, STATUS_ROLES, STEPS, typeOf, type RoleKey } from '../lib/system'
 import { typeScale } from '../lib/typography'
 import { buttonSizes, EASINGS, effectsOf, SHADOW_NAMES, shadowCss } from '../lib/effects'
+import { Button } from '../components/tremor/Button'
+import { EmptyState, PageHeader } from '../components/shell/Page'
 
 function ColorSpec({ role, hex, big }: { role: RoleKey; hex: string; big?: boolean }) {
   const { name } = useColorNames()
@@ -53,11 +55,18 @@ export default function BrandKitPage() {
   if (!sys) {
     return (
       <div className="page">
-        <h1>Brand kit</h1>
-        <p className="muted">Create a design system first; the brand kit is built from it.</p>
-        <Link className="btn btn-primary" to="/system" style={{ alignSelf: 'flex-start' }}>
-          Go to Design system
-        </Link>
+        <PageHeader title="Brand kit" description="Brand guidelines for the client: colours, fonts, type sizes and usage, ready to print or save as PDF." />
+        <EmptyState
+          icon={<Icon name="grid" />}
+          title="No design system yet"
+          action={
+            <Button asChild>
+              <Link to="/system">Go to Design system</Link>
+            </Button>
+          }
+        >
+          Create a design system first; the brand kit is built from it.
+        </EmptyState>
       </div>
     )
   }
@@ -71,16 +80,26 @@ export default function BrandKitPage() {
 
   return (
     <div className="page brand-kit">
-      <div className="row space-between wrap no-print">
-        <Link className="btn" to="/system">
-          <Icon name="arrowLeft" size={16} /> Design system
-        </Link>
-        <Link className="btn" to="/brand-assets" style={{ marginLeft: 'auto' }}>
-          Favicon &amp; social images
-        </Link>
-        <button className="btn btn-primary" onClick={() => window.print()}>
-          <Icon name="download" size={16} /> Print / save as PDF
-        </button>
+      <div className="no-print">
+        <PageHeader
+          title="Brand kit"
+          description="Brand guidelines built from the design system. Print it or save it as a PDF for the client."
+          actions={
+            <>
+              <Button asChild variant="secondary" className="gap-1.5">
+                <Link to="/system">
+                  <Icon name="arrowLeft" size={16} /> Design system
+                </Link>
+              </Button>
+              <Button asChild variant="secondary" className="gap-1.5">
+                <Link to="/brand-assets">Favicon &amp; social images</Link>
+              </Button>
+              <Button className="gap-1.5" onClick={() => window.print()}>
+                <Icon name="download" size={16} /> Print / save as PDF
+              </Button>
+            </>
+          }
+        />
       </div>
 
       <header className="bk-cover" style={{ background: light.primary.hex, color: light['on-primary'].hex }}>
@@ -154,7 +173,9 @@ export default function BrandKitPage() {
             <div key={label} className="bk-mode" style={{ background: t.bg.hex, color: t.text.hex, borderRadius: sys.radius }}>
               <small style={{ color: t['text-muted'].hex }}>{label} mode</small>
               <h3 style={{ fontFamily: heading, color: t.text.hex }}>Headline example</h3>
-              <p style={{ fontFamily: body }}>Body text on the page background, with a <span style={{ color: t['primary-text'].hex, textDecoration: 'underline' }}>link</span>.</p>
+              <p style={{ fontFamily: body }}>
+                Body text on the page background, with a <span style={{ color: t['primary-text'].hex, textDecoration: 'underline' }}>link</span>.
+              </p>
               <div className="row wrap">
                 <span className="bk-btn" style={{ background: t.primary.hex, color: t['on-primary'].hex, borderRadius: sys.radius }}>
                   Primary
@@ -199,15 +220,29 @@ export default function BrandKitPage() {
                 <span className="muted small">
                   {t.el} · {Math.round(t.min)}–{Math.round(t.max)}px · line height {t.lineHeight}
                 </span>
-                <p style={{ fontFamily: t.el?.startsWith('h') ? heading : body, fontSize: t.css, overflowWrap: 'break-word', fontWeight: t.el?.startsWith('h') ? 750 : 400, lineHeight: t.lineHeight, margin: 0 }}>
+                <p
+                  style={{
+                    fontFamily: t.el?.startsWith('h') ? heading : body,
+                    fontSize: t.css,
+                    overflowWrap: 'break-word',
+                    fontWeight: t.el?.startsWith('h') ? 750 : 400,
+                    lineHeight: t.lineHeight,
+                    margin: 0,
+                  }}
+                >
                   {t.el?.startsWith('h') ? 'Heading example' : 'Body text example for paragraphs'}
                 </p>
               </div>
             ))}
         </div>
         <h2>Gradient</h2>
-        <div className="bk-gradient" style={{ background: `linear-gradient(90deg in oklab, ${sys.roles.primary.hex}, ${sys.roles.secondary.hex}, ${sys.roles.accent.hex})`, borderRadius: sys.radius }} />
-        <code className="small">linear-gradient(90deg in oklab, {sys.roles.primary.hex}, {sys.roles.secondary.hex}, {sys.roles.accent.hex})</code>
+        <div
+          className="bk-gradient"
+          style={{ background: `linear-gradient(90deg in oklab, ${sys.roles.primary.hex}, ${sys.roles.secondary.hex}, ${sys.roles.accent.hex})`, borderRadius: sys.radius }}
+        />
+        <code className="small">
+          linear-gradient(90deg in oklab, {sys.roles.primary.hex}, {sys.roles.secondary.hex}, {sys.roles.accent.hex})
+        </code>
       </section>
 
       <section className="bk-break">
@@ -223,7 +258,19 @@ export default function BrandKitPage() {
         <h3>Buttons &amp; inputs</h3>
         <div className="row wrap" style={{ alignItems: 'center' }}>
           {buttonSizes(sys).map((b) => (
-            <span key={b.name} className="bk-btn" style={{ minHeight: b.height, padding: `${b.padY}px ${b.padX}px`, fontSize: b.fontPx, borderRadius: sys.radius, background: buildTokens(sys, 'light').primary.hex, color: buildTokens(sys, 'light')['on-primary'].hex, fontFamily: body }}>
+            <span
+              key={b.name}
+              className="bk-btn"
+              style={{
+                minHeight: b.height,
+                padding: `${b.padY}px ${b.padX}px`,
+                fontSize: b.fontPx,
+                borderRadius: sys.radius,
+                background: buildTokens(sys, 'light').primary.hex,
+                color: buildTokens(sys, 'light')['on-primary'].hex,
+                fontFamily: body,
+              }}
+            >
               {b.name.toUpperCase()} · {b.height}px
             </span>
           ))}

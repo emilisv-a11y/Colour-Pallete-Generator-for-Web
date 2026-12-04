@@ -1,6 +1,11 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Icon } from '../components/Icon'
+import { EmptyState, PageHeader } from '../components/shell/Page'
+import { Button } from '../components/tremor/Button'
+import { Card } from '../components/tremor/Card'
+import { Input } from '../components/tremor/Input'
+import { SelectNative } from '../components/tremor/SelectNative'
 import { useCopy, useToast } from '../components/ui'
 import { CURATED, type CuratedPalette } from '../data/palettes'
 import { hexToOklch, readableOn } from '../lib/color'
@@ -24,7 +29,7 @@ export const FAMILIES = [
 export function familyOf(hex: string): string {
   const { l, c, h } = hexToOklch(hex)
   if (c < 0.035) return 'neutral'
-  if ((h >= 20 && h < 85) && l < 0.55 && c < 0.13) return 'brown'
+  if (h >= 20 && h < 85 && l < 0.55 && c < 0.13) return 'brown'
   if (h >= 345 || h < 15) return 'pink'
   if (h < 45) return 'red'
   if (h < 80) return 'orange'
@@ -120,7 +125,11 @@ export default function ExplorePage() {
   const list = useMemo(() => {
     let r = ALL.filter(
       (p) =>
-        (!q || q.toLowerCase().split(/\s+/).every((w) => p.search.includes(w.replace(/^#/, '')))) &&
+        (!q ||
+          q
+            .toLowerCase()
+            .split(/\s+/)
+            .every((w) => p.search.includes(w.replace(/^#/, '')))) &&
         families.every((f) => p.families.has(f)) &&
         (!style || p.tags.includes(style) || p.derived.includes(style)) &&
         (!count || (count === '7' ? p.colors.length >= 7 : p.colors.length === Number(count))),
@@ -149,16 +158,13 @@ export default function ExplorePage() {
 
   return (
     <div className="page explore-page">
-      <header className="page-head">
-        <h1>Explore palettes</h1>
-        <p className="muted">{ALL.length} hand-picked palettes. Filter by colour, style or size, click a swatch to copy it, or open a palette in the generator to make it your own.</p>
-      </header>
+      <PageHeader
+        title="Explore palettes"
+        description={`${ALL.length} hand-picked palettes. Filter by colour, style or size, click a swatch to copy it, or open a palette in the generator to make it your own.`}
+      />
 
-      <div className="explore-filters">
-        <label className="color-search">
-          <Icon name="search" size={16} />
-          <input value={q} onChange={(e) => (setQ(e.target.value), setShown(PAGE))} placeholder="Search: ocean, earthy, wedding, #2a9d8f…" aria-label="Search palettes" />
-        </label>
+      <Card className="explore-filters flex flex-col gap-3 p-4">
+        <Input type="search" value={q} onChange={(e) => (setQ(e.target.value), setShown(PAGE))} placeholder="Search: ocean, earthy, wedding, #2a9d8f…" aria-label="Search palettes" />
         <div className="family-chips" role="group" aria-label="Colour families">
           {FAMILIES.map((f) => {
             const on = families.includes(f.id)
@@ -177,16 +183,16 @@ export default function ExplorePage() {
             )
           })}
         </div>
-        <div className="row wrap">
-          <select value={style} onChange={(e) => (setStyle(e.target.value), setShown(PAGE))} aria-label="Style">
+        <div className="flex flex-wrap items-center gap-2">
+          <SelectNative className="w-auto" value={style} onChange={(e) => (setStyle(e.target.value), setShown(PAGE))} aria-label="Style">
             <option value="">All styles</option>
             {STYLE_TAGS.map((t) => (
               <option key={t} value={t}>
                 {t[0].toUpperCase() + t.slice(1)}
               </option>
             ))}
-          </select>
-          <select value={count} onChange={(e) => (setCount(e.target.value), setShown(PAGE))} aria-label="Number of colours">
+          </SelectNative>
+          <SelectNative className="w-auto" value={count} onChange={(e) => (setCount(e.target.value), setShown(PAGE))} aria-label="Number of colours">
             <option value="">Any number of colours</option>
             {[3, 4, 5, 6].map((n) => (
               <option key={n} value={n}>
@@ -194,31 +200,31 @@ export default function ExplorePage() {
               </option>
             ))}
             <option value="7">7+ colours</option>
-          </select>
-          <select value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} aria-label="Sort">
+          </SelectNative>
+          <SelectNative className="w-auto" value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} aria-label="Sort">
             <option value="curated">Curated order</option>
             <option value="light">Lightest first</option>
             <option value="dark">Darkest first</option>
             <option value="random">Shuffle</option>
-          </select>
+          </SelectNative>
           {sort === 'random' && (
-            <button className="btn" onClick={() => setSeed((s) => s + 1)}>
+            <Button variant="secondary" onClick={() => setSeed((s) => s + 1)}>
               Shuffle again
-            </button>
+            </Button>
           )}
-          <span className="muted small grow">{list.length} palettes</span>
+          <span className="min-w-0 flex-1 text-sm text-gray-500 tabular-nums dark:text-gray-400">{list.length} palettes</span>
           {(q || families.length || style || count) && (
-            <button className="btn btn-small" onClick={reset}>
+            <Button variant="ghost" onClick={reset}>
               Clear filters
-            </button>
+            </Button>
           )}
         </div>
-      </div>
+      </Card>
 
       {list.length === 0 && (
-        <div className="empty">
-          <p>No palettes match. Try fewer filters, or make your own in the generator.</p>
-        </div>
+        <EmptyState icon={<Icon name="search" />} title="No palettes match">
+          Try fewer filters, or make your own in the generator.
+        </EmptyState>
       )}
       <div className="card-grid">
         {list.slice(0, shown).map((p) => (
@@ -226,9 +232,9 @@ export default function ExplorePage() {
         ))}
       </div>
       {shown < list.length && (
-        <button className="btn" style={{ alignSelf: 'center' }} onClick={() => setShown((s) => s + PAGE)}>
+        <Button variant="secondary" className="self-center" onClick={() => setShown((s) => s + PAGE)}>
           Show more ({list.length - shown} left)
-        </button>
+        </Button>
       )}
     </div>
   )

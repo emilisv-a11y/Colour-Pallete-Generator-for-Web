@@ -5,6 +5,9 @@ import { CodeBlock, ColorField, Popover, Segmented, useToast } from '../componen
 import { fontStack, loadFonts } from '../lib/fonts'
 import { analyze, findOpacity, helperColor, metricOf, NO_OVERLAY, overlayCss, type Box, type Overlay, type OverlayKind, type ScrimDir } from '../lib/imageText'
 import { buildScales, buildTokens } from '../lib/system'
+import { PageHeader } from '../components/shell/Page'
+import { Button } from '../components/tremor/Button'
+import { SelectNative } from '../components/tremor/SelectNative'
 
 const RATIOS = [
   { id: '16:9', w: 16, h: 9, label: 'Desktop 16:9' },
@@ -31,8 +34,18 @@ function sampleScene(): string {
   g.fill()
   // clouds
   g.fillStyle = 'rgba(255,255,255,0.9)'
-  ;[[300, 180, 1], [620, 120, 0.8], [980, 300, 1.2], [1400, 160, 0.9]].forEach(([x, y, s]) => {
-    ;[[0, 0, 60], [55, -20, 70], [120, 0, 55], [60, 20, 60]].forEach(([dx, dy, r]) => {
+  ;[
+    [300, 180, 1],
+    [620, 120, 0.8],
+    [980, 300, 1.2],
+    [1400, 160, 0.9],
+  ].forEach(([x, y, s]) => {
+    ;[
+      [0, 0, 60],
+      [55, -20, 70],
+      [120, 0, 55],
+      [60, 20, 60],
+    ].forEach(([dx, dy, r]) => {
       g.beginPath()
       g.arc(x + dx * s, y + dy * s, r * s, 0, Math.PI * 2)
       g.fill()
@@ -180,8 +193,7 @@ export default function ImageTextPage() {
       ctx.fillRect(0, 0, W, H)
     } else if (ov.kind === 'scrim') {
       const e = ov.extent / 100
-      const [x0, y0, x1, y1] =
-        ov.direction === 'bottom' ? [0, H, 0, H - H * e] : ov.direction === 'top' ? [0, 0, 0, H * e] : ov.direction === 'left' ? [0, 0, W * e, 0] : [W, 0, W - W * e, 0]
+      const [x0, y0, x1, y1] = ov.direction === 'bottom' ? [0, H, 0, H - H * e] : ov.direction === 'top' ? [0, 0, 0, H * e] : ov.direction === 'left' ? [0, 0, W * e, 0] : [W, 0, W - W * e, 0]
       const g = ctx.createLinearGradient(x0, y0, x1, y1)
       g.addColorStop(0, rgba(ov.opacity))
       if (ov.hold > 0) g.addColorStop(Math.min(0.99, ov.hold / Math.max(1, ov.extent)), rgba(ov.opacity))
@@ -267,12 +279,10 @@ export default function ImageTextPage() {
 
   return (
     <div className="page image-text-page">
-      <header className="page-head">
-        <h1>Text on image checker</h1>
-        <p className="muted">
-          Check whether text stays readable on a photo, then find the lightest overlay that fixes it. Every pixel behind the text is measured, not just an average.
-        </p>
-      </header>
+      <PageHeader
+        title="Text on image checker"
+        description="Check whether text stays readable on a photo, then find the lightest overlay that fixes it. Every pixel behind the text is measured, not just an average."
+      />
 
       {!src ? (
         <div
@@ -291,12 +301,12 @@ export default function ImageTextPage() {
             <strong>Drop a hero image here</strong>, paste one, or
           </p>
           <div className="row wrap" style={{ justifyContent: 'center' }}>
-            <button className="btn btn-primary" onClick={() => fileRef.current?.click()}>
+            <Button className="gap-1.5" onClick={() => fileRef.current?.click()}>
               Choose an image
-            </button>
-            <button className="btn" onClick={() => setSrc(sampleScene())}>
+            </Button>
+            <Button variant="secondary" className="gap-1.5" onClick={() => setSrc(sampleScene())}>
               Try a sample image
-            </button>
+            </Button>
           </div>
         </div>
       ) : (
@@ -341,12 +351,12 @@ export default function ImageTextPage() {
               </label>
             </div>
             <div className="row wrap">
-              <button className="btn" onClick={() => fileRef.current?.click()}>
+              <Button variant="secondary" className="gap-1.5" onClick={() => fileRef.current?.click()}>
                 <Icon name="upload" size={16} /> Another image
-              </button>
-              <button className="btn" onClick={() => setSrc(null)}>
+              </Button>
+              <Button variant="secondary" className="gap-1.5" onClick={() => setSrc(null)}>
                 <Icon name="x" size={16} /> Clear
-              </button>
+              </Button>
             </div>
           </div>
 
@@ -392,7 +402,11 @@ export default function ImageTextPage() {
                     }}
                   >
                     <span className="chip" style={{ background: s.text }} /> {s.text === '#ffffff' ? 'White' : 'Black'} text:{' '}
-                    {s.opacity === null ? "can't pass with this overlay" : s.opacity === 0 ? 'passes without overlay' : `${Math.round(s.opacity * 100)}% ${s.color === '#000000' ? 'dark' : 'light'} ${s.kind === 'scrim' ? `scrim from the ${s.direction}` : 'overlay'}`}
+                    {s.opacity === null
+                      ? "can't pass with this overlay"
+                      : s.opacity === 0
+                        ? 'passes without overlay'
+                        : `${Math.round(s.opacity * 100)}% ${s.color === '#000000' ? 'dark' : 'light'} ${s.kind === 'scrim' ? `scrim from the ${s.direction}` : 'overlay'}`}
                   </button>
                 ))}
               </div>
@@ -400,18 +414,24 @@ export default function ImageTextPage() {
 
             <div className="field">
               <span className="field-label">Overlay</span>
-              <select value={ov.kind} onChange={(e) => setOv({ ...ov, kind: e.target.value as OverlayKind })}>
+              <SelectNative value={ov.kind} onChange={(e) => setOv({ ...ov, kind: e.target.value as OverlayKind })}>
                 <option value="none">None</option>
                 <option value="solid">Solid tint over the whole image</option>
                 <option value="scrim">Gradient scrim from one edge</option>
                 <option value="box">Panel behind the text only</option>
-              </select>
+              </SelectNative>
             </div>
             {ov.kind !== 'none' && (
               <>
                 <div className="row wrap">
                   {['#000000', '#ffffff', ...tokenColors.map((t) => t.hex)].map((h, i) => (
-                    <button key={`${h}-${i}`} className={`chip-btn ${ov.color === h ? 'selected' : ''}`} style={{ background: h }} onClick={() => setOv({ ...ov, color: h })} aria-label={`Overlay colour ${h}`} />
+                    <button
+                      key={`${h}-${i}`}
+                      className={`chip-btn ${ov.color === h ? 'selected' : ''}`}
+                      style={{ background: h }}
+                      onClick={() => setOv({ ...ov, color: h })}
+                      aria-label={`Overlay colour ${h}`}
+                    />
                   ))}
                 </div>
                 <label className="slider">
@@ -446,7 +466,13 @@ export default function ImageTextPage() {
                         <span>Fades out by</span>
                         <span className="muted">{ov.extent}%</span>
                       </span>
-                      <input type="range" min={10} max={100} value={ov.extent} onChange={(e) => setOv({ ...ov, extent: Number(e.target.value), hold: Math.min(ov.hold, Number(e.target.value) - 5) })} />
+                      <input
+                        type="range"
+                        min={10}
+                        max={100}
+                        value={ov.extent}
+                        onChange={(e) => setOv({ ...ov, extent: Number(e.target.value), hold: Math.min(ov.hold, Number(e.target.value) - 5) })}
+                      />
                     </label>
                   </>
                 )}
@@ -460,9 +486,9 @@ export default function ImageTextPage() {
                   <button key={`${h}-${i}`} className={`chip-btn ${text === h ? 'selected' : ''}`} style={{ background: h }} onClick={() => setText(h)} aria-label={`Text colour ${h}`} />
                 ))}
                 <div className="pop-anchor">
-                  <button className="btn btn-small" onClick={() => setPickText(true)}>
+                  <Button variant="secondary" className="gap-1.5 py-1" onClick={() => setPickText(true)}>
                     Custom
-                  </button>
+                  </Button>
                   {pickText && (
                     <Popover onClose={() => setPickText(false)} className="it-pop">
                       <ColorField value={text} onChange={setText} />
@@ -501,7 +527,8 @@ export default function ImageTextPage() {
           <h2>Use it on your site</h2>
           <CodeBlock code={overlayCss(ov, pos.x, pos.y, text)} label="CSS" />
           <p className="muted small">
-            Divi: in the section's <strong>Background</strong> settings add the image, then {ov.kind === 'solid' || ov.kind === 'scrim' ? (
+            Divi: in the section's <strong>Background</strong> settings add the image, then{' '}
+            {ov.kind === 'solid' || ov.kind === 'scrim' ? (
               <>
                 add a gradient in the <strong>Gradient</strong> tab with the colours and stops above and choose to place the gradient above the background image.
               </>

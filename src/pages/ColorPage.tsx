@@ -22,6 +22,8 @@ import {
 import { loadNames, nearestNames, useColorNames } from '../lib/names'
 import { paletteSlug } from '../lib/exports'
 import { isSavedColor, toggleSavedColor, useStorageVersion } from '../lib/storage'
+import { Button } from '../components/tremor/Button'
+import { PageHeader } from '../components/shell/Page'
 
 function SwatchRow({ hexes, highlight }: { hexes: string[]; highlight?: string }) {
   return (
@@ -50,9 +52,9 @@ export function ColorSearch({ initial = '' }: { initial?: string }) {
       <Icon name="search" size={16} />
       <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search a colour: #2a9d8f, rgb(…), tomato…" aria-label="Search a colour" spellCheck={false} />
       {hex && <span className="chip" style={{ background: hex }} />}
-      <button className="btn btn-small" type="submit" disabled={!hex}>
+      <Button variant="secondary" className="gap-1.5 py-1" type="submit" disabled={!hex}>
         Go
-      </button>
+      </Button>
     </form>
   )
 }
@@ -68,19 +70,24 @@ export default function ColorPage() {
 
   useEffect(() => {
     if (!hex) return
-    loadNames().then(() => setSimilar(nearestNames(hex, 9).filter((n) => n.hex !== hex).slice(0, 8)))
+    loadNames().then(() =>
+      setSimilar(
+        nearestNames(hex, 9)
+          .filter((n) => n.hex !== hex)
+          .slice(0, 8),
+      ),
+    )
   }, [hex, ready])
 
   if (!hex) {
     return (
       <div className="page">
-        <h1>Colour details</h1>
-        <p className="muted">Search for any colour to see its values, shades, harmonies and accessibility.</p>
+        <PageHeader title="Colour details" description="Search for any colour to see its values, shades, harmonies and accessibility." />
         <ColorSearch />
         <div className="row">
-          <button className="btn" onClick={() => navigate(`/color/${randomHex().slice(1)}`)}>
+          <Button variant="secondary" className="gap-1.5" onClick={() => navigate(`/color/${randomHex().slice(1)}`)}>
             Show me a random colour
-          </button>
+          </Button>
         </div>
       </div>
     )
@@ -99,8 +106,7 @@ export default function ColorPage() {
           <div className="eyebrow">{ready ? name(hex) : '…'}</div>
           <h1>{hex.toUpperCase()}</h1>
           <div className="small">
-            Luminance {(luminance(hex) * 100).toFixed(1)}% · {o.l > 0.78 ? 'Light' : o.l > 0.45 ? 'Mid-tone' : 'Dark'} ·{' '}
-            {o.c < 0.03 ? 'Neutral' : o.c < 0.1 ? 'Muted' : 'Vivid'}
+            Luminance {(luminance(hex) * 100).toFixed(1)}% · {o.l > 0.78 ? 'Light' : o.l > 0.45 ? 'Mid-tone' : 'Dark'} · {o.c < 0.03 ? 'Neutral' : o.c < 0.1 ? 'Muted' : 'Vivid'}
           </div>
         </div>
         <div className="row wrap">
@@ -150,9 +156,9 @@ export default function ColorPage() {
               <div key={h.id} className="harmony">
                 <div className="row space-between">
                   <h3>{h.label}</h3>
-                  <Link className="btn btn-small" to={`/generate/${paletteSlug(hs)}`}>
-                    Open
-                  </Link>
+                  <Button asChild variant="secondary" className="gap-1.5 py-1">
+                    <Link to={`/generate/${paletteSlug(hs)}`}>Open</Link>
+                  </Button>
                 </div>
                 <SwatchRow hexes={hs} highlight={hex} />
               </div>
@@ -161,9 +167,9 @@ export default function ColorPage() {
           <div className="harmony">
             <div className="row space-between">
               <h3>Monochromatic</h3>
-              <Link className="btn btn-small" to={`/generate/${paletteSlug(monochromatic(hex))}`}>
-                Open
-              </Link>
+              <Button asChild variant="secondary" className="gap-1.5 py-1">
+                <Link to={`/generate/${paletteSlug(monochromatic(hex))}`}>Open</Link>
+              </Button>
             </div>
             <SwatchRow hexes={monochromatic(hex)} />
           </div>
