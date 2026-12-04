@@ -26,7 +26,7 @@ A colour palette and design-system platform for web design, with extra tools for
 | D · Quality of life | Version history, command palette (Ctrl/⌘+K), installable app (PWA), colour-blindness view | live |
 | Layout library v2 | 27 sections in 5 groups, 6 full pages, placeholder pictures, 2 headers + 2 footers | live |
 | Layouts v3 | 46 sections in 9 groups, 13 full pages, Shop/Video modules, large iframe preview, hover/focus states, rem units, gradient stops linked to global colours | live |
-| Redesign (Tremor) | Phase 1: Tailwind v4 + Tremor, left sidebar, dialogs/sign-in. Phase 2: Generator, Design system, Divi 5, Contrast, Library on Tremor pieces + saves timeline + Divi starter pack. Phases 3–4 in `PLAN.md` | phase 1 live; phase 2 on branch, awaiting review |
+| Redesign (Tremor) | Phase 1: Tailwind v4 + Tremor, left sidebar, dialogs/sign-in. Phase 2: Generator, Design system, Divi 5, Contrast, Library on Tremor pieces + saves timeline + Divi starter pack. Phases 3–4 in `PLAN.md` | phases 1–2 live (04/12/2026); next: phase 3 |
 | Projects | Client projects (sidebar switcher, `/projects`) + handoff ZIP (EN/LT) | live |
 | Backend | PHP/MySQL API on Hostinger Business: sign-in, team, sync, client review links (`#/review/<token>`) | **live at https://webtools.emilisvastakas.co.uk** (setup done; files in `public_html/webtools`). The whole app is behind a sign-in screen there (`LoginGate`). |
 
