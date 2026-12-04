@@ -57,7 +57,7 @@ function render(ctx: CanvasRenderingContext2D, o: Opts) {
 
   if (o.title) {
     ctx.fillStyle = readableOn(o.bg)
-    ctx.font = `800 ${Math.round(titleH * 0.48)}px Manrope, Helvetica, Arial, sans-serif`
+    ctx.font = `800 ${Math.round(titleH * 0.48)}px 'Inter Variable', Helvetica, Arial, sans-serif`
     ctx.textBaseline = 'middle'
     ctx.textAlign = 'left'
     ctx.fillText(o.title, gap + 4, gap + titleH / 2, W - gap * 2)
@@ -104,10 +104,10 @@ function render(ctx: CanvasRenderingContext2D, o: Opts) {
       ctx.textAlign = 'left'
       ctx.textBaseline = 'alphabetic'
       const size = Math.max(12, Math.min(w, h) * 0.14)
-      ctx.font = `700 ${size}px Manrope, Helvetica, Arial, sans-serif`
+      ctx.font = `700 ${size}px 'Inter Variable', Helvetica, Arial, sans-serif`
       ctx.fillText(hex.slice(1).toUpperCase(), x + size * 0.7, y + h - size * 0.8, w - size)
       ctx.globalAlpha = 0.75
-      ctx.font = `500 ${size * 0.72}px Manrope, Helvetica, Arial, sans-serif`
+      ctx.font = `500 ${size * 0.72}px 'Inter Variable', Helvetica, Arial, sans-serif`
       ctx.fillText(colorName(hex), x + size * 0.7, y + h - size * 2.1, w - size)
       ctx.globalAlpha = 1
     }

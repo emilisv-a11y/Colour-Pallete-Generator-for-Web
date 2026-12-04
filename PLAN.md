@@ -142,3 +142,13 @@ The owner is testing imports on a staging site. Ask for results/screenshots and 
 ## Ideas not built yet
 - Dynamic Blog module, Contact Form, Email Optin (need a sample export with each module)
 - More starter kits; pricing-table / testimonial module variants; proofread Lithuanian copy
+
+## Redesign with Tremor (agreed 04/12/2026)
+Owner's answers: phases with a review after each; Tremor default look with the D5 accent; project dashboard as phase 3; also build one timeline of saves, a Divi starter pack ZIP and guided first steps.
+
+Tech: Tremor's current components are copy-paste (`tremorlabs/tremor` on GitHub, Apache 2.0; the old `@tremor/react` npm package is React 18 only). They need Tailwind CSS v4 + Radix. Components live in `src/components/tremor/`, with Tremor's `blue-*` primary swapped for a `brand-*` scale. The old stylesheet is imported into a `legacy` cascade layer below Tailwind's utilities, so not-yet-converted pages keep working while their tokens follow the Tremor look.
+
+- [x] **Phase 1 · foundation + app frame:** Tailwind v4, Inter (self-hosted), Tremor tokens for the old variables (all pages pick up the look), left sidebar with project switcher at the top (Tremor dashboard layout; drawer on phones), dialogs, toasts, menus, buttons, sign-in screen.
+- [ ] **Phase 2 · main tools:** Generator, Design system, Divi 5, Contrast, Library rebuilt with Tremor components; one timeline of saves per project (sessions + autosave + design-system versions); Divi starter pack ZIP (import file, CSS, Theme Builder, chosen pages + numbered import guide).
+- [ ] **Phase 3 · project dashboard:** project home with cards and charts (palette, fonts, accessibility, Divi files, checklist, handoff); guided first steps (Palette → Design system → Divi).
+- [ ] **Phase 4 · other tools + clean-up:** Explore, Image, Gradient, Mesh, Visualizer, Collage, Tailwind, Text on image, Logo, Brand assets, Starter kits, Brand kit, Account; remove the legacy stylesheet.
