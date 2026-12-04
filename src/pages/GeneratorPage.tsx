@@ -1,8 +1,11 @@
 import { closestCenter, DndContext, KeyboardSensor, PointerSensor, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core'
 import { horizontalListSortingStrategy, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { Icon } from '../components/Icon'
+import { Button } from '../components/tremor/Button'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '../components/tremor/DropdownMenu'
+import { Tip } from '../components/shell/Page'
 import { AdjustPanel, applyAdjust, ExportModal, HistoryPopover, SaveModal, SessionsModal, ShortcutsModal } from '../components/generator/Panels'
 import { SwatchColumn } from '../components/generator/SwatchColumn'
 import { adjustColor, FORMATS, NO_ADJUSTMENTS, normalizeHex, simulateVision, VISIONS, type Adjustments, type FormatId, type VisionId } from '../lib/color'
@@ -115,12 +118,12 @@ export default function GeneratorPage() {
 
   return (
     <div className="generator">
-      <div className="toolbar">
+      <div className="toolbar gen-toolbar">
         <div className="toolbar-group">
-          <button className="btn btn-primary" onClick={generate} disabled={!!adjust} title="Generate (Space)">
+          <Button onClick={generate} disabled={!!adjust} title="Generate (Space)" className="gap-1.5">
             <Icon name="wand" size={16} /> Generate
-          </button>
-          <span className="hint hide-narrow">
+          </Button>
+          <span className="hint hidden 2xl:inline">
             or press <kbd>Space</kbd>
           </span>
           <label className="select-wrap" title="Generation method">
@@ -136,25 +139,35 @@ export default function GeneratorPage() {
         </div>
 
         <div className="toolbar-group">
-          <button className="icon-btn" onClick={() => dispatch({ type: 'undo' })} disabled={!state.past.length} title="Undo (Ctrl+Z)" aria-label="Undo">
-            <Icon name="undo" />
-          </button>
-          <button className="icon-btn" onClick={() => dispatch({ type: 'redo' })} disabled={!state.future.length} title="Redo (Ctrl+Shift+Z)" aria-label="Redo">
-            <Icon name="redo" />
-          </button>
-          <div className="pop-anchor">
-            <button className="icon-btn" onClick={() => setHistoryOpen((o) => !o)} title="History" aria-label="History" aria-expanded={historyOpen}>
-              <Icon name="history" />
+          <Tip label="Undo (Ctrl+Z)">
+            <button className="icon-btn" onClick={() => dispatch({ type: 'undo' })} disabled={!state.past.length} aria-label="Undo">
+              <Icon name="undo" />
             </button>
+          </Tip>
+          <Tip label="Redo (Ctrl+Shift+Z)">
+            <button className="icon-btn" onClick={() => dispatch({ type: 'redo' })} disabled={!state.future.length} aria-label="Redo">
+              <Icon name="redo" />
+            </button>
+          </Tip>
+          <div className="pop-anchor">
+            <Tip label="History">
+              <button className="icon-btn" onClick={() => setHistoryOpen((o) => !o)} aria-label="History" aria-expanded={historyOpen}>
+                <Icon name="history" />
+              </button>
+            </Tip>
             {historyOpen && <HistoryPopover past={state.past} onJump={(i) => dispatch({ type: 'jump', pastIndex: i })} onClose={() => setHistoryOpen(false)} />}
           </div>
-          <button className="icon-btn" onClick={() => dispatch({ type: 'insert', index: present.length })} disabled={present.length >= MAX_COLORS || !!adjust} title="Add a colour" aria-label="Add a colour">
-            <Icon name="plus" />
-          </button>
+          <Tip label="Add a colour">
+            <button className="icon-btn" onClick={() => dispatch({ type: 'insert', index: present.length })} disabled={present.length >= MAX_COLORS || !!adjust} aria-label="Add a colour">
+              <Icon name="plus" />
+            </button>
+          </Tip>
           <span className="divider" />
-          <button className={`icon-btn ${adjust ? 'on' : ''}`} onClick={() => setAdjust((a) => (a ? null : NO_ADJUSTMENTS))} title="Adjust palette (A)" aria-label="Adjust palette" aria-pressed={!!adjust}>
-            <Icon name="sliders" />
-          </button>
+          <Tip label="Adjust palette (A)">
+            <button className={`icon-btn ${adjust ? 'on' : ''}`} onClick={() => setAdjust((a) => (a ? null : NO_ADJUSTMENTS))} aria-label="Adjust palette" aria-pressed={!!adjust}>
+              <Icon name="sliders" />
+            </button>
+          </Tip>
           <label className={`select-wrap icon-select ${vision !== 'normal' ? 'on' : ''}`} title="Colour blindness simulation">
             <Icon name="eye" />
             <span className="sr-only">Colour blindness simulation</span>
@@ -177,29 +190,47 @@ export default function GeneratorPage() {
               ))}
             </select>
           </label>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button className="icon-btn" aria-label="More actions" title="More">
+                <Icon name="more" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="min-w-56">
+              <DropdownMenuItem onSelect={() => navigate('/visualize')}>
+                <span className="flex items-center gap-2">
+                  <Icon name="layout" size={16} /> View on sample designs
+                </span>
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => navigate('/system')}>
+                <span className="flex items-center gap-2">
+                  <Icon name="grid" size={16} /> Build a design system
+                </span>
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onSelect={toggleFullscreen} shortcut="F">
+                <span className="flex items-center gap-2">
+                  <Icon name="maximize" size={16} /> Fullscreen
+                </span>
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => setDialog('shortcuts')} shortcut="?">
+                <span className="flex items-center gap-2">
+                  <Icon name="keyboard" size={16} /> Keyboard shortcuts
+                </span>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
           <span className="divider" />
-          <Link className="icon-btn" to="/visualize" title="View on sample designs" aria-label="Visualize palette">
-            <Icon name="layout" />
-          </Link>
-          <Link className="icon-btn" to="/system" title="Build a design system from this palette" aria-label="Design system">
-            <Icon name="grid" />
-          </Link>
-          <button className="icon-btn" onClick={toggleFullscreen} title="Fullscreen (F)" aria-label="Fullscreen">
-            <Icon name="maximize" />
-          </button>
-          <button className="icon-btn hide-narrow" onClick={() => setDialog('shortcuts')} title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">
-            <Icon name="keyboard" />
-          </button>
-          <button className="btn" onClick={() => setDialog('sessions')} title={sessionDirty ? "Session has unsaved changes" : "Save or load a session"}>
-            <Icon name="folder" size={16} /> <span className="hide-narrow">{activeSession ? activeSession.name : 'Sessions'}</span>
+          <Button variant="secondary" className="gap-1.5" onClick={() => setDialog('sessions')} title={sessionDirty ? 'Session has unsaved changes' : 'Save or load a session'}>
+            <Icon name="folder" size={16} /> <span className="hide-narrow max-w-40 truncate">{activeSession ? activeSession.name : 'Sessions'}</span>
             {sessionDirty && <span className="dirty-dot" title="Unsaved changes in this session" />}
-          </button>
-          <button className="btn" onClick={() => setDialog('save')} title="Save palette to Library (S)">
+          </Button>
+          <Button variant="secondary" className="gap-1.5" onClick={() => setDialog('save')} title="Save palette to Library (S)">
             <Icon name="save" size={16} /> <span className="hide-narrow">Save</span>
-          </button>
-          <button className="btn btn-dark" onClick={() => setDialog('export')} title="Export (E)">
+          </Button>
+          <Button variant="secondary" className="gap-1.5" onClick={() => setDialog('export')} title="Export (E)">
             <Icon name="share" size={16} /> <span className="hide-narrow">Export</span>
-          </button>
+          </Button>
         </div>
       </div>
 

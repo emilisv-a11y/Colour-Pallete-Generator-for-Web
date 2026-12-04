@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Icon } from '../components/Icon'
+import { PageHeader, PageTabs } from '../components/shell/Page'
+import { Button } from '../components/tremor/Button'
+import { Card } from '../components/tremor/Card'
 import { MiniPalette } from '../components/generator/Panels'
 import { AccessibilityTab } from '../components/system/AccessibilityTab'
 import { PreviewTab } from '../components/system/PreviewTab'
@@ -98,22 +101,19 @@ export default function SystemPage() {
   if (!sys) {
     return (
       <div className="page system-page">
-        <header className="page-head">
-          <h1>Design system</h1>
-          <p className="muted">
-            Turn a palette into a complete, accessible colour system: roles, 50–950 scales, light and dark tokens, contrast checks, a live website preview and
-            ready-to-use code.
-          </p>
-        </header>
-        <div className="system-empty">
+        <PageHeader
+          title="Design system"
+          description="Turn a palette into a complete, accessible colour system: roles, 50–950 scales, light and dark tokens, contrast checks, a live website preview and ready-to-use code."
+        />
+        <Card className="system-empty mx-auto flex w-full max-w-xl flex-col items-center gap-4 p-8 text-center">
           <MiniPalette hexes={palette} />
-          <button className="btn btn-primary" onClick={() => setSystem(systemFromPalette(palette))}>
+          <Button className="gap-1.5" onClick={() => setSystem(systemFromPalette(palette))}>
             <Icon name="wand" size={16} /> Create from current palette
-          </button>
-          <p className="muted small">
+          </Button>
+          <p className="m-0 text-sm text-gray-500 dark:text-gray-400">
             Uses the palette that's open in the <Link to="/generate">generator</Link>. You can change every role afterwards.
           </p>
-        </div>
+        </Card>
       </div>
     )
   }
@@ -124,62 +124,70 @@ export default function SystemPage() {
   return (
     <div className="page system-page">
       {history && <VersionHistory onClose={() => setHistory(false)} />}
-      <header className="page-head row space-between wrap">
-        <div className="grow">
-          <input className="system-name" value={sys.name} onChange={(e) => update((s) => void (s.name = e.target.value))} aria-label="Design system name" />
-          <p className="muted small" style={{ margin: 0 }}>
-            Saved automatically in this browser and included when you save a session.
-          </p>
-        </div>
-        <div className="row wrap">
-          <button className="btn" type="button" onClick={() => setHistory(true)}>
-            <Icon name="history" size={16} /> History
-          </button>
-          <button
-            className="btn"
-            onClick={() => {
-              if (!confirm('Rebuild roles from the current generator palette? Fonts, typography and radius are kept; overrides are cleared.')) return
-              const fresh = systemFromPalette(palette, sys.name)
-              setSystem({ ...fresh, fonts: sys.fonts, radius: sys.radius, notes: sys.notes, type: sys.type })
-              toast('Rebuilt from current palette')
-            }}
-          >
-            <Icon name="wand" size={16} /> Rebuild from palette
-          </button>
-          <Link className="btn btn-dark" to="/brand-kit">
-            <Icon name="layout" size={16} /> Brand kit
-          </Link>
-        </div>
-      </header>
-
-      <div className="row wrap space-between system-tabs">
-        <Segmented
-          label="Section"
-          value={tab}
-          onChange={setTab}
-          options={[
-            { id: 'roles', label: 'Roles' },
-            { id: 'scales', label: 'Scales' },
-            { id: 'tokens', label: 'Tokens' },
-            { id: 'type', label: 'Type' },
-            { id: 'effects', label: 'Shape & motion' },
-            { id: 'a11y', label: fails ? `Accessibility (${fails})` : 'Accessibility ✓' },
-            { id: 'preview', label: 'Preview' },
-            { id: 'export', label: 'Export' },
-          ]}
+      <PageHeader
+        description="Saved automatically in this browser and included when you save a session."
+        actions={
+          <>
+            <Button variant="secondary" className="gap-1.5" onClick={() => setHistory(true)}>
+              <Icon name="history" size={16} /> History
+            </Button>
+            <Button
+              variant="secondary"
+              className="gap-1.5"
+              onClick={() => {
+                if (!confirm('Rebuild roles from the current generator palette? Fonts, typography and radius are kept; overrides are cleared.')) return
+                const fresh = systemFromPalette(palette, sys.name)
+                setSystem({ ...fresh, fonts: sys.fonts, radius: sys.radius, notes: sys.notes, type: sys.type })
+                toast('Rebuilt from current palette')
+              }}
+            >
+              <Icon name="wand" size={16} /> Rebuild from palette
+            </Button>
+            <Button asChild variant="primary" className="gap-1.5">
+              <Link to="/brand-kit">
+                <Icon name="layout" size={16} /> Brand kit
+              </Link>
+            </Button>
+          </>
+        }
+      >
+        <input
+          className="system-name -ml-2 shadow-none w-full max-w-xl rounded-md border border-transparent bg-transparent px-2 py-0.5 text-xl font-semibold tracking-tight text-gray-900 hover:border-gray-300 focus:border-brand-500 sm:text-2xl dark:text-gray-50 dark:hover:border-gray-700"
+          value={sys.name}
+          onChange={(e) => update((s) => void (s.name = e.target.value))}
+          aria-label="Design system name"
         />
-        {showMode && (
-          <Segmented
-            label="Colour mode"
-            value={mode}
-            onChange={setMode}
-            options={[
-              { id: 'light', label: 'Light' },
-              { id: 'dark', label: 'Dark' },
-            ]}
-          />
-        )}
-      </div>
+      </PageHeader>
+
+      <PageTabs
+        label="Section"
+        value={tab}
+        onChange={setTab}
+        className="system-tabs"
+        items={[
+          { id: 'roles', label: 'Roles' },
+          { id: 'scales', label: 'Scales' },
+          { id: 'tokens', label: 'Tokens' },
+          { id: 'type', label: 'Type' },
+          { id: 'effects', label: 'Shape & motion' },
+          { id: 'a11y', label: 'Accessibility', count: fails ? fails : '✓', tone: fails ? 'warn' : 'ok' },
+          { id: 'preview', label: 'Preview' },
+          { id: 'export', label: 'Export' },
+        ]}
+        end={
+          showMode ? (
+            <Segmented
+              label="Colour mode"
+              value={mode}
+              onChange={setMode}
+              options={[
+                { id: 'light', label: 'Light' },
+                { id: 'dark', label: 'Dark' },
+              ]}
+            />
+          ) : undefined
+        }
+      />
 
       {tab === 'roles' && <RolesTab sys={sys} palette={palette} update={update} />}
       {tab === 'scales' && <ScalesTab sys={sys} />}
