@@ -9,6 +9,8 @@ import { diviGradient, gradientPresetFile } from '../lib/divi'
 import { gradientCode, gradientCss, gradientPalette, sampleGradient, type Gradient, type GradientSpace, type GradientType, type Stop } from '../lib/gradient'
 import { uid } from '../lib/storage'
 import { useGenerator } from '../state/GeneratorContext'
+import { PageHeader } from '../components/shell/Page'
+import { Button } from '../components/tremor/Button'
 
 const PRESETS: { name: string; stops: string[]; angle?: number }[] = [
   { name: 'Dusk', stops: ['#1d2b53', '#7e5a9b', '#f08a5d', '#f9d56e'] },
@@ -34,11 +36,29 @@ export default function GradientPage() {
   const setStop = (id: string, patch: Partial<Stop>) => setG((x) => ({ ...x, stops: x.stops.map((s) => (s.id === id ? { ...s, ...patch } : s)) }))
   const code = gradientCode(g)
   const [presetName, setPresetName] = useState('Section Gradient')
-  const radialFrom = g.cy < 34 ? (g.cx < 34 ? 'top left' : g.cx > 66 ? 'top right' : 'top center') : g.cy > 66 ? (g.cx < 34 ? 'bottom left' : g.cx > 66 ? 'bottom right' : 'bottom center') : g.cx < 34 ? 'center left' : g.cx > 66 ? 'center right' : 'center'
+  const radialFrom =
+    g.cy < 34
+      ? g.cx < 34
+        ? 'top left'
+        : g.cx > 66
+          ? 'top right'
+          : 'top center'
+      : g.cy > 66
+        ? g.cx < 34
+          ? 'bottom left'
+          : g.cx > 66
+            ? 'bottom right'
+            : 'bottom center'
+        : g.cx < 34
+          ? 'center left'
+          : g.cx > 66
+            ? 'center right'
+            : 'center'
   const diviPreset = () => {
     const sortedStops = [...g.stops].sort((a, b) => a.pos - b.pos)
     // Divi blends in sRGB: sample the perceptual blend every 10% so it looks the same
-    const stops = g.space === 'srgb' ? sortedStops.map((st) => ({ color: st.color, pos: st.pos })) : Array.from({ length: 11 }, (_, i) => ({ color: sampleGradient(g.stops, i * 10, g.space), pos: i * 10 }))
+    const stops =
+      g.space === 'srgb' ? sortedStops.map((st) => ({ color: st.color, pos: st.pos })) : Array.from({ length: 11 }, (_, i) => ({ color: sampleGradient(g.stops, i * 10, g.space), pos: i * 10 }))
     return gradientPresetFile(presetName.trim() || 'Section Gradient', diviGradient(stops, g.type === 'radial' ? 'circular' : 'linear', g.type === 'radial' ? radialFrom : `${g.angle}deg`))
   }
   const palette = gradientPalette(g, steps)
@@ -74,15 +94,19 @@ export default function GradientPage() {
 
   return (
     <div className="page gradient-page">
-      <header className="page-head row space-between wrap">
-        <div>
-          <h1>Gradient maker</h1>
-          <p className="muted">Build linear, radial and conic gradients. Perceptual blending (OKLab/OKLCH) avoids the muddy grey middle you get with plain sRGB.</p>
-        </div>
-        <Link className="btn" to="/mesh">
-          Mesh gradients <Icon name="external" size={14} />
-        </Link>
-      </header>
+      <PageHeader
+        title="Gradient maker"
+        description="Build linear, radial and conic gradients. Perceptual blending (OKLab/OKLCH) avoids the muddy grey middle you get with plain sRGB."
+        actions={
+          <>
+            <Button asChild variant="secondary" className="gap-1.5">
+              <Link to="/mesh">
+                Mesh gradients <Icon name="external" size={14} />
+              </Link>
+            </Button>
+          </>
+        }
+      />
 
       <div className="gradient-preview" style={{ background: gradientCss(g) }} />
 
@@ -179,11 +203,14 @@ export default function GradientPage() {
           <div className="field">
             <span className="field-label">Start from</span>
             <div className="preset-grid">
-              <button className="preset" onClick={() => {
-                const st = makeStops(state.present.map((s) => s.hex))
-                setG((x) => ({ ...x, stops: st }))
-                setSelected(st[0].id)
-              }}>
+              <button
+                className="preset"
+                onClick={() => {
+                  const st = makeStops(state.present.map((s) => s.hex))
+                  setG((x) => ({ ...x, stops: st }))
+                  setSelected(st[0].id)
+                }}
+              >
                 <MiniPalette hexes={state.present.map((s) => s.hex)} />
                 <span>Current palette</span>
               </button>
@@ -252,9 +279,13 @@ export default function GradientPage() {
                 <span className="field-label">Preset name</span>
                 <input value={presetName} onChange={(e) => setPresetName(e.target.value)} />
               </label>
-              <button className="btn btn-primary" type="button" onClick={() => downloadText(JSON.stringify(diviPreset(), null, 1), `${presetName.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'gradient'}-divi5-preset.json`, 'application/json')}>
+              <Button
+                className="gap-1.5"
+                type="button"
+                onClick={() => downloadText(JSON.stringify(diviPreset(), null, 1), `${presetName.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'gradient'}-divi5-preset.json`, 'application/json')}
+              >
                 <Icon name="download" size={16} /> Download Divi preset
-              </button>
+              </Button>
             </div>
             <p className="muted small">
               Import it in Divi like a presets export, then pick “{presetName}” in a section's preset menu.{' '}
@@ -283,9 +314,11 @@ export default function GradientPage() {
           ))}
         </div>
         <div className="row">
-          <Link className="btn btn-primary" to={`/generate/${paletteSlug(palette)}`}>
-            <Icon name="wand" size={16} /> Open in generator
-          </Link>
+          <Button asChild className="gap-1.5">
+            <Link to={`/generate/${paletteSlug(palette)}`}>
+              <Icon name="wand" size={16} /> Open in generator
+            </Link>
+          </Button>
         </div>
       </section>
     </div>

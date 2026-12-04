@@ -8,6 +8,9 @@ import { generatePalette } from '../lib/generate'
 import { meshAverage, meshCss, renderMesh, type Mesh, type MeshMode, type MeshPoint } from '../lib/mesh'
 import { uid } from '../lib/storage'
 import { useGenerator } from '../state/GeneratorContext'
+import { PageHeader } from '../components/shell/Page'
+import { Button } from '../components/tremor/Button'
+import { SelectNative } from '../components/tremor/SelectNative'
 
 const STORE = 'd5wt:mesh'
 const MAX_POINTS = 8
@@ -22,11 +25,56 @@ type RatioId = (typeof RATIOS)[number]['id']
 const EXPORT_WIDTHS = [1280, 1920, 2560, 3840]
 
 const PRESETS: { name: string; base: string; pts: [string, number, number, number][] }[] = [
-  { name: 'Aurora', base: '#0b1026', pts: [['#00c9a7', 15, 20, 55], ['#845ec2', 80, 15, 50], ['#d65db1', 70, 85, 55], ['#2c73d2', 20, 80, 50]] },
-  { name: 'Peach', base: '#ffe5d9', pts: [['#ffb4a2', 10, 10, 55], ['#e5989b', 90, 20, 50], ['#ffcdb2', 30, 90, 55], ['#b5838d', 85, 85, 45]] },
-  { name: 'Lagoon', base: '#e0fbfc', pts: [['#00b4d8', 0, 0, 60], ['#90e0ef', 100, 30, 55], ['#0077b6', 60, 100, 50], ['#caf0f8', 20, 70, 45]] },
-  { name: 'Sunset', base: '#2d1e2f', pts: [['#f9ed69', 80, 10, 45], ['#f08a5d', 40, 30, 55], ['#b83b5e', 15, 75, 55], ['#6a2c70', 85, 90, 50]] },
-  { name: 'Mint', base: '#f7fff7', pts: [['#74c69d', 0, 100, 60], ['#c7f9cc', 100, 0, 55], ['#1f7a5c', 90, 95, 40], ['#d8f3dc', 10, 10, 50]] },
+  {
+    name: 'Aurora',
+    base: '#0b1026',
+    pts: [
+      ['#00c9a7', 15, 20, 55],
+      ['#845ec2', 80, 15, 50],
+      ['#d65db1', 70, 85, 55],
+      ['#2c73d2', 20, 80, 50],
+    ],
+  },
+  {
+    name: 'Peach',
+    base: '#ffe5d9',
+    pts: [
+      ['#ffb4a2', 10, 10, 55],
+      ['#e5989b', 90, 20, 50],
+      ['#ffcdb2', 30, 90, 55],
+      ['#b5838d', 85, 85, 45],
+    ],
+  },
+  {
+    name: 'Lagoon',
+    base: '#e0fbfc',
+    pts: [
+      ['#00b4d8', 0, 0, 60],
+      ['#90e0ef', 100, 30, 55],
+      ['#0077b6', 60, 100, 50],
+      ['#caf0f8', 20, 70, 45],
+    ],
+  },
+  {
+    name: 'Sunset',
+    base: '#2d1e2f',
+    pts: [
+      ['#f9ed69', 80, 10, 45],
+      ['#f08a5d', 40, 30, 55],
+      ['#b83b5e', 15, 75, 55],
+      ['#6a2c70', 85, 90, 50],
+    ],
+  },
+  {
+    name: 'Mint',
+    base: '#f7fff7',
+    pts: [
+      ['#74c69d', 0, 100, 60],
+      ['#c7f9cc', 100, 0, 55],
+      ['#1f7a5c', 90, 95, 40],
+      ['#d8f3dc', 10, 10, 50],
+    ],
+  },
 ]
 
 const pt = (color: string, x: number, y: number, spread: number): MeshPoint => ({ id: uid(), color, x, y, spread })
@@ -150,15 +198,19 @@ export default function MeshPage() {
 
   return (
     <div className="page mesh-page">
-      <header className="page-head row space-between wrap">
-        <div>
-          <h1>Mesh gradient</h1>
-          <p className="muted">Soft, multi-point gradients for hero sections and backgrounds. Drag the points, click empty space to add one.</p>
-        </div>
-        <Link className="btn" to="/gradient">
-          Linear, radial &amp; conic <Icon name="external" size={14} />
-        </Link>
-      </header>
+      <PageHeader
+        title="Mesh gradient"
+        description="Soft, multi-point gradients for hero sections and backgrounds. Drag the points, click empty space to add one."
+        actions={
+          <>
+            <Button asChild variant="secondary" className="gap-1.5">
+              <Link to="/gradient">
+                Linear, radial &amp; conic <Icon name="external" size={14} />
+              </Link>
+            </Button>
+          </>
+        }
+      />
 
       <div className="mesh-layout">
         <div className="stack">
@@ -218,15 +270,15 @@ export default function MeshPage() {
           </div>
 
           <div className="row wrap">
-            <button className="btn btn-primary" onClick={() => randomize('palette')}>
+            <Button className="gap-1.5" onClick={() => randomize('palette')}>
               <Icon name="wand" size={16} /> From current palette
-            </button>
-            <button className="btn" onClick={() => randomize('random')}>
+            </Button>
+            <Button variant="secondary" className="gap-1.5" onClick={() => randomize('random')}>
               Random
-            </button>
-            <button className="btn" onClick={() => addPoint()} disabled={mesh.points.length >= MAX_POINTS}>
+            </Button>
+            <Button variant="secondary" className="gap-1.5" onClick={() => addPoint()} disabled={mesh.points.length >= MAX_POINTS}>
               <Icon name="plus" size={16} /> Add point
-            </button>
+            </Button>
           </div>
 
           <div className="field">
@@ -291,7 +343,13 @@ export default function MeshPage() {
           <div className="mesh-points">
             <span className="field-label">Points ({mesh.points.length})</span>
             <div className="row wrap">
-              <button className={`chip-btn base-chip ${selected === null ? 'selected' : ''}`} style={{ background: mesh.base }} onClick={() => setSelected(null)} title="Base colour" aria-label="Edit base colour">
+              <button
+                className={`chip-btn base-chip ${selected === null ? 'selected' : ''}`}
+                style={{ background: mesh.base }}
+                onClick={() => setSelected(null)}
+                title="Base colour"
+                aria-label="Edit base colour"
+              >
                 <span>B</span>
               </button>
               {mesh.points.map((p, i) => (
@@ -355,33 +413,35 @@ export default function MeshPage() {
         <h2>CSS</h2>
         <CodeBlock code={css} label="CSS" />
         <p className="muted small">
-          Divi: open the section's settings, go to <strong>Advanced → Custom CSS → Main Element</strong> and paste the two lines. Or add them to a class in your
-          stylesheet and put that class in the section's <strong>CSS Class</strong> field.
+          Divi: open the section's settings, go to <strong>Advanced → Custom CSS → Main Element</strong> and paste the two lines. Or add them to a class in your stylesheet and put that class in the
+          section's <strong>CSS Class</strong> field.
         </p>
       </section>
 
       <section>
         <h2>Download image</h2>
         <div className="row wrap">
-          <select value={exportW} onChange={(e) => setExportW(Number(e.target.value))} aria-label="Export size">
+          <SelectNative className="w-auto" value={exportW} onChange={(e) => setExportW(Number(e.target.value))} aria-label="Export size">
             {EXPORT_WIDTHS.map((w) => (
               <option key={w} value={w}>
                 {w} × {Math.round((w * R.h) / R.w)}
               </option>
             ))}
-          </select>
-          <button className="btn btn-dark" onClick={() => download('webp')}>
+          </SelectNative>
+          <Button variant="secondary" className="gap-1.5" onClick={() => download('webp')}>
             <Icon name="download" size={16} /> WebP
-          </button>
-          <button className="btn" onClick={() => download('png')}>
+          </Button>
+          <Button variant="secondary" className="gap-1.5" onClick={() => download('png')}>
             <Icon name="download" size={16} /> PNG
-          </button>
-          <button className="btn" onClick={() => download('jpeg')}>
+          </Button>
+          <Button variant="secondary" className="gap-1.5" onClick={() => download('jpeg')}>
             <Icon name="download" size={16} /> JPG
-          </button>
-          <Link className="btn" to={`/generate/${paletteSlug(allColors.slice(0, 10))}`}>
-            <Icon name="wand" size={16} /> Colours to generator
-          </Link>
+          </Button>
+          <Button asChild variant="secondary" className="gap-1.5">
+            <Link to={`/generate/${paletteSlug(allColors.slice(0, 10))}`}>
+              <Icon name="wand" size={16} /> Colours to generator
+            </Link>
+          </Button>
         </div>
         <p className="muted small">WebP gives the smallest file for websites. Add a little grain to avoid visible banding in large images.</p>
       </section>

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { Icon } from '../components/Icon'
 import { PageHeader, PageTabs } from '../components/shell/Page'
 import { Button } from '../components/tremor/Button'
+import { SelectNative } from '../components/tremor/SelectNative'
 import { Card } from '../components/tremor/Card'
 import { MiniPalette } from '../components/generator/Panels'
 import { AccessibilityTab } from '../components/system/AccessibilityTab'
@@ -28,23 +29,27 @@ function ExportTab({ sys }: { sys: DesignSystem }) {
   const [format, setFormat] = useState<TokenFormat>('css')
   const f = TOKEN_FORMATS.find((x) => x.id === format)!
   const code = exportTokens(sys, format)
-  const slug = sys.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'design-system'
+  const slug =
+    sys.name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '') || 'design-system'
   return (
     <div className="stack">
       <div className="row wrap">
         <label className="field grow">
           <span className="field-label">Format</span>
-          <select value={format} onChange={(e) => setFormat(e.target.value as TokenFormat)}>
+          <SelectNative value={format} onChange={(e) => setFormat(e.target.value as TokenFormat)}>
             {TOKEN_FORMATS.map((x) => (
               <option key={x.id} value={x.id}>
                 {x.label}
               </option>
             ))}
-          </select>
+          </SelectNative>
         </label>
-        <button className="btn" style={{ alignSelf: 'flex-end' }} onClick={() => downloadText(code, `${slug}-tokens.${f.ext}`)}>
+        <Button variant="secondary" className="gap-1.5" style={{ alignSelf: 'flex-end' }} onClick={() => downloadText(code, `${slug}-tokens.${f.ext}`)}>
           <Icon name="download" size={16} /> Download .{f.ext}
-        </button>
+        </Button>
       </div>
       <p className="muted small" style={{ margin: 0 }}>
         {f.note}

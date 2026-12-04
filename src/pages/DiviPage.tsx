@@ -5,6 +5,7 @@ import { markProgress } from '../lib/projectHome'
 import { StarterPackTab } from '../components/divi/StarterPack'
 import { EmptyState, PageHeader, PageTabs } from '../components/shell/Page'
 import { Button } from '../components/tremor/Button'
+import { SelectNative } from '../components/tremor/SelectNative'
 import { ProgressBar } from '../components/tremor/ProgressBar'
 import { useDesignSystem } from '../components/system/useDesignSystem'
 import { CodeBlock, Segmented, useToast } from '../components/ui'
@@ -76,17 +77,17 @@ function SiteCard({ source, setSource }: { source: DiviExport | null; setSource:
         </div>
         <div className="row wrap">
           {source && (
-            <button className="btn btn-primary" type="button" onClick={() => setReading(true)}>
+            <Button className="gap-1.5" type="button" onClick={() => setReading(true)}>
               <Icon name="wand" size={16} /> Build design system from this site
-            </button>
+            </Button>
           )}
-          <button className="btn" onClick={() => fileRef.current?.click()}>
+          <Button variant="secondary" className="gap-1.5" onClick={() => fileRef.current?.click()}>
             <Icon name="upload" size={16} /> {source ? 'Replace export' : 'Upload Divi export (.json)'}
-          </button>
+          </Button>
           {source && (
-            <button className="btn" onClick={() => setSource(null)}>
+            <Button variant="secondary" className="gap-1.5" onClick={() => setSource(null)}>
               Remove
-            </button>
+            </Button>
           )}
         </div>
       </div>
@@ -122,9 +123,11 @@ function SiteCard({ source, setSource }: { source: DiviExport | null; setSource:
               ))}
             </ul>
             {hexes.length >= 2 && (
-              <Link className="btn btn-small" to={`/generate/${paletteSlug(hexes)}`}>
-                <Icon name="wand" size={14} /> Open these colours in the generator
-              </Link>
+              <Button asChild variant="secondary" className="gap-1.5 py-1">
+                <Link to={`/generate/${paletteSlug(hexes)}`}>
+                  <Icon name="wand" size={14} /> Open these colours in the generator
+                </Link>
+              </Button>
             )}
           </div>
           <div>
@@ -168,7 +171,11 @@ function ImportTab({ sys, source }: { sys: NonNullable<ReturnType<typeof useDesi
   const count = (k: string, a?: string) => build.changes.filter((c) => c.kind === k && (!a || c.action === a)).length
   const affected = build.changes.filter((c) => c.action !== 'add' && c.kind !== 'preset')
   const [showAll, setShowAll] = useState(false)
-  const slug = sys.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'design-system'
+  const slug =
+    sys.name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '') || 'design-system'
 
   return (
     <div className="stack">
@@ -177,21 +184,26 @@ function ImportTab({ sys, source }: { sys: NonNullable<ReturnType<typeof useDesi
           <legend>Global colours</legend>
           <label className="field">
             <span className="field-label">Colour scales</span>
-            <select value={opts.scales} onChange={(e) => setOpts({ scales: e.target.value as DiviOptions['scales'] })}>
+            <SelectNative value={opts.scales} onChange={(e) => setOpts({ scales: e.target.value as DiviOptions['scales'] })}>
               <option value="brand">Primary, secondary, accent, neutral (44)</option>
               <option value="all">All roles incl. status colours (88)</option>
               <option value="none">None</option>
-            </select>
+            </SelectNative>
           </label>
           <label className="field">
             <span className="field-label">Semantic colours (light mode)</span>
-            <select value={opts.tokens} onChange={(e) => setOpts({ tokens: e.target.value as DiviOptions['tokens'] })}>
+            <SelectNative value={opts.tokens} onChange={(e) => setOpts({ tokens: e.target.value as DiviOptions['tokens'] })}>
               <option value="essential">Essential (29): text, backgrounds, buttons, status…</option>
               <option value="all">All (67)</option>
               <option value="none">None</option>
-            </select>
+            </SelectNative>
           </label>
-          <Check label="Link semantic colours to scale colours" checked={opts.linkTokens} onChange={(linkTokens) => setOpts({ linkTokens })} hint="Changing e.g. Primary 600 in Divi then updates every colour that uses it" />
+          <Check
+            label="Link semantic colours to scale colours"
+            checked={opts.linkTokens}
+            onChange={(linkTokens) => setOpts({ linkTokens })}
+            hint="Changing e.g. Primary 600 in Divi then updates every colour that uses it"
+          />
           <Check label="Set Divi's Primary, Heading and Body colours" checked={opts.mapBuiltins} onChange={(mapBuiltins) => setOpts({ mapBuiltins })} />
         </fieldset>
         <fieldset>
@@ -199,7 +211,12 @@ function ImportTab({ sys, source }: { sys: NonNullable<ReturnType<typeof useDesi
           <Check label={`Fluid type sizes (text-xs … text-5xl)`} checked={opts.typeVars} onChange={(typeVars) => setOpts({ typeVars })} />
           <Check label="Fluid spacing (space-3xs … space-xl-3xl)" checked={opts.spaceVars} onChange={(spaceVars) => setOpts({ spaceVars })} />
           <Check label="Corner radius (radius-s, m, l, full)" checked={opts.radiusVars} onChange={(radiusVars) => setOpts({ radiusVars })} />
-          <Check label="Borders, button sizes, input height, motion, content widths" checked={opts.effectVars} onChange={(effectVars) => setOpts({ effectVars })} hint="border-*, btn-s/m/l-*, input-height, duration-*, width-narrow/container/wide" />
+          <Check
+            label="Borders, button sizes, input height, motion, content widths"
+            checked={opts.effectVars}
+            onChange={(effectVars) => setOpts({ effectVars })}
+            hint="border-*, btn-s/m/l-*, input-height, duration-*, width-narrow/container/wide"
+          />
           <label className="field">
             <span className="field-label">Name prefix (optional)</span>
             <input value={opts.prefix} onChange={(e) => setOpts({ prefix: e.target.value })} placeholder='e.g. "D5 " to group the new items' />
@@ -266,18 +283,18 @@ function ImportTab({ sys, source }: { sys: NonNullable<ReturnType<typeof useDesi
       )}
 
       <div className="row wrap">
-        <button className="btn btn-primary" onClick={() => (downloadText(json, `${slug}-divi5-import.json`, 'application/json'), markProgress('diviImport'))}>
+        <Button className="gap-1.5" onClick={() => (downloadText(json, `${slug}-divi5-import.json`, 'application/json'), markProgress('diviImport'))}>
           <Icon name="download" size={16} /> Download Divi 5 import file
-        </button>
-        <button className="btn" onClick={() => setShowAll((s) => !s)}>
+        </Button>
+        <Button variant="secondary" className="gap-1.5" onClick={() => setShowAll((s) => !s)}>
           {showAll ? 'Hide' : 'Show'} everything in the file
-        </button>
+        </Button>
       </div>
       <p className="muted small" style={{ margin: 0 }}>
         Import it in Divi the same way you exported your presets. The headings, text and buttons use Divi's global heading and body fonts: set them to{' '}
         <strong style={{ fontFamily: fontStack(sys.fonts.heading, sys.fonts.meta) }}>{sys.fonts.heading}</strong> and{' '}
-        <strong style={{ fontFamily: fontStack(sys.fonts.body, sys.fonts.meta) }}>{sys.fonts.body}</strong> in Divi. This file follows the structure of a real Divi 5 export,
-        but try it on a staging site or after a backup first.
+        <strong style={{ fontFamily: fontStack(sys.fonts.body, sys.fonts.meta) }}>{sys.fonts.body}</strong> in Divi. This file follows the structure of a real Divi 5 export, but try it on a staging
+        site or after a backup first.
       </p>
       {showAll && (
         <>
@@ -319,8 +336,8 @@ function PlannerTab({ sys }: { sys: NonNullable<ReturnType<typeof useDesignSyste
   return (
     <div className="stack">
       <p className="muted small" style={{ margin: 0 }}>
-        Plan the order of section backgrounds down a page. Each section shows the heading, text, link and button colours that work on it, checked for contrast, and the
-        presets from the import file to use.
+        Plan the order of section backgrounds down a page. Each section shows the heading, text, link and button colours that work on it, checked for contrast, and the presets from the import file to
+        use.
       </p>
       <div className="row wrap" style={{ alignItems: 'flex-end' }}>
         <VisionSelect value={vision} onChange={setVision} />
@@ -344,13 +361,13 @@ function PlannerTab({ sys }: { sys: NonNullable<ReturnType<typeof useDesignSyste
               </div>
               <div className="plan-side">
                 <div className="row wrap">
-                  <select value={k} onChange={(e) => setPlan(plan.map((x, j) => (j === i ? (e.target.value as SectionKind) : x)))} aria-label={`Section ${i + 1} background`}>
+                  <SelectNative className="w-auto" value={k} onChange={(e) => setPlan(plan.map((x, j) => (j === i ? (e.target.value as SectionKind) : x)))} aria-label={`Section ${i + 1} background`}>
                     {SECTION_KINDS.map((x) => (
                       <option key={x} value={x}>
                         {styles[x].label}
                       </option>
                     ))}
-                  </select>
+                  </SelectNative>
                   <button className="icon-btn" disabled={i === 0} onClick={() => setPlan(swap(plan, i, i - 1))} aria-label="Move up" title="Move up">
                     ↑
                   </button>
@@ -382,9 +399,9 @@ function PlannerTab({ sys }: { sys: NonNullable<ReturnType<typeof useDesignSyste
       <div className="row wrap">
         <span className="field-label">Add section</span>
         {SECTION_KINDS.map((k) => (
-          <button key={k} className="btn btn-small" onClick={() => setPlan([...plan, k])}>
+          <Button key={k} variant="secondary" className="gap-1.5 py-1" onClick={() => setPlan([...plan, k])}>
             <span className="chip" style={{ background: styles[k].bg }} /> {styles[k].label}
-          </button>
+          </Button>
         ))}
       </div>
     </div>
@@ -404,14 +421,13 @@ function CssTab({ sys }: { sys: NonNullable<ReturnType<typeof useDesignSystem>['
   return (
     <div className="stack">
       <p className="muted small" style={{ margin: 0 }}>
-        Optional extra layer: CSS variables (light and dark), fluid type and spacing, and helper classes such as <code>d5-section-dark</code> and <code>d5-card</code>. Paste
-        it into <strong>Divi → Theme Options → General → Custom CSS</strong>, or your child theme's <code>style.css</code>, then add the classes in a module's{' '}
-        <strong>Advanced → CSS ID &amp; Classes</strong>.
+        Optional extra layer: CSS variables (light and dark), fluid type and spacing, and helper classes such as <code>d5-section-dark</code> and <code>d5-card</code>. Paste it into{' '}
+        <strong>Divi → Theme Options → General → Custom CSS</strong>, or your child theme's <code>style.css</code>, then add the classes in a module's <strong>Advanced → CSS ID &amp; Classes</strong>.
       </p>
       <div className="row">
-        <button className="btn" onClick={() => downloadText(css, 'divi-custom.css', 'text/css')}>
+        <Button variant="secondary" className="gap-1.5" onClick={() => downloadText(css, 'divi-custom.css', 'text/css')}>
           <Icon name="download" size={16} /> Download CSS
-        </button>
+        </Button>
       </div>
       <CodeBlock code={css} label="Divi CSS" />
     </div>
@@ -447,8 +463,16 @@ function ChecklistTab({ sys }: { sys: NonNullable<ReturnType<typeof useDesignSys
         </>
       ),
     },
-    { id: 'import', title: 'Import the Divi 5 file', body: 'Download it from the Import file tab and import it where you exported your presets. Your global colours, variables and presets appear in the builder.' },
-    { id: 'check', title: 'Check the colours and variables', body: 'Open the colour picker and the variable manager. You should see the scales (e.g. "Primary 500"), semantic colours (e.g. "Text", "On Primary") and the fluid text, space and radius variables.' },
+    {
+      id: 'import',
+      title: 'Import the Divi 5 file',
+      body: 'Download it from the Import file tab and import it where you exported your presets. Your global colours, variables and presets appear in the builder.',
+    },
+    {
+      id: 'check',
+      title: 'Check the colours and variables',
+      body: 'Open the colour picker and the variable manager. You should see the scales (e.g. "Primary 500"), semantic colours (e.g. "Text", "On Primary") and the fluid text, space and radius variables.',
+    },
     { id: 'apply', title: 'Apply presets', body: 'Use the section, heading, text and button presets. The Section planner tab shows which preset belongs on which background.' },
     { id: 'css', title: 'Optional: add the CSS', body: 'Paste the CSS from the CSS tab into Theme Options for dark-mode tokens and helper classes.' },
     { id: 'test', title: 'Test on real devices', body: 'Check phone, tablet and desktop, keyboard focus, and the contrast of any text you placed on images.' },
@@ -461,8 +485,9 @@ function ChecklistTab({ sys }: { sys: NonNullable<ReturnType<typeof useDesignSys
           {n} of {steps.length} done
         </strong>
         <ProgressBar value={(n / steps.length) * 100} className="max-w-xs flex-1" />
-        <button
-          className="btn btn-small"
+        <Button
+          variant="secondary"
+          className="gap-1.5 py-1"
           onClick={() => {
             setDoneState({})
             save(CHECK_KEY, {})
@@ -470,7 +495,7 @@ function ChecklistTab({ sys }: { sys: NonNullable<ReturnType<typeof useDesignSys
           }}
         >
           Reset
-        </button>
+        </Button>
       </div>
       <ol className="divi-checklist">
         {steps.map((s, i) => (

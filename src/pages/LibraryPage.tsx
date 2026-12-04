@@ -48,9 +48,7 @@ export default function LibraryPage() {
   const [q, setQ] = useState('')
   const fileRef = useRef<HTMLInputElement>(null)
 
-  const palettes = getPalettes().filter(
-    (p) => inScope(p) && (!project || p.project === project) && (!q || `${p.name} ${p.project} ${p.colors.join(' ')}`.toLowerCase().includes(q.toLowerCase())),
-  )
+  const palettes = getPalettes().filter((p) => inScope(p) && (!project || p.project === project) && (!q || `${p.name} ${p.project} ${p.colors.join(' ')}`.toLowerCase().includes(q.toLowerCase())))
   const sessions = getSessions().filter((s) => inScope(s) && (!q || `${s.name} ${s.notes}`.toLowerCase().includes(q.toLowerCase())))
   const projects = getPaletteGroups()
   const activeId = getActiveSessionId()
@@ -81,7 +79,11 @@ export default function LibraryPage() {
     <div className="page library-page">
       <PageHeader
         title="Library"
-        description={currentProject ? `Saves for ${currentProject.name}. Everything is stored in this browser (and synced when you're signed in); download a backup to move it.` : 'Everything is stored in this browser. Download a backup to move it to another computer.'}
+        description={
+          currentProject
+            ? `Saves for ${currentProject.name}. Everything is stored in this browser (and synced when you're signed in); download a backup to move it.`
+            : 'Everything is stored in this browser. Download a backup to move it to another computer.'
+        }
         actions={
           <>
             <Button
@@ -201,9 +203,11 @@ export default function LibraryPage() {
           )}
           {savedColors.length >= 2 && (
             <div className="row">
-              <Link className="btn" to={`/generate/${paletteSlug(savedColors.slice(0, 10).map((c) => c.hex))}`}>
-                <Icon name="wand" size={16} /> Open {Math.min(10, savedColors.length)} in generator
-              </Link>
+              <Button asChild variant="secondary" className="gap-1.5">
+                <Link to={`/generate/${paletteSlug(savedColors.slice(0, 10).map((c) => c.hex))}`}>
+                  <Icon name="wand" size={16} /> Open {Math.min(10, savedColors.length)} in generator
+                </Link>
+              </Button>
             </div>
           )}
           <div className="color-grid">
@@ -246,12 +250,9 @@ export default function LibraryPage() {
                   </div>
                 </div>
                 <div className="row">
-                  <button
-                    className="btn btn-small btn-primary"
-                    onClick={() => loadSession(s)}
-                  >
+                  <Button className="gap-1.5 py-1" onClick={() => loadSession(s)}>
                     Load
-                  </button>
+                  </Button>
                   <button
                     className="icon-btn"
                     title="Rename"

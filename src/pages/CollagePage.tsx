@@ -6,14 +6,58 @@ import { downloadBlob } from '../lib/exports'
 import { extractPalette, samplePixels, type Pixel } from '../lib/extract'
 import { colorName, useColorNames } from '../lib/names'
 import { useGenerator } from '../state/GeneratorContext'
+import { PageHeader } from '../components/shell/Page'
+import { Button } from '../components/tremor/Button'
+import { SelectNative } from '../components/tremor/SelectNative'
 
 type Rect = [number, number, number, number]
 const LAYOUTS: { id: string; label: string; cells: Rect[] }[] = [
-  { id: 'hero', label: 'Hero + 2', cells: [[0, 0, 0.62, 1], [0.62, 0, 0.38, 0.5], [0.62, 0.5, 0.38, 0.5]] },
-  { id: 'grid4', label: 'Grid 2×2', cells: [[0, 0, 0.5, 0.5], [0.5, 0, 0.5, 0.5], [0, 0.5, 0.5, 0.5], [0.5, 0.5, 0.5, 0.5]] },
-  { id: 'mosaic', label: 'Mosaic', cells: [[0, 0, 1, 0.58], [0, 0.58, 1 / 3, 0.42], [1 / 3, 0.58, 1 / 3, 0.42], [2 / 3, 0.58, 1 / 3, 0.42]] },
-  { id: 'trio', label: 'Three columns', cells: [[0, 0, 1 / 3, 1], [1 / 3, 0, 1 / 3, 1], [2 / 3, 0, 1 / 3, 1]] },
-  { id: 'split', label: 'Split', cells: [[0, 0, 0.5, 1], [0.5, 0, 0.5, 1]] },
+  {
+    id: 'hero',
+    label: 'Hero + 2',
+    cells: [
+      [0, 0, 0.62, 1],
+      [0.62, 0, 0.38, 0.5],
+      [0.62, 0.5, 0.38, 0.5],
+    ],
+  },
+  {
+    id: 'grid4',
+    label: 'Grid 2×2',
+    cells: [
+      [0, 0, 0.5, 0.5],
+      [0.5, 0, 0.5, 0.5],
+      [0, 0.5, 0.5, 0.5],
+      [0.5, 0.5, 0.5, 0.5],
+    ],
+  },
+  {
+    id: 'mosaic',
+    label: 'Mosaic',
+    cells: [
+      [0, 0, 1, 0.58],
+      [0, 0.58, 1 / 3, 0.42],
+      [1 / 3, 0.58, 1 / 3, 0.42],
+      [2 / 3, 0.58, 1 / 3, 0.42],
+    ],
+  },
+  {
+    id: 'trio',
+    label: 'Three columns',
+    cells: [
+      [0, 0, 1 / 3, 1],
+      [1 / 3, 0, 1 / 3, 1],
+      [2 / 3, 0, 1 / 3, 1],
+    ],
+  },
+  {
+    id: 'split',
+    label: 'Split',
+    cells: [
+      [0, 0, 0.5, 1],
+      [0.5, 0, 0.5, 1],
+    ],
+  },
   { id: 'single', label: 'Single', cells: [[0, 0, 1, 1]] },
 ]
 const RATIOS = [
@@ -191,10 +235,7 @@ export default function CollagePage() {
 
   return (
     <div className="page collage-page">
-      <header className="page-head">
-        <h1>Collage &amp; moodboard</h1>
-        <p className="muted">Combine reference images with a palette into a shareable board. Use your generator palette or pull one from the images.</p>
-      </header>
+      <PageHeader title="Collage &amp; moodboard" description="Combine reference images with a palette into a shareable board. Use your generator palette or pull one from the images." />
 
       <div className="collage-layout">
         <div
@@ -211,13 +252,13 @@ export default function CollagePage() {
 
         <aside className="stack collage-side">
           <div className="row wrap">
-            <button className="btn btn-primary" onClick={() => fileRef.current?.click()}>
+            <Button className="gap-1.5" onClick={() => fileRef.current?.click()}>
               <Icon name="upload" size={16} /> Add images
-            </button>
+            </Button>
             {images.length > 1 && (
-              <button className="btn" onClick={() => setImages((xs) => [...xs].sort(() => Math.random() - 0.5))}>
+              <Button variant="secondary" className="gap-1.5" onClick={() => setImages((xs) => [...xs].sort(() => Math.random() - 0.5))}>
                 Shuffle
-              </button>
+              </Button>
             )}
           </div>
           {images.length > 0 && (
@@ -235,13 +276,13 @@ export default function CollagePage() {
 
           <div className="field">
             <span className="field-label">Layout</span>
-            <select value={layout} onChange={(e) => setLayout(e.target.value)}>
+            <SelectNative value={layout} onChange={(e) => setLayout(e.target.value)}>
               {LAYOUTS.map((l) => (
                 <option key={l.id} value={l.id}>
                   {l.label}
                 </option>
               ))}
-            </select>
+            </SelectNative>
           </div>
           <div className="field">
             <span className="field-label">Size</span>
@@ -293,9 +334,9 @@ export default function CollagePage() {
           <label className="row">
             <input type="checkbox" checked={labels} onChange={(e) => setLabels(e.target.checked)} /> Show colour codes
           </label>
-          <button className="btn btn-dark" onClick={exportPng} disabled={busy}>
+          <Button variant="secondary" className="gap-1.5" onClick={exportPng} disabled={busy}>
             <Icon name="download" size={16} /> {busy ? 'Preparing…' : 'Download PNG'}
-          </button>
+          </Button>
         </aside>
       </div>
       <input

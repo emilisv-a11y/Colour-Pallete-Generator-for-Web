@@ -7,6 +7,8 @@ import { contrastRatio, hexToOklch, readableOn } from '../lib/color'
 import { autoRoles, ROLES, type Roles } from '../lib/roles'
 import { paletteSlug } from '../lib/exports'
 import { useGenerator } from '../state/GeneratorContext'
+import { PageHeader, PageTabs } from '../components/shell/Page'
+import { Button } from '../components/tremor/Button'
 
 function vars(r: Roles): React.CSSProperties {
   return {
@@ -127,7 +129,9 @@ function Mobile() {
             <span className={`v-avatar ${i === 1 ? 'alt' : ''}`} />
             <div>
               <strong>{p}</strong>
-              <small>Water in {i + 1} day{i ? 's' : ''}</small>
+              <small>
+                Water in {i + 1} day{i ? 's' : ''}
+              </small>
             </div>
             <span className="v-check">✓</span>
           </div>
@@ -226,23 +230,34 @@ export default function VisualizerPage() {
     const byL = [...pool].sort((a, b) => hexToOklch(b).l - hexToOklch(a).l)
     const [bg, text] = dark ? [byL[byL.length - 1], byL[0]] : [byL[0], byL[byL.length - 1]]
     const others = pool.filter((h) => h !== bg && h !== text)
-    setRoles({ ...roles, background: bg, text, primary: others[0] ?? roles.primary, accent: others[1] ?? roles.accent, surface: others[2] && Math.abs(hexToOklch(others[2]).l - hexToOklch(bg).l) < 0.15 ? others[2] : roles.surface })
+    setRoles({
+      ...roles,
+      background: bg,
+      text,
+      primary: others[0] ?? roles.primary,
+      accent: others[1] ?? roles.accent,
+      surface: others[2] && Math.abs(hexToOklch(others[2]).l - hexToOklch(bg).l) < 0.15 ? others[2] : roles.surface,
+    })
   }
 
   return (
     <div className="page visualizer-page">
-      <header className="page-head row space-between wrap">
-        <div>
-          <h1>Palette visualizer</h1>
-          <p className="muted">Your current generator palette on real designs. Roles are picked automatically; change any of them below.</p>
-        </div>
-        <Link className="btn" to={`/generate/${paletteSlug(hexes)}`}>
-          <Icon name="arrowLeft" size={16} /> Back to generator
-        </Link>
-      </header>
+      <PageHeader
+        title="Palette visualizer"
+        description="Your current generator palette on real designs. Roles are picked automatically; change any of them below."
+        actions={
+          <>
+            <Button asChild variant="secondary" className="gap-1.5">
+              <Link to={`/generate/${paletteSlug(hexes)}`}>
+                <Icon name="arrowLeft" size={16} /> Back to generator
+              </Link>
+            </Button>
+          </>
+        }
+      />
 
+      <PageTabs label="Template" value={template} onChange={setTemplate} items={TEMPLATES.map(({ id, label }) => ({ id, label }))} />
       <div className="row wrap">
-        <Segmented label="Template" value={template} onChange={setTemplate} options={TEMPLATES.map(({ id, label }) => ({ id, label }))} />
         <Segmented
           label="Mode"
           value={dark ? 'dark' : 'light'}
@@ -252,12 +267,12 @@ export default function VisualizerPage() {
             { id: 'dark', label: 'Dark' },
           ]}
         />
-        <button className="btn" onClick={shuffle}>
+        <Button variant="secondary" className="gap-1.5" onClick={shuffle}>
           <Icon name="wand" size={16} /> Shuffle roles
-        </button>
-        <button className="btn" onClick={() => setRoles(auto)}>
+        </Button>
+        <Button variant="secondary" className="gap-1.5" onClick={() => setRoles(auto)}>
           Reset
-        </button>
+        </Button>
       </div>
 
       <div className="role-pickers">

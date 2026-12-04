@@ -44,7 +44,10 @@ export default function GeneratorPage() {
   const hexes = present.map((s) => s.hex)
 
   // Two-way sync between the palette and the URL (#/generate/aabbcc-...).
-  const urlHexes = colors?.split('-').map((c) => normalizeHex(c)).filter((c): c is string => !!c)
+  const urlHexes = colors
+    ?.split('-')
+    .map((c) => normalizeHex(c))
+    .filter((c): c is string => !!c)
   const urlSlug = urlHexes && urlHexes.length >= MIN_COLORS ? paletteSlug(urlHexes.slice(0, MAX_COLORS)) : null
   const lastSynced = useRef<string | null>(null)
   // URL -> palette (arriving from a shared link, the Library, or editing the address bar)
@@ -101,10 +104,7 @@ export default function GeneratorPage() {
     return () => window.removeEventListener('keydown', onKey)
   }, [generate, dispatch])
 
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
-  )
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }), useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }))
   const onDragEnd = (e: DragEndEvent) => {
     if (!e.over || e.active.id === e.over.id) return
     const from = present.findIndex((s) => s.id === e.active.id)
@@ -237,9 +237,9 @@ export default function GeneratorPage() {
       {vision !== 'normal' && (
         <div className="banner">
           Simulating <strong>{VISIONS.find((v) => v.id === vision)?.label}</strong>. Your actual colours are unchanged.
-          <button className="btn btn-small" onClick={() => setVision('normal')}>
+          <Button variant="secondary" className="gap-1.5 py-1" onClick={() => setVision('normal')}>
             Turn off
-          </button>
+          </Button>
         </div>
       )}
 

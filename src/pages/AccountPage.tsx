@@ -5,6 +5,10 @@ import { useCopy, useToast } from '../components/ui'
 import { authLogoutAll, usersCreate, usersDelete, usersList, usersReset, type TeamUser } from '../lib/api'
 import { useSync } from '../state/SyncContext'
 import { ChangePassword, SignIn } from '../components/account/SignInForms'
+import { Button } from '../components/tremor/Button'
+import { Card } from '../components/tremor/Card'
+import { Input } from '../components/tremor/Input'
+import { PageHeader } from '../components/shell/Page'
 
 function tempPassword() {
   const words = ['spalva', 'tonas', 'linija', 'forma', 'erdve', 'ritmas', 'kontrastas', 'atspalvis', 'sviesa', 'seselis']
@@ -23,12 +27,16 @@ function Team() {
   const [error, setError] = useState('')
   const isOwner = sync.user?.role === 'owner'
   useEffect(() => {
-    usersList().then((r) => setUsers(r.users)).catch((e) => setError(e.message))
+    usersList()
+      .then((r) => setUsers(r.users))
+      .catch((e) => setError(e.message))
   }, [])
   return (
-    <section className="account-card stack">
-      <h2 style={{ margin: 0 }}>Team</h2>
-      <p className="muted small" style={{ margin: 0 }}>Everyone on the team shares the same projects. {isOwner ? 'Add teammates here; they choose their own password on first sign-in.' : 'Only the owner can add or remove people.'}</p>
+    <Card className="account-card stack p-4 sm:p-5">
+      <h2 className="m-0 text-base font-semibold text-gray-900 dark:text-gray-50">Team</h2>
+      <p className="muted small" style={{ margin: 0 }}>
+        Everyone on the team shares the same projects. {isOwner ? 'Add teammates here; they choose their own password on first sign-in.' : 'Only the owner can add or remove people.'}
+      </p>
       {error && <div className="form-error">{error}</div>}
       <ul className="team-list">
         {users.map((u) => (
@@ -44,8 +52,9 @@ function Team() {
             </span>
             {isOwner && u.role !== 'owner' && (
               <>
-                <button
-                  className="btn btn-small"
+                <Button
+                  variant="secondary"
+                  className="gap-1.5 py-1"
                   onClick={async () => {
                     const pw = tempPassword()
                     await usersReset(u.id, pw)
@@ -54,7 +63,7 @@ function Team() {
                   }}
                 >
                   Reset password
-                </button>
+                </Button>
                 <button
                   className="icon-btn danger"
                   aria-label={`Remove ${u.email}`}
@@ -78,12 +87,16 @@ function Team() {
             {location.origin + location.pathname} · {created.email} · {created.password}
           </code>
           <div className="row">
-            <button className="btn btn-small" onClick={() => copy(`D5 WebTool: ${location.origin + location.pathname}\nEmail: ${created.email}\nTemporary password: ${created.password}`, 'sign-in details')}>
+            <Button
+              variant="secondary"
+              className="gap-1.5 py-1"
+              onClick={() => copy(`D5 WebTool: ${location.origin + location.pathname}\nEmail: ${created.email}\nTemporary password: ${created.password}`, 'sign-in details')}
+            >
               <Icon name="copy" size={14} /> Copy
-            </button>
-            <button className="btn btn-small" onClick={() => setCreated(null)}>
+            </Button>
+            <Button variant="secondary" className="gap-1.5 py-1" onClick={() => setCreated(null)}>
               Done
-            </button>
+            </Button>
           </div>
         </div>
       )}
@@ -104,14 +117,14 @@ function Team() {
             }
           }}
         >
-          <input className="grow" type="email" placeholder="teammate@email.com" value={email} onChange={(e) => setEmail(e.target.value)} required aria-label="Teammate email" />
-          <input className="grow" placeholder="Name" value={name} onChange={(e) => setName(e.target.value)} aria-label="Teammate name" />
-          <button className="btn btn-primary" type="submit">
+          <Input className="min-w-0 flex-1 basis-48" type="email" placeholder="teammate@email.com" value={email} onChange={(e) => setEmail(e.target.value)} required aria-label="Teammate email" />
+          <Input className="min-w-0 flex-1 basis-40" placeholder="Name" value={name} onChange={(e) => setName(e.target.value)} aria-label="Teammate name" />
+          <Button className="gap-1.5" type="submit">
             <Icon name="plus" size={16} /> Add teammate
-          </button>
+          </Button>
         </form>
       )}
-    </section>
+    </Card>
   )
 }
 
@@ -122,68 +135,73 @@ export default function AccountPage() {
   if (!sync.available) {
     return (
       <div className="page account-page">
-        <h1>Account</h1>
-        <div className="account-card">
+        <PageHeader title="Account" />
+        <Card className="account-card p-4 sm:p-5">
           <p style={{ marginTop: 0 }}>
-            Sign-in, sync between computers and client review links need the D5 WebTool server, which runs on your own domain (Hostinger). This copy of the app has no server,
-            so everything is saved in this browser only.
+            Sign-in, sync between computers and client review links need the D5 WebTool server, which runs on your own domain (Hostinger). This copy of the app has no server, so everything is saved in
+            this browser only.
           </p>
           <p className="muted small" style={{ marginBottom: 0 }}>
             Open the app at your own domain to use cloud features. The setup steps are in the project README.
           </p>
-        </div>
+        </Card>
       </div>
     )
   }
   if (!sync.ready) {
     return (
       <div className="page account-page">
-        <h1>Account</h1>
-        <div className="account-card">
+        <PageHeader title="Account" />
+        <Card className="account-card p-4 sm:p-5">
           The server is installed but not set up yet. Open <a href="api/setup.php">api/setup.php</a> to create the database tables and your owner account.
-        </div>
+        </Card>
       </div>
     )
   }
   return (
     <div className="page account-page">
-      <h1>Account &amp; team</h1>
+      <PageHeader title="Account &amp; team" description="Your sign-in, sync between computers and the people who can use this app." />
       {!sync.user ? (
         <SignIn />
       ) : sync.user.mustChangePassword ? (
         <ChangePassword forced />
       ) : (
         <>
-          <section className="account-card stack">
+          <Card className="account-card stack p-4 sm:p-5">
             <div className="row space-between wrap">
               <div>
-                <h2 style={{ margin: 0 }}>{sync.user.name || sync.user.email}</h2>
+                <h2 className="m-0 text-base font-semibold text-gray-900 dark:text-gray-50">{sync.user.name || sync.user.email}</h2>
                 <span className="muted small">
                   {sync.user.email} · {sync.user.role === 'owner' ? 'Owner' : 'Member'}
                 </span>
               </div>
               <div className="row wrap">
-                <button className="btn" onClick={() => sync.syncNow()}>
+                <Button variant="secondary" className="gap-1.5" onClick={() => sync.syncNow()}>
                   <Icon name="undo" size={16} /> Sync now
-                </button>
-                <button className="btn" onClick={() => sync.logout()}>
+                </Button>
+                <Button variant="secondary" className="gap-1.5" onClick={() => sync.logout()}>
                   Sign out
-                </button>
+                </Button>
               </div>
             </div>
             <span className="small">
-              {sync.status === 'error' ? `Sync problem: ${sync.error}` : sync.status === 'offline' ? 'Offline: your changes are kept and will sync later.' : `Last synced ${timeAgo(sync.lastSync)}. Syncs automatically while the app is open, and as soon as you leave the tab.`}
+              {sync.status === 'error'
+                ? `Sync problem: ${sync.error}`
+                : sync.status === 'offline'
+                  ? 'Offline: your changes are kept and will sync later.'
+                  : `Last synced ${timeAgo(sync.lastSync)}. Syncs automatically while the app is open, and as soon as you leave the tab.`}
             </span>
             <p className="muted small" style={{ margin: 0 }}>
               If two people edit the same project at the same moment, the most recent save wins. Saved palettes and sessions sync one by one.
             </p>
-          </section>
+          </Card>
           <Team />
           <ChangePassword />
-          <section className="account-card row wrap space-between">
+          <Card className="account-card row wrap space-between p-4 sm:p-5">
             <span className="small">Lost a laptop or shared a computer? Sign out on every device at once.</span>
-            <button
-              className="btn"
+            <Button
+              variant="secondary"
+              className="gap-1.5"
               onClick={async () => {
                 await authLogoutAll()
                 await sync.refreshUser().catch(() => {})
@@ -191,8 +209,8 @@ export default function AccountPage() {
               }}
             >
               Sign out everywhere
-            </button>
-          </section>
+            </Button>
+          </Card>
         </>
       )}
     </div>

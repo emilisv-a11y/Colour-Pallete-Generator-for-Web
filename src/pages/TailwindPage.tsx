@@ -2,6 +2,9 @@ import { differenceCiede2000 } from 'culori'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Icon } from '../components/Icon'
+import { PageHeader } from '../components/shell/Page'
+import { Badge } from '../components/tremor/Badge'
+import { Card } from '../components/tremor/Card'
 import { ColorField, Segmented, useCopy } from '../components/ui'
 import { TAILWIND, TAILWIND_FLAT, TW_STEPS } from '../data/tailwind'
 import { formatColor, readableOn } from '../lib/color'
@@ -27,68 +30,73 @@ export default function TailwindPage() {
 
   return (
     <div className="page tailwind-page">
-      <header className="page-head">
-        <h1>Tailwind colours</h1>
-        <p className="muted">The default Tailwind CSS palette. Click any swatch to copy it. v4 defines the same scale in OKLCH, so these values match closely in both versions.</p>
-      </header>
+      <PageHeader
+        title="Tailwind colours"
+        description="The default Tailwind CSS palette. Click any swatch to copy it. v4 defines the same scale in OKLCH, so these values match closely in both versions."
+        actions={
+          <>
+            <span className="text-sm text-gray-500 dark:text-gray-400">Copy as</span>
+            <Segmented
+              label="Copy as"
+              value={as}
+              onChange={setAs}
+              options={[
+                { id: 'hex', label: 'HEX' },
+                { id: 'class', label: 'Class' },
+                { id: 'var', label: 'CSS var (v4)' },
+                { id: 'oklch', label: 'OKLCH' },
+              ]}
+            />
+          </>
+        }
+      />
 
-      <div className="row wrap">
-        <span className="field-label">Copy as</span>
-        <Segmented
-          label="Copy as"
-          value={as}
-          onChange={setAs}
-          options={[
-            { id: 'hex', label: 'HEX' },
-            { id: 'class', label: 'Class' },
-            { id: 'var', label: 'CSS var (v4)' },
-            { id: 'oklch', label: 'OKLCH' },
-          ]}
-        />
-      </div>
-
-      <div className="tw-grid" role="table" aria-label="Tailwind colour palette">
-        <div className="tw-row tw-head" role="row">
-          <span />
-          {TW_STEPS.map((s) => (
-            <span key={s} role="columnheader">
-              {s}
-            </span>
-          ))}
-        </div>
-        {TAILWIND.map((c) => (
-          <div key={c.name} className="tw-row" role="row">
-            <span className="tw-name" role="rowheader">
-              {c.name}
-              <Link
-                to={`/generate/${paletteSlug([1, 3, 5, 7, 9].map((i) => c.shades[i].hex))}`}
-                className="tw-open"
-                title={`Open ${c.name} 100–900 in the generator`}
-                aria-label={`Open ${c.name} in generator`}
-              >
-                <Icon name="external" size={13} />
-              </Link>
-            </span>
-            {c.shades.map((s) => (
-              <button
-                key={s.step}
-                role="cell"
-                className="tw-cell"
-                style={{ background: s.hex, color: readableOn(s.hex) }}
-                onClick={() => copy(valueFor(c.name, s.step, s.hex))}
-                title={`${c.name}-${s.step} · ${s.hex.toUpperCase()}`}
-                aria-label={`${c.name} ${s.step}, ${s.hex}`}
-              >
-                <span>{s.hex.slice(1).toUpperCase()}</span>
-              </button>
+      <Card className="overflow-x-auto p-3 sm:p-4">
+        <div className="tw-grid" role="table" aria-label="Tailwind colour palette">
+          <div className="tw-row tw-head" role="row">
+            <span />
+            {TW_STEPS.map((s) => (
+              <span key={s} role="columnheader">
+                {s}
+              </span>
             ))}
           </div>
-        ))}
-      </div>
+          {TAILWIND.map((c) => (
+            <div key={c.name} className="tw-row" role="row">
+              <span className="tw-name" role="rowheader">
+                {c.name}
+                <Link
+                  to={`/generate/${paletteSlug([1, 3, 5, 7, 9].map((i) => c.shades[i].hex))}`}
+                  className="tw-open"
+                  title={`Open ${c.name} 100–900 in the generator`}
+                  aria-label={`Open ${c.name} in generator`}
+                >
+                  <Icon name="external" size={13} />
+                </Link>
+              </span>
+              {c.shades.map((s) => (
+                <button
+                  key={s.step}
+                  role="cell"
+                  className="tw-cell"
+                  style={{ background: s.hex, color: readableOn(s.hex) }}
+                  onClick={() => copy(valueFor(c.name, s.step, s.hex))}
+                  title={`${c.name}-${s.step} · ${s.hex.toUpperCase()}`}
+                  aria-label={`${c.name} ${s.step}, ${s.hex}`}
+                >
+                  <span>{s.hex.slice(1).toUpperCase()}</span>
+                </button>
+              ))}
+            </div>
+          ))}
+        </div>
+      </Card>
 
-      <section className="tw-nearest">
-        <h2>Find the nearest Tailwind colour</h2>
-        <p className="muted small">Uses the CIEDE2000 colour difference. Under 2 is barely visible, under 5 is a close match.</p>
+      <Card className="tw-nearest flex flex-col gap-3 p-4 sm:p-5">
+        <div>
+          <h2 className="m-0 text-base font-semibold text-gray-900 dark:text-gray-50">Find the nearest Tailwind colour</h2>
+          <p className="mt-1 mb-0 text-sm text-gray-500 dark:text-gray-400">Uses the CIEDE2000 colour difference. Under 2 is barely visible, under 5 is a close match.</p>
+        </div>
         <div className="tw-nearest-layout">
           <div style={{ maxWidth: 260 }}>
             <ColorField value={probe} onChange={setProbe} label="Your colour" />
@@ -104,12 +112,12 @@ export default function TailwindPage() {
                   </strong>{' '}
                   <span className="muted small">{n.hex.toUpperCase()}</span>
                 </span>
-                <span className={`badge ${n.d < 2 ? 'pass' : n.d < 5 ? 'pass' : 'fail'}`}>ΔE {n.d.toFixed(1)}</span>
+                <Badge variant={n.d < 5 ? 'success' : 'warning'}>ΔE {n.d.toFixed(1)}</Badge>
               </button>
             ))}
           </div>
         </div>
-      </section>
+      </Card>
     </div>
   )
 }
