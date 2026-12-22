@@ -11,8 +11,9 @@
      <!-- wp:divi/heading {"title":{"innerContent":{"desktop":{"value":"Text"}}},…} /-->
    ========================================================================== */
 
-import { buildDiviImport, colorRef, sectionStyles, latestVersion, stableId, type DiviBuild, type DiviExport, type DiviOptions, type DiviPreset } from './divi'
-import { buildScales, buildTokens, type DesignSystem } from './system'
+import { buildDiviImport, colorRef, contentRef, DIVI_BODY_FONT, DIVI_HEADING_FONT, sectionStyles, latestVersion, stableId, type DiviBuild, type DiviExport, type DiviOptions, type DiviPreset } from './divi'
+import { buildScales, buildTokens, typeOf, type DesignSystem } from './system'
+import { spaceScale, typeScale } from './typography'
 import { MORE_SECTIONS } from '../data/diviSections'
 
 /* ---------- a small description of a section, used for both the file and the preview ---------- */
@@ -27,7 +28,13 @@ export type ImageItem = { type: 'image'; kind: PlaceholderKind; ratio: number; l
 export type ShopItem = { type: 'shop' }
 /** Divi's Video module (thumbnail is a placeholder picture; add the video link in Divi). */
 export type VideoItem = { type: 'video'; label?: string }
-export type Item = HeadingItem | TextItem | ButtonItem | AccordionItem | ImageItem | ShopItem | VideoItem
+/** Divi's Contact Form module. */
+export type FormItem = { type: 'form'; button: string; fields: { id: string; label: string; kind: 'input' | 'email' | 'text' }[] }
+/** Divi's Email Optin module (connect an email provider in Divi). */
+export type SignupItem = { type: 'signup'; title: string; html: string; button: string }
+/** Divi's Blog module: the site's latest posts. */
+export type BlogItem = { type: 'blog'; count: number }
+export type Item = HeadingItem | TextItem | ButtonItem | AccordionItem | ImageItem | ShopItem | VideoItem | FormItem | SignupItem | BlogItem
 
 export type PlaceholderKind = 'photo' | 'avatar' | 'product' | 'logo'
 /** tone = a coloured tile (bento grids); card = a raised surface card */
@@ -257,6 +264,9 @@ const leaf = (name: string, attrs: unknown) => `<!-- wp:${name} ${blockAttrs(att
 const SECTION_PRESET: Record<SectionKind, string> = { light: 'Section Light', surface: 'Section Surface', subtle: 'Section Subtle', brand: 'Section Brand', secondary: 'Section Secondary', dark: 'Section Dark' }
 const BUTTON_PRESET: Record<ButtonItem['variant'], string> = { primary: 'Primary Button', secondary: 'Secondary Button', outline: 'Outline Button', light: 'Light Button (on dark or brand)' }
 
+/** Option group preset id by name (form fields, form button). */
+const groupPresetId = (build: DiviBuild, group: string, name: string) => Object.values(build.file.presets.group[group]?.items ?? {}).find((p) => p.name === name)?.id
+
 function presetFinder(build: DiviBuild, prefix: string) {
   const all = Object.entries(build.file.presets.module).flatMap(([module, g]) => Object.values(g.items).map((p) => ({ module, p })))
   return (module: string, name: string): string[] => {
@@ -266,13 +276,23 @@ function presetFinder(build: DiviBuild, prefix: string) {
 }
 
 /** Options the layouts need (all presets on), keeping the user's other choices. */
-export const layoutOptions = (opts: DiviOptions): DiviOptions => ({ ...opts, presetHeadings: true, presetText: true, presetButtons: true, presetSections: true, onConflict: 'update' })
+export const layoutOptions = (opts: DiviOptions): DiviOptions => ({ ...opts, presetHeadings: true, presetText: true, presetButtons: true, presetSections: true, presetForms: true, onConflict: 'update' })
 
 /** Divi column width like "1_3" as a number (0.333…). */
 export const colFraction = (w: string) => {
   const [a, b] = w.split('_').map(Number)
   return a && b ? a / b : 1
 }
+
+/**
+ * Column width on Divi 5's 24-part flex grid. 2/5 and 3/5 don't divide evenly, so they use the nearest
+ * pair (10 + 14); fifths have their own value.
+ */
+const FLEX: Record<string, string> = { '1_5': '1_5', '2_5': '10_24', '3_5': '14_24' }
+export const flexType = (w: string) => FLEX[w] ?? `${Math.round(colFraction(w) * 24)}_24`
+
+/** Tablets: four or more equal columns go side by side in twos or threes, everything else stacks. */
+export const tabletFlexType = (widths: string[]) => (widths.length === 5 ? '8_24' : widths.length === 4 ? '12_24' : '24_24')
 
 /** On a brand section a light button may vanish (light brand colours); the section planner then uses the secondary button. */
 export const brandButtonVariant = (sys: DesignSystem): ButtonItem['variant'] => (sectionStyles(sys).brand.button.label === 'Secondary Button' ? 'secondary' : 'light')
@@ -292,6 +312,21 @@ export function sectionBlocks(spec: SectionSpec, build: DiviBuild, prefix: strin
   const textPreset = (tone?: 'muted') => (onColour() ? preset('divi/text', surface === 'dark' ? 'Text on Dark' : 'Text on Brand') : preset('divi/text', tone === 'muted' ? 'Muted Text' : 'Body Text'))
   const base = { builderVersion: version }
   const cls = (c: string) => ({ advanced: { htmlAttributes: { desktop: { value: { class: c } } } } })
+  const space = spaceScale(typeOf(sys))
+  const size = (key: string, css: string) => (build.ids.vars[key] ? contentRef(build.ids.vars[key]) : css)
+  const gap = (name: string) => size(`space-${name}`, space.find((s) => s.name === name)!.css)
+  const type = typeScale(typeOf(sys))
+  const textSize = (step: number) => {
+    const s = type.find((x) => x.step === step) ?? type.find((x) => x.step === 0)!
+    return size(`text-${s.name}`, s.css)
+  }
+  const font = (kind: 'heading' | 'body', step: number, token: string, weight: string) => ({
+    font: { font: { desktop: { value: { family: contentRef(kind === 'heading' ? DIVI_HEADING_FONT : DIVI_BODY_FONT), size: textSize(step), weight, color: colour(token, tokens[token].hex) } } } },
+  })
+  const formPresets = () => {
+    const use = (group: string, name: string) => ({ groupName: group, presetId: [groupPresetId(build, group, `${prefix}${name}`)!] })
+    return { field: use('divi/form-field', 'Form Fields'), button: use('divi/button', 'Form Button') }
+  }
   let imageN = 0
   const item = (it: Item, center: boolean): string => {
     const align = center ? { module: { advanced: { text: { text: { desktop: { value: { orientation: 'center' } } } } } } } : {}
@@ -343,6 +378,66 @@ export function sectionBlocks(spec: SectionSpec, build: DiviBuild, prefix: strin
           modulePreset: ['default'],
         })
       }
+      case 'form':
+        return [
+          open('divi/contact-form', {
+            module: { advanced: { showLabels: { desktop: { value: 'on' } }, spamProtection: { desktop: { value: { enabled: 'off', useBasicCaptcha: 'on' } } } } },
+            button: { innerContent: { desktop: { value: { text: it.button } } } },
+            ...base,
+            modulePreset: ['default'],
+            groupPreset: formPresets(),
+          }),
+          ...it.fields.map((f) =>
+            leaf('divi/contact-field', {
+              module: { meta: { adminLabel: { desktop: { value: f.label } } }, decoration: { layout: { desktop: { value: { rowGap: gap('2xs') } } } } },
+              fieldItem: { innerContent: { desktop: { value: f.label } }, advanced: { id: { desktop: { value: f.id } }, type: { desktop: { value: f.kind } }, required: { desktop: { value: 'on' } } } },
+              ...base,
+              modulePreset: ['default'],
+            }),
+          ),
+          close('divi/contact-form'),
+        ].join('\n')
+      case 'signup': {
+        const off = { desktop: { value: 'off' } }
+        return leaf('divi/signup', {
+          module: {
+            decoration: { background: { desktop: { value: { color: 'transparent' } } }, spacing: { desktop: { value: { padding: { top: '0px', right: '0px', bottom: '0px', left: '0px', syncVertical: 'on', syncHorizontal: 'on' } } } } },
+            advanced: { showLabels: { desktop: { value: 'on' } }, layout: { desktop: { value: 'top_bottom' } } },
+          },
+          title: { innerContent: { desktop: { value: it.title } }, decoration: font('heading', 2, 'text', '700') },
+          content: { innerContent: { desktop: { value: it.html } }, decoration: { bodyFont: { body: font('body', 0, 'text-muted', '400').font } } },
+          button: { innerContent: { desktop: { value: { text: it.button, linkUrl: '#' } } } },
+          field: { advanced: { nameFieldOnly: off, nameField: off, lastNameField: off, ipAddress: off, firstNameField: { desktop: { value: 'on' } } } },
+          ...base,
+          modulePreset: ['default'],
+          groupPreset: formPresets(),
+        })
+      }
+      case 'blog': {
+        const show = (v: 'on' | 'off') => ({ desktop: { value: v } })
+        const r = size('radius-m', `${sys.radius / 16}rem`)
+        return leaf('divi/blog', {
+          post: { advanced: { type: { desktop: { value: 'post' } }, number: { desktop: { value: String(it.count) } }, excerptContent: show('off'), excerptManual: show('on') }, decoration: { border: { desktop: { value: { styles: { all: { width: '0px' } } } } } } },
+          title: { decoration: font('heading', 2, 'text', '700') },
+          content: { decoration: { bodyFont: { body: font('body', 0, 'text-muted', '400').font } } },
+          meta: { advanced: { showAuthor: show('off'), showCategories: show('on'), showComments: show('off'), showDate: show('on') }, decoration: font('body', -1, 'text-muted', '400') },
+          readMore: { advanced: { enable: show('on') }, decoration: font('body', 0, 'primary-text', '600') },
+          pagination: { advanced: { enable: show('off') } },
+          image: { decoration: { border: { desktop: { value: { radius: { topLeft: r, topRight: r, bottomLeft: r, bottomRight: r } } } } } },
+          blogGrid: {
+            decoration: {
+              layout: {
+                desktop: { value: { display: 'grid', gridColumnCount: '3', columnGap: gap('l'), rowGap: gap('l'), alignItems: 'start' } },
+                tablet: { value: { gridColumnCount: '2' } },
+                phone: { value: { gridColumnCount: '1' } },
+              },
+            },
+          },
+          masonry: { decoration: { background: { desktop: { value: { color: 'transparent' } } } } },
+          ...base,
+          modulePreset: ['default'],
+        })
+      }
       case 'image': {
         const key = `${spec.id}-${++imageN}`
         const size = phSize(it.kind, it.ratio)
@@ -371,17 +466,47 @@ export function sectionBlocks(spec: SectionSpec, build: DiviBuild, prefix: strin
   }
   const out: string[] = [
     open('divi/section', {
-      module: { meta: { adminLabel: { desktop: { value: spec.label } } }, ...cls(`d5-section-${spec.kind}`) },
+      module: {
+        meta: { adminLabel: { desktop: { value: spec.label } } },
+        ...cls(`d5-section-${spec.kind}`),
+        decoration: { layout: { desktop: { value: { display: 'flex', flexDirection: 'column', rowGap: gap('l') } } } },
+      },
       ...base,
       modulePreset: preset('divi/section', SECTION_PRESET[spec.kind]),
     }),
   ]
   for (const row of spec.rows) {
-    const structure = row.cols.map((c) => c.width).join(',')
-    out.push(open('divi/row', { module: { advanced: { columnStructure: { desktop: { value: structure } } } }, ...base, modulePreset: ['default'] }))
+    const widths = row.cols.map((c) => c.width)
+    const wrap = { value: { display: 'flex', flexWrap: 'wrap' } }
+    out.push(
+      open('divi/row', {
+        module: {
+          advanced: { columnStructure: { desktop: { value: widths.join(',') } }, flexColumnStructure: { desktop: { value: `equal-columns_${widths.length}` } } },
+          decoration: {
+            layout: { desktop: { value: { display: 'flex', flexWrap: 'nowrap', columnGap: gap('l'), rowGap: gap('l') } }, tablet: wrap, phone: wrap },
+            sizing: { desktop: { value: { alignment: 'center' } } },
+          },
+        },
+        ...base,
+        modulePreset: ['default'],
+      }),
+    )
     for (const col of row.cols) {
       const colClass = col.tone ? `d5-card d5-tile d5-tile-${col.tone}` : col.card ? 'd5-card d5-lift' : ''
-      out.push(open('divi/column', { module: { advanced: { type: { desktop: { value: col.width } }, ...(colClass ? { htmlAttributes: { desktop: { value: { class: colClass } } } } : {}) } }, ...base, modulePreset: ['default'] }))
+      const flex = flexType(col.width)
+      out.push(
+        open('divi/column', {
+          module: {
+            advanced: { type: { desktop: { value: flex } }, ...(colClass ? { htmlAttributes: { desktop: { value: { class: colClass } } } } : {}) },
+            decoration: {
+              layout: { desktop: { value: { display: 'flex', flexDirection: 'column', alignItems: 'stretch', rowGap: gap('xs') } } },
+              sizing: { desktop: { value: { flexType: flex } }, tablet: { value: { flexType: tabletFlexType(widths) } }, phone: { value: { flexType: '24_24' } } },
+            },
+          },
+          ...base,
+          modulePreset: ['default'],
+        }),
+      )
       surface = col.tone === 'brand' ? 'brand' : col.tone === 'dark' ? 'dark' : col.tone || col.card ? 'light' : spec.kind
       col.items.forEach((it) => out.push(item(it, row.align === 'center')))
       surface = spec.kind

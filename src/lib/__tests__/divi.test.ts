@@ -34,9 +34,10 @@ describe('building an import file', () => {
       expect(c.color.startsWith('#') || parseRef(c.color)?.type === 'color').toBe(true)
     })
     file.global_variables.forEach((v) => {
-      expect(v.id).toMatch(/^gvid-[a-z0-9]{10}$/)
-      expect(v.type).toBe('numbers')
-      expect(v.variableType).toBe('numbers')
+      const font = v.type === 'fonts'
+      expect(v.id).toMatch(font ? /^--et_global_(heading|body)_font$/ : /^gvid-[a-z0-9]{10}$/)
+      expect(v.type).toBe(font ? 'fonts' : 'numbers')
+      expect(v.variableType).toBe(v.type)
     })
     expect(new Set(file.global_colors.map(([id]) => id)).size).toBe(file.global_colors.length)
     expect(new Set(file.global_variables.map((v) => v.id)).size).toBe(file.global_variables.length)

@@ -7,7 +7,7 @@
    ========================================================================== */
 
 import { diviCss } from './divi'
-import { brandButtonVariant, colFraction, LAYOUTS, type ButtonItem, type Col, type Item, type SectionKind, type SectionSpec } from './diviLayouts'
+import { brandButtonVariant, colFraction, LAYOUTS, tabletFlexType, type ButtonItem, type Col, type Item, type SectionKind, type SectionSpec } from './diviLayouts'
 import { googleFontsUrl } from './fonts'
 import { buildScales, type DesignSystem, type Mode } from './system'
 
@@ -71,14 +71,31 @@ ${(Object.keys(SECTION_VARS) as SectionKind[]).map((k) => `.pv-sec-${k} { ${SECT
 .pv-shop { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-m); text-align: left; }
 .pv-shop .ph { aspect-ratio: 1; border-radius: var(--radius); }
 .pv-shop h4 { margin: 0.6em 0 0.2em; font-size: var(--step-0); }
+.pv-form { display: grid; gap: var(--space-s); text-align: left; }
+.pv-form label { display: grid; gap: var(--space-2xs); font-size: var(--step--1); font-weight: 600; color: var(--text); }
+.pv-form input, .pv-form textarea { width: 100%; padding: var(--space-xs) var(--space-s); font: 400 var(--step-0)/1.5 var(--font-body); color: var(--text); background: var(--bg); border: var(--border-thin) solid var(--border-strong); border-radius: var(--radius); }
+.pv-form input:focus, .pv-form textarea:focus { outline: none; border-color: var(--focus-ring); }
+.pv-form .d5-btn { justify-self: start; }
+.pv-blog { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-l); }
+.pv-blog .ph { aspect-ratio: 16 / 9; border-radius: var(--radius); }
+.pv-blog h3 { margin: 0.6em 0 0.2em; font-size: var(--step-2); }
+.pv-blog small { font-size: var(--step--1); color: var(--text-muted); }
 .pv-note { font-size: 0.8rem; opacity: 0.7; margin-top: var(--space-xs); }
 .d5-table th, .d5-table td { color: inherit; }
 @media (max-width: 980px) {
   .pv-row { grid-template-columns: minmax(0, 1fr) !important; }
+  .pv-row.pv-tab-2 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .pv-row.pv-tab-3 { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  .pv-blog { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pv-shop { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 767px) {
+  .pv-row.pv-tab-2, .pv-row.pv-tab-3, .pv-blog { grid-template-columns: minmax(0, 1fr) !important; }
 }
 `
 }
+
+const TABLET: Record<string, string> = { '12_24': 'pv-tab-2', '8_24': 'pv-tab-3' }
 
 /** Gradient placeholder colours (same palette as the embedded pictures). */
 function phBackground(sys: DesignSystem, i: number) {
@@ -117,6 +134,12 @@ function sectionHtml(spec: SectionSpec, sys: DesignSystem): string {
         return `<div class="pv-shop">${['Linen shirt', 'Canvas tote', 'Ceramic mug', 'Wool scarf']
           .map((n, i) => `<div class="d5-img-wrap"><div class="d5-img"><div class="ph" role="img" aria-label="Product photo" style="background:${phBackground(sys, i)}"></div></div><h4>${n}</h4><div class="pv-muted"><strong>€${[49, 29, 18, 39][i]}</strong></div></div>`)
           .join('')}</div><div class="pv-note">Divi's Shop module shows your real WooCommerce products here.</div>`
+      case 'form':
+        return `<div class="pv-form">${it.fields.map((f) => `<label>${esc(f.label)}${f.kind === 'text' ? '<textarea rows="4"></textarea>' : `<input type="${f.kind === 'email' ? 'email' : 'text'}">`}</label>`).join('')}<a class="et_pb_button d5-btn d5-btn-primary" href="#">${esc(it.button)}</a></div>`
+      case 'signup':
+        return `<div class="pv-form"><div><h3 style="font-size:var(--step-2)">${esc(it.title)}</h3><div class="pv-muted">${it.html}</div></div><label>First name<input type="text"></label><label>Email<input type="email"></label><a class="et_pb_button d5-btn d5-btn-primary" href="#">${esc(it.button)}</a></div><div class="pv-note">Choose your email provider in Divi's Email Optin module.</div>`
+      case 'blog':
+        return `<div class="pv-blog">${Array.from({ length: it.count }, (_, i) => `<div><div class="d5-img"><div class="ph" role="img" aria-label="Post picture" style="background:${phBackground(sys, i)}"></div></div><h3>Post title ${i + 1}</h3><small>Date | Category</small><p>The start of the post appears here.</p><a href="#">read more</a></div>`).join('')}</div><div class="pv-note">Divi's Blog module shows your latest posts here.</div>`
       case 'accordion':
         return `<div class="pv-acc">${it.items.map((x, i) => `<details${i === 0 ? ' open' : ''}><summary>${esc(x.title)}</summary>${x.html}</details>`).join('')}</div>`
     }
@@ -142,7 +165,7 @@ function sectionHtml(spec: SectionSpec, sys: DesignSystem): string {
     return `<div class="pv-col ${cls}">${parts.join('')}</div>`
   }
   return `<section class="pv-sec pv-sec-${spec.kind}" aria-label="${esc(spec.label)}">${spec.rows
-    .map((r) => `<div class="pv-row ${r.align === 'center' ? 'center' : ''}" style="grid-template-columns:${r.cols.map((c) => `minmax(0, ${colFraction(c.width)}fr)`).join(' ')}">${r.cols.map(colHtml).join('')}</div>`)
+    .map((r) => `<div class="pv-row ${r.align === 'center' ? 'center' : ''} ${TABLET[tabletFlexType(r.cols.map((c) => c.width))] ?? ''}" style="grid-template-columns:${r.cols.map((c) => `minmax(0, ${colFraction(c.width)}fr)`).join(' ')}">${r.cols.map(colHtml).join('')}</div>`)
     .join('')}</section>`
 }
 

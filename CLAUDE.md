@@ -26,7 +26,8 @@ A colour palette and design-system platform for web design, with extra tools for
 | D · Quality of life | Version history, command palette (Ctrl/⌘+K), installable app (PWA), colour-blindness view | live |
 | Layout library v2 | 27 sections in 5 groups, 6 full pages, placeholder pictures, 2 headers + 2 footers | live |
 | Layouts v3 | 46 sections in 9 groups, 13 full pages, Shop/Video modules, large iframe preview, hover/focus states, rem units, gradient stops linked to global colours | live |
-| Redesign (Tremor) | Phase 1: Tailwind v4 + Tremor, left sidebar, dialogs/sign-in. Phase 2: Generator, Design system, Divi 5, Contrast, Library on Tremor pieces + saves timeline + Divi starter pack. Phase 3: Overview (project home) with guided first steps + summary cards. Phase 4: all other pages on `PageHeader`/`PageTabs`/Tremor buttons, dead legacy CSS pruned | phases 1–3 live (04/12/2026); phase 4 built, waiting for review |
+| Redesign (Tremor) | Phase 1: Tailwind v4 + Tremor, left sidebar, dialogs/sign-in. Phase 2: Generator, Design system, Divi 5, Contrast, Library on Tremor pieces + saves timeline + Divi starter pack. Phase 3: Overview (project home) with guided first steps + summary cards. Phase 4: all other pages on `PageHeader`/`PageTabs`/Tremor buttons, dead legacy CSS pruned | all 4 phases live (04/12/2026) |
+| Divi 5 format match | Compared with the owner's full Divi 5 design system (22 files): flex columns, global fonts, linked size variables, real Contact Form / Email Optin / Blog modules | built 22/12/2026, waiting for review; not yet imported into a real site |
 | Projects | Client projects (sidebar switcher, `/projects`) + handoff ZIP (EN/LT) | live |
 | Backend | PHP/MySQL API on Hostinger Business: sign-in, team, sync, client review links (`#/review/<token>`) | **live at https://webtools.emilisvastakas.co.uk** (setup done; files in `public_html/webtools`). The whole app is behind a sign-in screen there (`LoginGate`). |
 
@@ -46,9 +47,9 @@ The full roadmap and checklist are in `PLAN.md`; the feature list is in `README.
 
 **Next session starts here:** the owner is testing the Divi imports on a staging site. Ask for the results first and work through the "Staging test checklist" in `PLAN.md`.
 
-**Waiting on the owner:** a presets export containing a nested number variable and a field with a variable combination (calc etc.); the Divi dev docs (`@divi/global-data`) don't document that format. When it arrives: add semantic variables (e.g. `section-padding` → `space-xl-3xl`, `card-padding` → `space-m`) as nested references in `buildDiviImport`, use combinations where a field needs two values, extend `diviRead` (`resolveValue` already resolves nested content refs) and the tests.
+**Linked sizes (`linkVars`, on by default):** headings are `calc()` mixes of `text-base` and the largest heading, spaces are multiples of `space-s`, radius-s/l come from `radius-m`, and `section-padding`/`card-padding` point at spaces. `DiviBuild.plain` holds each written-out value; `diffSite` uses it when a base size differs on the site. No `pow()` or length ÷ length in our output, for browser safety. The owner's sample files must never be committed; tests in `diviNative.test.ts` are synthetic.
 
-Ask the owner what's next. Ideas not built yet: dynamic Blog/Woo Products modules and real Contact Form / Email Optin modules (each needs a sample export with that module), verify Divi imports on staging (button sizes, layouts, Theme Builder, dark mode `--gcid-*`, gradients), proofread Lithuanian copy, more starter kits, layout variants (pricing table module, testimonial module).
+Ask the owner what's next. Ideas not built yet: reusable Divi components in the export, native Divi variable modes for dark mode, Woo Products beyond the Shop module, verify Divi imports on staging (button sizes, layouts, Theme Builder, dark mode `--gcid-*`, gradients), proofread Lithuanian copy, more starter kits, layout variants (pricing table module, testimonial module).
 
 ## Stack and commands
 

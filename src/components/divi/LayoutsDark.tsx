@@ -93,6 +93,35 @@ export function SectionPreview({ spec, sys }: { spec: SectionSpec; sys: DesignSy
             ))}
           </div>
         )
+      case 'form':
+      case 'signup': {
+        const fields = it.type === 'form' ? it.fields : [{ id: 'first', label: 'First name', kind: 'input' }, { id: 'email', label: 'Email', kind: 'email' }]
+        return (
+          <div key={i} className="lp-form">
+            {it.type === 'signup' && <strong style={{ color: c.heading }}>{it.title}</strong>}
+            {fields.map((f) => (
+              <span key={f.id} style={{ color: c.text }}>
+                {f.label}
+                <i className={f.kind === 'text' ? 'tall' : undefined} style={{ background: t.bg.hex, borderColor: t['border-strong'].hex, borderRadius: Math.min(sys.radius, 8) }} />
+              </span>
+            ))}
+            <span className="lp-b" style={btn('primary', false)}>
+              {it.button}
+            </span>
+          </div>
+        )
+      }
+      case 'blog':
+        return (
+          <div key={i} className="lp-shop lp-blog">
+            {Array.from({ length: it.count }, (_, n) => (
+              <div key={n}>
+                <div className="lp-img" style={{ aspectRatio: '16 / 9', background: placeholderCss(sys, n, 'photo'), borderRadius: Math.min(sys.radius, 10) }} />
+                <span style={{ color: c.heading }}>Post title</span>
+              </div>
+            ))}
+          </div>
+        )
       case 'accordion':
         return (
           <div key={i} className="lp-acc">
