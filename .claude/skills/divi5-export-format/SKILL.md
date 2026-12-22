@@ -25,7 +25,7 @@ Learned from a real Divi 5 (5.19.0) "All presets" export the owner supplied. The
 
 - IDs: `gcid-` / `gvid-` + **10 lowercase alphanumerics**. Built-in colours: `gcid-primary-color`, `gcid-heading-color`, `gcid-body-color`.
 - Number variables accept **`clamp()`** values (the owner's site uses them), so fluid type and spacing can be Divi variables.
-- Global fonts are content variables: `--et_global_heading_font`, `--et_global_body_font`. They're set in Divi, not in the file.
+- Global fonts are entries in `global_variables` with ids `--et_global_heading_font` / `--et_global_body_font` and type `fonts`. The app exports them (`globalFonts` option) and reads them back. Selective updates never add them by themselves.
 
 ## References
 
@@ -84,7 +84,7 @@ Not yet confirmed on a real import: whether `button.decoration.button.desktop.va
 
 - Real sites write sizes in many forms: `12px`, `1.5rem`, our `clamp(Xrem, Arem + Bvw, Yrem)` and Divi-style `clamp(0.875rem, calc(0.001613 * (100vw - 360px) + 14px), 1rem)`. Don't regex them: `evalLength` evaluates the expression and `readFluid` samples it across widths.
 - Divi relative colours: `settings: { lightness: -120 }` etc. are treated as HSL shifts in percentage points (hue in degrees). That's an approximation, so mark such values "approximate" in the UI.
-- Presets reference global fonts with `$variable({"type":"content","value":{"name":"--et_global_heading_font"…}})$`; the family itself is not in the export. Literal `family` strings in presets are used instead, and the user confirms them.
+- Presets reference global fonts with `$variable({"type":"content","value":{"name":"--et_global_heading_font"…}})$`; the family is in `global_variables` when the export includes it. Otherwise literal `family` strings in presets are used, and the user confirms them.
 - The owner's real export had a broken `space-xs` (clamp minimum > maximum, so it's always 8.96px) and an "Accent 1" identical to Primary. Handle both: warn about the first, and skip duplicates as separate roles.
 - **Sites set up with this app** carry `<prefix><Role> 50 … 950` scales plus token colours ("Accent Text", "Focus Ring"…). `scaleRoot` picks the step that rebuilds the whole scale with `buildScale(hex, step)` (max channel error ≤ 3; ties prefer the step `autoAnchor` would choose) and keeps it as the role's anchor. It is trusted over the near-duplicate check, a colour named exactly after a status role wins, and "same colour" notes are hidden for scale steps and token labels in app-made files. Before this, the first label match ("Secondary 100") became the role.
 - Synthetic fixture for these cases: `src/lib/__tests__/fixtures/divi-site.json`; tests in `diviRoundTrip.test.ts`.
@@ -107,6 +107,6 @@ Not yet confirmed on a real import: whether `button.decoration.button.desktop.va
 - On the front end references become CSS variables: `var(--gcid-…)` for colours, `var(--gvid-…)` for variables (`resolveGlobalDataToCssVarsInAttrsDeep`). The dark-mode CSS relies on this.
 - Nested colours are supported: HSL filters add up across levels, opacity is overridden, circular references are detected (`resolveNestedGlobalColor`).
 - Gradient stop colours may be colour variable tokens, and gradients themselves can be variables (`processGlobalVariableGradient`, `resolveGlobalGradientVariable`, which also accepts `var(--gvid-…)`).
-- Not documented: nested **number** variables and variable combinations in one field. Wait for the owner's sample before generating them.
+- Nested **number** variables are not in the docs, but the owner's design system uses them: a value may contain `$variable(...)$` refs inside `calc()`/`clamp()`/`pow()`. `refsIn` finds them all. Gradient variables are `{"type":"gradient","value":{"name":"gradient","settings":{…}}}`: the name is not a reference, only the stop colours are.
 - **Shop module** (from testshoppage.json): `divi/shop` with `title/price/rating/saleBadge/overlayIcon` `.decoration.font|background|icon`, `image.decoration.border.radius`, `elements.advanced.showPagination`, `content.advanced.offsetNumber`; product count/type use Divi's defaults when omitted.
 - **Video module**: `divi/video` with `video.innerContent.desktop.value = { src, id }` and `thumbnail.innerContent.desktop.value = { src, width, height }`.

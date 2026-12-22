@@ -30,7 +30,7 @@ function tokenize(s: string): Tok[] | null {
       i += num[0].length
       continue
     }
-    const fn = s.slice(i).match(/^(calc|clamp|min|max)\s*\(/i)
+    const fn = s.slice(i).match(/^(calc|clamp|min|max|pow)\s*\(/i)
     if (fn) {
       out.push({ t: 'fn', v: fn[1].toLowerCase() })
       i += fn[0].length
@@ -46,7 +46,7 @@ function tokenize(s: string): Tok[] | null {
   return out
 }
 
-/** Evaluate a CSS length (px, rem, em, vw, calc, clamp, min, max) to px at a viewport width. null if unsupported. */
+/** Evaluate a CSS length (px, rem, em, vw, calc, clamp, min, max, pow) to px at a viewport width. null if unsupported. */
 export function evalLength(expr: string, vw: number, rootPx = 16): number | null {
   const toks = tokenize(expr.trim())
   if (!toks || !toks.length) return null
@@ -105,6 +105,7 @@ export function evalLength(expr: string, vw: number, rootPx = 16): number | null
       p++
       const a = args()
       if (t.v === 'calc') return a.length === 1 ? a[0] : fail()
+      if (t.v === 'pow') return a.length === 2 ? Math.pow(a[0], a[1]) : fail()
       if (t.v === 'min') return Math.min(...a)
       if (t.v === 'max') return Math.max(...a)
       if (t.v === 'clamp') return a.length === 3 ? Math.max(a[0], Math.min(a[1], a[2])) : fail()
@@ -319,7 +320,7 @@ export type RoleFinding = { role: RoleKey; hex: string; how: RoleHow; source: st
 
 /* ---------- reading ---------- */
 
-export type FontFinding = { family: string; how: 'preset' | 'default'; source: string; known: boolean }
+export type FontFinding = { family: string; how: 'global' | 'preset' | 'default'; source: string; known: boolean }
 export type TypeFinding = { settings: TypeSettings; how: 'variables' | 'partial' | 'default'; source: string; points: { label: string; step: number; read: FluidRead }[] }
 export type ButtonFinding = { name: string; background: string | null; backgroundLabel: string; text: string | null; radius: string | null }
 export type ReadNote = { area: 'colours' | 'fonts' | 'type' | 'radius' | 'buttons'; level: 'info' | 'warn'; text: string }
@@ -370,6 +371,11 @@ function findFonts(src: DiviExport) {
   const heading = new Map<string, number>()
   const body = new Map<string, number>()
   let usesGlobal = false
+  // Divi's own global fonts, when the export lists them
+  const global = (id: string) => {
+    const v = src.global_variables.find((x) => x.id === id)?.value?.trim().replace(/^["']|["']$/g, '')
+    return v && !v.startsWith('$variable') ? v : undefined
+  }
   const add = (m: Map<string, number>, f: string, w = 1) => m.set(f, (m.get(f) ?? 0) + w)
   for (const p of allPresets(src)) {
     walkStrings(p.attrs, [], (s, path) => {
@@ -386,7 +392,7 @@ function findFonts(src: DiviExport) {
     })
   }
   const top = (m: Map<string, number>) => [...m.entries()].sort((a, b) => b[1] - a[1])[0]?.[0]
-  return { heading: top(heading), body: top(body), usesGlobal }
+  return { heading: top(heading), body: top(body), usesGlobal, global: { heading: global(DIVI_HEADING_FONT), body: global(DIVI_BODY_FONT) } }
 }
 
 /** Map a variable label to a type-scale step, or null when it isn't a text size. */
@@ -590,13 +596,15 @@ export function readDiviSite(src: DiviExport, name = 'Imported site'): SiteReadi
   // fonts
   const f = findFonts(src)
   const font = (family: string | undefined, kind: 'heading' | 'body', fallback: string): FontFinding => {
+    const set = f.global[kind]
+    if (set) return { family: set, how: 'global', source: `Divi's global ${kind} font`, known: !!metaFor(set) }
     if (!family) return { family: fallback, how: 'default', source: f.usesGlobal ? `Your presets use Divi's global ${kind} font, which isn't saved in the export. Choose it below.` : 'No font found in the presets.', known: true }
     const known = !!metaFor(family)
     return { family, how: 'preset', source: `Used in your ${kind === 'heading' ? 'heading' : 'text'} presets`, known }
   }
-  const heading = font(f.heading, 'heading', f.body ?? 'Manrope')
-  const bodyF = font(f.body, 'body', f.heading ?? 'Manrope')
-  if (f.usesGlobal) notes.push({ area: 'fonts', level: 'info', text: "Some presets use Divi's global heading/body fonts. Their families are set in Divi (Theme Options), not in the export, so check the fonts in the review." })
+  const heading = font(f.heading, 'heading', f.global.body ?? f.body ?? 'Manrope')
+  const bodyF = font(f.body, 'body', f.global.heading ?? f.heading ?? 'Manrope')
+  if (f.usesGlobal && !(f.global.heading && f.global.body)) notes.push({ area: 'fonts', level: 'info', text: "Some presets use Divi's global heading/body fonts. Their families are set in Divi (Theme Options), not in the export, so check the fonts in the review." })
   for (const x of [heading, bodyF]) if (!x.known) notes.push({ area: 'fonts', level: 'warn', text: `“${x.family}” isn't a Google Font, so previews use a fallback. It still goes into the design system.` })
 
   for (const v of src.global_variables) {

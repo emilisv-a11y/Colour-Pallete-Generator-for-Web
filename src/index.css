@@ -5435,6 +5435,27 @@ img.logo-mark {
   font-size: 9px;
   font-weight: 700;
 }
+.lp-shop.lp-blog {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.lp-form {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  font-size: 9px;
+}
+.lp-form > span:not(.lp-b) {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+}
+.lp-form i {
+  height: 14px;
+  border: 1px solid;
+}
+.lp-form i.tall {
+  height: 30px;
+}
 .lp-actions {
   gap: 6px;
   flex-wrap: wrap;

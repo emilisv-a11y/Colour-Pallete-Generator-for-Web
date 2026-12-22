@@ -33,7 +33,8 @@ Rules:
 - Headings, text, buttons and sections always use the design system's presets (found by name, with the user's prefix). Never put raw colours in modules; on coloured backgrounds the code adds the readable heading colour as a global-colour reference.
 - `tone` makes a coloured tile (bento); text presets and heading colours switch per column. `card` = light raised card.
 - A light button on a brand background becomes the secondary button when the brand colour is light (`brandButtonVariant`).
-- Forms/sign-ups/dynamic content: no sample of Contact Form, Email Optin, Blog or Woo modules yet, so use a card with "Replace with Divi's … module". When the owner sends an export containing them, copy the exact attrs (see the `divi5-export-format` skill).
+- Forms, sign-ups and posts are real Divi modules: item types `form` (`divi/contact-form` with `divi/contact-field` children), `signup` (`divi/signup`) and `blog` (`divi/blog`). They use `modulePreset: ["default"]` plus the "Form Fields" and "Form Button" group presets, so `layoutOptions` forces `presetForms`.
+- Sections, rows and columns carry Divi 5's flex settings: row `flexColumnStructure`, column `sizing.flexType` in 24ths, with tablet widths from `tabletFlexType` (4 columns → 2-up, 5 → 3-up, others stack).
 - Copy is short, plain, British spelling; names/addresses look Lithuanian-friendly but are clearly placeholders.
 - Design originally: references the owner gives are for patterns, never copy a template's exact layout or text.
 

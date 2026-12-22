@@ -11,6 +11,15 @@ const h = (level: 1 | 2 | 3 | 4 | 5 | 6, text: string): Item => ({ type: 'headin
 const t = (html: string, muted = false): Item => ({ type: 'text', html: html.startsWith('<') ? html : `<p>${html}</p>`, ...(muted ? { tone: 'muted' as const } : {}) })
 const btn = (text: string, variant: 'primary' | 'secondary' | 'outline' | 'light' = 'primary'): Item => ({ type: 'button', text, variant })
 const img = (kind: 'photo' | 'avatar' | 'product' | 'logo', ratio: number, label = ''): Item => ({ type: 'image', kind, ratio, label })
+const CONTACT_FORM: Item = {
+  type: 'form',
+  button: 'Send message',
+  fields: [
+    { id: 'name', label: 'Name', kind: 'input' },
+    { id: 'email', label: 'Email', kind: 'email' },
+    { id: 'message', label: 'Message', kind: 'text' },
+  ],
+}
 
 export const MORE_SECTIONS: SectionSpec[] = [
   /* ---------- landing page ---------- */
@@ -158,7 +167,7 @@ export const MORE_SECTIONS: SectionSpec[] = [
       {
         cols: [
           col('1_2', [h(2, 'Tips in your inbox'), t('One short email a month with practical ideas. No spam, unsubscribe any time.')]),
-          col('1_2', [t('<p>Replace this column with Divi’s Email Optin module to collect sign-ups.</p>'), btn('Subscribe', 'light')]),
+          card('1_2', [{ type: 'signup', title: 'Join the newsletter', html: '<p>We only use your email to send the newsletter.</p>', button: 'Subscribe' }]),
         ],
       },
     ],
@@ -235,6 +244,13 @@ export const MORE_SECTIONS: SectionSpec[] = [
     ],
   },
   {
+    id: 'blog-posts',
+    group: 'blog',
+    label: 'Latest posts (Blog module)',
+    kind: 'light',
+    rows: [{ cols: [col('3_4', [h(2, 'From the blog')]), col('1_4', [btn('All posts', 'outline')])] }, { cols: [one([{ type: 'blog', count: 3 }])] }],
+  },
+  {
     id: 'portfolio',
     group: 'blog',
     label: 'Portfolio grid',
@@ -303,7 +319,7 @@ export const MORE_SECTIONS: SectionSpec[] = [
       {
         cols: [
           col('1_2', [h(2, 'Let’s talk'), t('Tell us a little about your project and we’ll reply within one working day.'), t('<p><strong>Email</strong><br>hello@example.com</p><p><strong>Phone</strong><br>+370 600 00000</p><p><strong>Studio</strong><br>Gedimino pr. 1, Vilnius</p>', true)]),
-          card('1_2', [h(4, 'Send us a message'), t('Replace this card with Divi’s Contact Form module (name, email, message).', true), btn('Send message')]),
+          card('1_2', [h(4, 'Send us a message'), CONTACT_FORM]),
         ],
       },
     ],
@@ -574,7 +590,7 @@ export const FULL_PAGES: { id: string; label: string; sections: string[] }[] = [
   { id: 'services', label: 'Services', sections: ['hero', 'alternating', 'steps', 'comparison', 'pricing', 'faq', 'cta'] },
   { id: 'contact-page', label: 'Contact', sections: ['contact', 'faq', 'stats-band'] },
   { id: 'shop-home', label: 'Shop home', sections: ['sale-banner', 'hero-split', 'categories', 'products', 'benefits', 'newsletter'] },
-  { id: 'blog-home', label: 'Blog & work', sections: ['hero', 'blog-cards', 'portfolio', 'case-study', 'newsletter'] },
+  { id: 'blog-home', label: 'Blog & work', sections: ['hero', 'blog-posts', 'portfolio', 'case-study', 'newsletter'] },
   { id: 'shop-woo', label: 'Shop home (WooCommerce)', sections: ['announcement', 'hero-split', 'categories', 'products-woo', 'benefits', 'reviews', 'newsletter'] },
   { id: 'restaurant', label: 'Restaurant', sections: ['hero-split', 'menu', 'specials', 'gallery', 'reviews', 'hours-map', 'booking'] },
   { id: 'services-page', label: 'Services & trust', sections: ['hero-stats', 'services-list', 'steps', 'guarantee', 'awards', 'reviews', 'faq-split', 'cta'] },

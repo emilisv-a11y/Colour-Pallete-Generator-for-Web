@@ -76,7 +76,7 @@ Stack: Vite, React, TypeScript, `culori` (colour maths), hash routing, static ho
 - [x] Placeholder pictures embedded like a real export (`images: { url: { encoded, url } }` + Image module src), brand-tinted, JPG/PNG
 - [x] Coloured bento tiles (per-column readable colours), CSS helpers (d5-tile-*, d5-img, d5-avatar, d5-logo, d5-table, d5-swatch)
 - [x] Six full pages; group filter; tick-to-combine in click order; header/footer choice for the Theme Builder file
-- [ ] Dynamic Blog / Woo Products modules once the owner sends a sample export with them
+- [x] Dynamic Blog module, Contact Form and Email Optin (22/12/2026, from the owner's design system files)
 - [ ] Verify on a real Divi 5 site (image import, tiles, tables)
 
 ## Layouts v3 ✅
@@ -85,7 +85,7 @@ Stack: Vite, React, TypeScript, `culori` (colour maths), hash routing, static ho
 - [x] Large preview: iframe mini site (real clamp/vw sizes, hover, dark mode, phone stacking at 980px), device widths, full pages
 - [x] Hover/focus: text-preset link colour + hover, button/link/card/image/nav CSS; rem units for radius, button padding, input height, widths
 - [x] Gradient stops linked to global colours (confirmed in Divi dev docs)
-- [ ] Nested variables + variable combinations: waiting for the owner's sample export (not in the dev docs)
+- [x] Nested variables + variable combinations: sizes linked to a few base sizes (22/12/2026)
 
 ## Phase 4: Divi 5 ✅
 Built from a real Divi 5 presets export (same file structure, `$variable(...)$` references, option-group presets).
@@ -137,10 +137,13 @@ The owner is testing imports on a staging site. Ask for results/screenshots and 
 - [ ] Video module: thumbnail placeholder, add a video URL
 - [ ] Theme Builder file: header + footer template, `use_on` assignment
 - [ ] Dark mode CSS + scripts: Divi global colours switch (`--gcid-*`), toggle remembered
-- [ ] Waiting for: presets export with a nested number variable and a variable combination (calc) → then switch semantic variables to nested references
+- [ ] Columns: multi-column sections line up on desktop, tablet (4 columns become 2) and phone
+- [ ] Global heading and body fonts are set after the import
+- [ ] Linked sizes: change `text-base` or `space-s` in Divi and check the other sizes follow
+- [ ] Contact Form (set the recipient email), Email Optin (choose a provider) and Blog modules: fields, buttons and post cards are styled
 
 ## Ideas not built yet
-- Dynamic Blog module, Contact Form, Email Optin (need a sample export with each module)
+- Reusable Divi components in the export; native Divi variable modes for dark mode
 - More starter kits; pricing-table / testimonial module variants; proofread Lithuanian copy
 
 ## Redesign with Tremor (agreed 04/12/2026)

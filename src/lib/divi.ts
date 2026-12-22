@@ -5,16 +5,18 @@
      context: 'et_builder', data: [],
      presets: { module: { 'divi/heading': { default, items: { id: preset } } }, group: { 'divi/border': … } },
      global_colors: [ ['gcid-xxxxxxxxxx', { color, status: 'active', label }] ],
-     global_variables: [ { id: 'gvid-xxxxxxxxxx', label, value, order, status, lastUpdated, variableType: 'numbers', type: 'numbers' } ],
+     global_variables: [ { id: 'gvid-xxxxxxxxxx', label, value, order, status, lastUpdated, variableType: 'numbers', type: 'numbers' },
+                         { id: '--et_global_heading_font', label: 'Heading', value: 'Inter', status, type: 'fonts' } ],
      page_settings_meta: null, canvases: [], components: [], images: [], thumbnails: []
    }
    References inside presets/colours use
      $variable({"type":"color","value":{"name":"gcid-…","settings":{}}})$
      $variable({"type":"content","value":{"name":"gvid-…","settings":{}}})$
+   Number variables can use other variables inside calc(): calc($variable(…)$ * 0.75)
    ========================================================================== */
 
 import { buildScales, buildTokens, ROLE_INFO, ROLE_KEYS, STEPS, typeOf, type DesignSystem, type RoleKey, type Tokens } from './system'
-import { spacePairs, spaceScale, typeScale } from './typography'
+import { SPACE_STEPS, spacePairs, spaceScale, typeScale, type TypeStep } from './typography'
 import { contrastRatio } from './color'
 import { exportTokens } from './tokens'
 import { buttonSizes, effectHelpers, effectsOf, rem } from './effects'
@@ -70,6 +72,21 @@ export function parseRef(v: unknown): { type: string; name: string; settings: Re
   } catch {
     return null
   }
+}
+
+/** Every global colour / variable id used anywhere in a value, also inside calc() or clamp(). */
+export function refsIn(v: unknown, out = new Set<string>()): Set<string> {
+  if (typeof v === 'string') {
+    const direct = parseRef(v)
+    if (direct?.type === 'gradient') return refsIn(direct.settings, out) // a gradient variable: only its colours are references
+    if (direct?.name) out.add(direct.name)
+    for (const m of v.matchAll(/\$variable\((.*?)\)\$/g)) {
+      const r = parseRef(m[0])
+      if (r?.name) out.add(r.name)
+    }
+  } else if (Array.isArray(v)) v.forEach((x) => refsIn(x, out))
+  else if (v && typeof v === 'object') Object.values(v).forEach((x) => refsIn(x, out))
+  return out
 }
 
 /* ---------- ids ---------- */
@@ -151,6 +168,10 @@ export type DiviOptions = {
   radiusVars: boolean
   /** borders, button sizes, input height, motion durations and content widths */
   effectVars: boolean
+  /** set Divi's global heading and body fonts */
+  globalFonts: boolean
+  /** spacing, radius and heading sizes calculate from a few base variables */
+  linkVars: boolean
   presetHeadings: boolean
   presetText: boolean
   presetButtons: boolean
@@ -159,6 +180,8 @@ export type DiviOptions = {
   /** section presets with brand gradients */
   presetGradients: boolean
   presetGroups: boolean
+  /** form fields and form buttons (Contact Form, Email Optin) */
+  presetForms: boolean
   prefix: string
   /** when a colour/variable with the same name already exists on the site */
   onConflict: 'update' | 'keep'
@@ -173,6 +196,8 @@ export const DEFAULT_DIVI_OPTIONS: DiviOptions = {
   spaceVars: true,
   radiusVars: true,
   effectVars: true,
+  globalFonts: true,
+  linkVars: true,
   presetHeadings: true,
   presetText: true,
   presetButtons: true,
@@ -180,6 +205,7 @@ export const DEFAULT_DIVI_OPTIONS: DiviOptions = {
   presetSections: true,
   presetGradients: true,
   presetGroups: true,
+  presetForms: true,
   prefix: '',
   onConflict: 'update',
 }
@@ -196,7 +222,13 @@ const title = (s: string) => s.split('-').map((w) => w[0].toUpperCase() + w.slic
 
 export type Change = { kind: 'color' | 'variable' | 'preset'; label: string; id: string; action: 'add' | 'update' | 'keep'; value?: string; previous?: string }
 
-export type DiviBuild = { file: DiviExport; changes: Change[]; ids: { colors: Record<string, string>; vars: Record<string, string> } }
+export type DiviBuild = {
+  file: DiviExport
+  changes: Change[]
+  ids: { colors: Record<string, string>; vars: Record<string, string> }
+  /** linked variables (id → the same size written out), for files that leave out the variable they are calculated from */
+  plain: Record<string, string>
+}
 
 export function buildDiviImport(sys: DesignSystem, opts: DiviOptions, source?: DiviExport | null, now = Date.now()): DiviBuild {
   const scales = buildScales(sys)
@@ -249,27 +281,61 @@ export function buildDiviImport(sys: DesignSystem, opts: DiviOptions, source?: D
   const variables: DiviVariable[] = []
   const varIds: Record<string, string> = {}
   let order = 1
-  const addVar = (key: string, label: string, value: string) => {
-    const id = varIdFor(label)
+  const plain: Record<string, string> = {}
+  const pushVar = (key: string, id: string, label: string, value: string, type: 'numbers' | 'fonts' = 'numbers') => {
     varIds[key] = id
     const prev = source?.global_variables.find((v) => v.id === id)
     if (prev && opts.onConflict === 'keep') {
       changes.push({ kind: 'variable', label, id, action: 'keep', value, previous: prev.value })
       return
     }
-    variables.push({ id, label, value, order: prev?.order ?? String(order), status: 'active', lastUpdated: iso, variableType: 'numbers', type: 'numbers' })
+    variables.push({ id, label, value, order: prev?.order ?? String(order), status: 'active', lastUpdated: iso, variableType: type, type })
     order++
     changes.push({ kind: 'variable', label, id, action: prev ? 'update' : 'add', value, previous: prev?.value })
   }
+  /**
+   * `link` lists the base variables and factors the value can be calculated from. It is only used when every
+   * base is written by this file: a base the site keeps may have another value (or use this variable itself).
+   */
+  const addVar = (key: string, label: string, value: string, link?: VarLink | null) => {
+    const id = varIdFor(label)
+    const linked = opts.linkVars && link?.every(([k]) => varIds[k] && varIds[k] !== id && variables.some((v) => v.id === varIds[k])) ? link : null
+    if (linked) plain[id] = value
+    pushVar(key, id, label, linked ? linkedValue(linked.map(([k, f]) => [varIds[k], f])) : value)
+  }
+  if (opts.globalFonts) {
+    const labelOf = (id: string, fallback: string) => source?.global_variables.find((v) => v.id === id)?.label ?? fallback
+    pushVar('@heading-font', DIVI_HEADING_FONT, labelOf(DIVI_HEADING_FONT, 'Heading'), sys.fonts.heading, 'fonts')
+    pushVar('@body-font', DIVI_BODY_FONT, labelOf(DIVI_BODY_FONT, 'Body'), sys.fonts.body, 'fonts')
+  }
   const ts = typeOf(sys)
   const steps = typeScale(ts)
-  if (opts.typeVars) steps.forEach((s) => addVar(`text-${s.name}`, `${P}text-${s.name}`, s.css))
-  if (opts.spaceVars) [...spaceScale(ts), ...spacePairs(ts)].forEach((s) => addVar(`space-${s.name}`, `${P}space-${s.name}`, s.css))
+  if (opts.typeVars) {
+    // the bases first, so the other sizes can point at them
+    const top = steps[0],
+      bodyStep = steps.find((s) => s.step === 0)!
+    const bases = new Set([top, bodyStep])
+    ;[...bases, ...steps.filter((s) => !bases.has(s))].forEach((s) => addVar(`text-${s.name}`, `${P}text-${s.name}`, s.css, bases.has(s) ? null : typeLink(s, bodyStep, top)))
+  }
+  if (opts.spaceVars) {
+    const space = spaceScale(ts)
+    const base = space.find((s) => s.name === 's')!
+    addVar('space-s', `${P}space-s`, base.css)
+    space.filter((s) => s !== base).forEach((s) => addVar(`space-${s.name}`, `${P}space-${s.name}`, s.css, [['space-s', SPACE_STEPS.find((x) => x.name === s.name)!.mult]]))
+    const pairs = spacePairs(ts)
+    pairs.forEach((s) => addVar(`space-${s.name}`, `${P}space-${s.name}`, s.css))
+    // what the sizes are for: change these to restyle every section or card at once
+    addVar('section-padding', `${P}section-padding`, pairs.find((s) => s.name === 'xl-3xl')!.css, [['space-xl-3xl', 1]])
+    addVar('card-padding', `${P}card-padding`, space.find((s) => s.name === 'm')!.css, [['space-m', 1]])
+  }
   if (opts.radiusVars) {
     const r = sys.radius
-    addVar('radius-s', `${P}radius-s`, rem(Math.round(r * 0.5)))
+    const part = (px: number): VarLink | null => (r > 0 ? [['radius-m', px / r]] : null)
+    const s = Math.round(r * 0.5),
+      l = Math.round(r * 1.6)
     addVar('radius-m', `${P}radius-m`, rem(r))
-    addVar('radius-l', `${P}radius-l`, rem(Math.round(r * 1.6)))
+    addVar('radius-s', `${P}radius-s`, rem(s), part(s))
+    addVar('radius-l', `${P}radius-l`, rem(l), part(l))
     addVar('radius-full', `${P}radius-full`, '999px')
   }
   if (opts.effectVars) {
@@ -378,7 +444,7 @@ export function buildDiviImport(sys: DesignSystem, opts: DiviOptions, source?: D
     addModulePreset('divi/text', 'Text on Dark', textAttrs(light, light, light, light))
   }
 
-  if (opts.presetButtons) {
+  if (opts.presetButtons || opts.presetForms) {
     const radius = V('radius-m', `${sys.radius}px`)
     const radiusObj = { sync: 'on', topLeft: radius, topRight: radius, bottomRight: radius, bottomLeft: radius }
     const m = buttonSizes(sys)[1]
@@ -396,11 +462,41 @@ export function buildDiviImport(sys: DesignSystem, opts: DiviOptions, source?: D
         },
       },
     })
-    addModulePreset('divi/button', 'Primary Button', button(C('primary'), C('primary-hover'), C('on-primary'), C('on-primary'), C('primary'), C('primary-hover')))
-    addModulePreset('divi/button', 'Secondary Button', button(C('secondary'), C('secondary-hover'), C('on-secondary'), C('on-secondary'), C('secondary'), C('secondary-hover')))
-    addModulePreset('divi/button', 'Outline Button', button(null, C('primary-subtle'), C('primary-text'), C('on-primary-subtle'), C('primary-text'), C('primary-text')))
-    const light = colorIds['neutral.50'] ? colorRef(colorIds['neutral.50']) : scales.neutral[0]
-    addModulePreset('divi/button', 'Light Button (on dark or brand)', button(light, C('surface-raised'), C('primary-text'), C('primary-text'), light, C('surface-raised')))
+    const primary = button(C('primary'), C('primary-hover'), C('on-primary'), C('on-primary'), C('primary'), C('primary-hover'))
+    if (opts.presetButtons) {
+      addModulePreset('divi/button', 'Primary Button', primary)
+      addModulePreset('divi/button', 'Secondary Button', button(C('secondary'), C('secondary-hover'), C('on-secondary'), C('on-secondary'), C('secondary'), C('secondary-hover')))
+      addModulePreset('divi/button', 'Outline Button', button(null, C('primary-subtle'), C('primary-text'), C('on-primary-subtle'), C('primary-text'), C('primary-text')))
+      const light = colorIds['neutral.50'] ? colorRef(colorIds['neutral.50']) : scales.neutral[0]
+      addModulePreset('divi/button', 'Light Button (on dark or brand)', button(light, C('surface-raised'), C('primary-text'), C('primary-text'), light, C('surface-raised')))
+    }
+    // forms can't use Button module presets, so the send button has its own option group preset
+    if (opts.presetForms) addGroupPreset('divi/button', 'divi/button', 'button', 'Form Button', primary)
+  }
+
+  if (opts.presetForms) {
+    const radius = V('radius-m', rem(sys.radius))
+    const box = (color: string) => ({ radius: { topLeft: radius, topRight: radius, bottomLeft: radius, bottomRight: radius }, styles: { all: { width: V('border-thin', '1px'), style: 'solid', color } } })
+    const sm = steps.find((s) => s.step === -1) ?? body
+    const font = (s: typeof body, color: string, weight = '400') => ({ font: { desktop: { value: { family: contentRef(DIVI_BODY_FONT), size: V(`text-${s.name}`, s.css), weight, lineHeight: '1.5em', color } } } })
+    const y = V('space-xs', '0.75rem'),
+      x = V('space-s', '1rem')
+    addGroupPreset('divi/form-field', 'divi/contact-form', 'field', 'Form Fields', {
+      field: {
+        decoration: {
+          background: { desktop: { value: { color: C('bg') } } },
+          border: { desktop: { value: box(C('border-strong')) } },
+          spacing: { desktop: { value: { padding: { top: y, right: x, bottom: y, left: x, syncVertical: 'on', syncHorizontal: 'on' } } } },
+          font: font(body, C('text')),
+          labelFont: font(sm, C('text'), '600'),
+          placeholderFont: font(body, C('text-muted')),
+        },
+        advanced: {
+          focusUseBorder: { desktop: { value: 'on' } },
+          focus: { border: { desktop: { value: box(C('focus-ring')) } }, background: { desktop: { value: { color: C('bg') } } }, font: font(body, C('text')) },
+        },
+      },
+    })
   }
 
   if (opts.presetButtonSizes) {
@@ -419,7 +515,7 @@ export function buildDiviImport(sys: DesignSystem, opts: DiviOptions, source?: D
   }
 
   if (opts.presetSections) {
-    const pad = V('space-xl-3xl', '5rem')
+    const pad = V('section-padding', '5rem')
     const section = (bg: string) => ({ module: { decoration: { background: { desktop: { value: { color: bg } } }, spacing: { desktop: { value: { padding: { top: pad, bottom: pad, syncVertical: 'on' } } } } } } })
     const dark = colorIds['neutral.900'] ? colorRef(colorIds['neutral.900']) : scales.neutral[9]
     addModulePreset('divi/section', 'Section Light', section(C('bg')))
@@ -432,7 +528,7 @@ export function buildDiviImport(sys: DesignSystem, opts: DiviOptions, source?: D
 
   if (opts.presetGradients) {
     const sc = buildScales(sys)
-    const pad = V('space-xl-3xl', '5rem')
+    const pad = V('section-padding', '5rem')
     const grad = (g: DiviGradient, fallback: string) => ({ module: { decoration: { background: { desktop: { value: { color: fallback, gradient: g } } }, spacing: { desktop: { value: { padding: { top: pad, bottom: pad, syncVertical: 'on' } } } } } } })
     // stops point at global colours where the file has them (Divi 5 resolves colour variables in gradient stops),
     // so the gradients follow colour changes in Divi and the dark-mode switch
@@ -454,7 +550,7 @@ export function buildDiviImport(sys: DesignSystem, opts: DiviOptions, source?: D
       const v = V(k, f)
       return { module: { decoration: { spacing: { desktop: { value: { padding: { top: v, bottom: v, left: v, right: v, syncVertical: 'on', syncHorizontal: 'on' } } } } } } }
     }
-    addGroupPreset('divi/spacing', 'divi/group', 'module.decoration.spacing', 'Card Padding M', p('space-m', '1.5rem'))
+    addGroupPreset('divi/spacing', 'divi/group', 'module.decoration.spacing', 'Card Padding M', p(varIds['card-padding'] ? 'card-padding' : 'space-m', '1.5rem'))
     addGroupPreset('divi/spacing', 'divi/group', 'module.decoration.spacing', 'Card Padding L', p('space-l', '2rem'))
   }
 
@@ -470,7 +566,40 @@ export function buildDiviImport(sys: DesignSystem, opts: DiviOptions, source?: D
     images: [],
     thumbnails: [],
   }
-  return { file, changes, ids: { colors: colorIds, vars: varIds } }
+  return { file, changes, ids: { colors: colorIds, vars: varIds }, plain }
+}
+
+/* ---------- linked number variables ---------- */
+
+/** [base variable key, factor] pairs that add up to the value. */
+type VarLink = [key: string, factor: number][]
+
+const factor = (n: number) => String(Math.round(n * 1e5) / 1e5)
+
+/** "calc($variable(space-s)$ * 0.75)"; a single factor of 1 is a plain reference. */
+function linkedValue(parts: [id: string, factor: number][]): string {
+  if (parts.length === 1 && Math.abs(parts[0][1] - 1) < 1e-6) return contentRef(parts[0][0])
+  return `calc(${parts.map(([id, f]) => `${contentRef(id)} * ${factor(f)}`).join(' + ')})`
+}
+
+/**
+ * A heading size as a mix of the body size and the largest heading. All sizes grow in a straight line between the
+ * same two screen widths, so matching both ends matches every width in between, with maths every browser supports
+ * (pow() and dividing lengths, the other way to do this, isn't safe everywhere yet).
+ * Sizes below the body keep their own value when the two ratios differ, so a bigger H1 can't shrink small print.
+ */
+function typeLink(s: TypeStep, body: TypeStep, top: TypeStep): VarLink | null {
+  const lo = s.min / body.min,
+    hi = s.max / body.max
+  if (Math.abs(lo - hi) < 1e-3) return [['text-base', lo]]
+  const topLo = top.min / body.min,
+    topHi = top.max / body.max
+  if (s.step < 0 || Math.abs(topHi - topLo) < 1e-3) return null
+  const q = (hi - lo) / (topHi - topLo)
+  return [
+    ['text-base', lo - q * topLo],
+    [`text-${top.name}`, q],
+  ]
 }
 
 /** Deep copy without a given key (Divi stores headingLevel in attrs/renderAttrs but not styleAttrs). */
@@ -491,15 +620,8 @@ export function findBrokenRefs(file: DiviExport, source?: DiviExport | null): st
     DIVI_BODY_FONT,
     ...Object.values(BUILTIN_COLORS),
   ])
-  const broken: string[] = []
-  const walk = (v: unknown) => {
-    const r = parseRef(v)
-    if (r && !known.has(r.name)) broken.push(r.name)
-    if (v && typeof v === 'object') Object.values(v).forEach(walk)
-  }
-  walk(file.presets)
-  file.global_colors.forEach(([, c]) => walk(c.color))
-  return [...new Set(broken)]
+  const used = refsIn([file.presets, file.global_colors.map(([, c]) => c.color), file.global_variables.map((v) => v.value)])
+  return [...used].filter((id) => !known.has(id))
 }
 
 /* ---------- Section colour planner ---------- */
@@ -583,6 +705,10 @@ ${SECTION_KINDS.map(block).join('\n\n')}
 .d5-bg-primary { background-color: var(--primary); color: var(--on-primary); }
 .d5-focus-ring :focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
 .d5-card { box-shadow: var(--shadow-sm); }
+/* a card is light, also inside a brand or dark section */
+.d5-card:not(.d5-tile) { color: var(--text); }
+.d5-card:not(.d5-tile) :is(h1, h2, h3, h4, h5, h6) { color: var(--text); }
+.d5-card:not(.d5-tile) a:not(.et_pb_button) { color: var(--primary-text); }
 
 /* hover & focus states (durations come from the motion tokens; 0 for visitors who ask for less motion) */
 .et_pb_button { transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard) !important; }

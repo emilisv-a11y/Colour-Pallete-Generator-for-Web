@@ -4,7 +4,7 @@
    Nothing is ever deleted from the site: items left unticked keep their value.
    ========================================================================== */
 
-import { findBrokenRefs, parseRef, type DiviBuild, type DiviExport, type DiviPresetGroup } from './divi'
+import { DIVI_BODY_FONT, DIVI_HEADING_FONT, findBrokenRefs, refsIn, type DiviBuild, type DiviExport, type DiviPresetGroup } from './divi'
 import { readFluid, resolveHex, type FluidRead } from './diviRead'
 
 export type DiffStatus = 'changed' | 'new' | 'same' | 'site-only'
@@ -133,20 +133,6 @@ export function diffSite(build: DiviBuild, source: DiviExport): DiffItem[] {
   return out
 }
 
-/** Every global colour / variable id a value references. */
-function refsIn(v: unknown, out = new Set<string>()): Set<string> {
-  if (typeof v === 'string') {
-    const direct = parseRef(v)
-    if (direct?.name) out.add(direct.name)
-    for (const m of v.matchAll(/\$variable\((.*?)\)\$/g)) {
-      const r = parseRef(m[0])
-      if (r?.name) out.add(r.name)
-    }
-  } else if (Array.isArray(v)) v.forEach((x) => refsIn(x, out))
-  else if (v && typeof v === 'object') Object.values(v).forEach((x) => refsIn(x, out))
-  return out
-}
-
 export type SelectiveImport = { file: DiviExport; count: number; added: { key: string; label: string }[]; broken: string[] }
 
 /**
@@ -155,7 +141,8 @@ export type SelectiveImport = { file: DiviExport; count: number; added: { key: s
  */
 export function selectiveImport(build: DiviBuild, source: DiviExport, selected: Set<string>): SelectiveImport {
   const keep = new Set(selected)
-  const siteIds = new Set<string>([...source.global_colors.map(([id]) => id), ...source.global_variables.map((v) => v.id)])
+  // Divi always has its two global fonts, also when the export doesn't list them
+  const siteIds = new Set<string>([DIVI_HEADING_FONT, DIVI_BODY_FONT, ...source.global_colors.map(([id]) => id), ...source.global_variables.map((v) => v.id)])
   const labelOf = new Map<string, string>([...build.file.global_colors.map(([id, c]) => [`color:${id}`, c.label] as const), ...build.file.global_variables.map((v) => [`variable:${v.id}`, v.label] as const)])
   const keyFor = (id: string) => (id.startsWith('gcid-') ? `color:${id}` : `variable:${id}`)
   const added: { key: string; label: string }[] = []
@@ -174,10 +161,22 @@ export function selectiveImport(build: DiviBuild, source: DiviExport, selected: 
     return { module: pick(build.file.presets.module ?? {}), group: pick(build.file.presets.group ?? {}) }
   }
 
+  // a linked size whose base stays at another value on the site is written out, so it still gets the size shown
+  const siteVars = new Map(source.global_variables.map((v) => [v.id, v.value]))
+  const builtVars = new Map(build.file.global_variables.map((v) => [v.id, v.value]))
+  const varsOf = () =>
+    build.file.global_variables
+      .filter((v) => keep.has(`variable:${v.id}`))
+      .map((v) => {
+        const written = build.plain[v.id]
+        const differs = written && [...refsIn(v.value)].some((id) => !keep.has(`variable:${id}`) && siteVars.has(id) && siteVars.get(id) !== builtVars.get(id))
+        return differs ? { ...v, value: written } : v
+      })
+
   // add missing dependencies until stable
   for (let i = 0; i < 10; i++) {
     const colors = build.file.global_colors.filter(([id]) => keep.has(`color:${id}`))
-    const vars = build.file.global_variables.filter((v) => keep.has(`variable:${v.id}`))
+    const vars = varsOf()
     const presets = presetsOf()
     const refs = refsIn([colors, vars, presets])
     let grew = false
@@ -195,7 +194,7 @@ export function selectiveImport(build: DiviBuild, source: DiviExport, selected: 
     ...build.file,
     presets: presetsOf(),
     global_colors: build.file.global_colors.filter(([id]) => keep.has(`color:${id}`)),
-    global_variables: build.file.global_variables.filter((v) => keep.has(`variable:${v.id}`)),
+    global_variables: varsOf(),
   }
   const count = file.global_colors.length + file.global_variables.length + [...keep].filter((k) => k.startsWith('preset:')).length
   return { file, count, added, broken: findBrokenRefs(file, source) }
