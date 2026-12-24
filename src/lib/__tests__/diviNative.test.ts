@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildDiviImport, contentRef, DEFAULT_DIVI_OPTIONS, findBrokenRefs, stableId, type DiviExport, type DiviPreset } from '../divi'
+import { buildDiviImport, contentRef, DEFAULT_DIVI_OPTIONS, findBrokenRefs, parseRef, stableId, type DiviExport, type DiviPreset } from '../divi'
 import { selectiveImport } from '../diviDiff'
 import { buildLayoutFile, flexType, LAYOUTS, parseBlocks } from '../diviLayouts'
 import { layoutDocument } from '../layoutHtml'
@@ -128,6 +128,19 @@ describe('form, email and blog modules', () => {
     const use = n.attrs!.groupPreset as Record<string, { groupName: string; presetId: string[] }>
     expect(file.presets.group['divi/form-field'].items[use.field.presetId[0]].name).toBe('D5 Form Fields')
   })
+  it('colours the FAQ accordion with global colours, so it follows dark mode', () => {
+    const acc = treeOf('faq').nodes.find((n) => n.name === 'divi/accordion')!.attrs as any
+    for (const c of [
+      acc.openToggle.decoration.background.desktop.value.color,
+      acc.closedToggle.decoration.background.desktop.value.color,
+      acc.module.decoration.border.desktop.value.styles.all.color,
+      acc.title.decoration.font.font.desktop.value.color,
+      acc.content.decoration.bodyFont.body.font.desktop.value.color,
+      acc.closedToggleIcon.decoration.icon.desktop.value.color,
+    ])
+      expect(parseRef(c)?.type).toBe('color')
+  })
+
   it('blog section shows the latest posts', () => {
     const blog = treeOf('blog-posts').nodes.find((n) => n.name === 'divi/blog')!
     expect(at(blog.attrs, 'post.advanced.number.desktop.value')).toBe('3')

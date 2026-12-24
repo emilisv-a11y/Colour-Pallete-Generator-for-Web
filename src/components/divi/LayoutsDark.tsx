@@ -126,9 +126,9 @@ export function SectionPreview({ spec, sys }: { spec: SectionSpec; sys: DesignSy
         return (
           <div key={i} className="lp-acc">
             {it.items.map((x, j) => (
-              <div key={j} style={{ borderColor: t.border.hex, color: c.heading }}>
+              <div key={j} style={{ borderColor: t.border.hex, background: t.surface.hex, color: t.text.hex }}>
                 <strong>{x.title}</strong>
-                {j === 0 && <div className="lp-t" style={{ color: c.text }} dangerouslySetInnerHTML={{ __html: x.html }} />}
+                {j === 0 && <div className="lp-t" style={{ color: t['text-muted'].hex }} dangerouslySetInnerHTML={{ __html: x.html }} />}
               </div>
             ))}
           </div>

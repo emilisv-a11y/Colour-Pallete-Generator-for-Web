@@ -4974,8 +4974,10 @@ img.logo-mark {
   align-self: center;
 }
 .lp-acc > div {
-  padding: 6px 0;
-  border-bottom: 1px solid;
+  padding: 6px 8px;
+  margin-bottom: 4px;
+  border: 1px solid;
+  border-radius: 4px;
 }
 .dm-frame {
   width: 100%;

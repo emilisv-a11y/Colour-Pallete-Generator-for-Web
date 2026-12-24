@@ -448,9 +448,21 @@ export function sectionBlocks(spec: SectionSpec, build: DiviBuild, prefix: strin
           modulePreset: ['default'],
         })
       }
-      case 'accordion':
+      case 'accordion': {
+        // Divi's own stylesheet paints toggles light grey and white, which dark mode can't switch: set every colour to a global one
+        const r = size('radius-m', `${sys.radius / 16}rem`)
+        const box = { background: { desktop: { value: { color: colour('surface', tokens.surface.hex) } } }, ...font('heading', 0, 'text', '700') }
         return [
-          open('divi/accordion', { ...base, modulePreset: ['default'] }),
+          open('divi/accordion', {
+            module: { decoration: { border: { desktop: { value: { radius: { topLeft: r, topRight: r, bottomLeft: r, bottomRight: r }, styles: { all: { width: '1px', style: 'solid', color: colour('border', tokens.border.hex) } } } } } } },
+            title: { decoration: font('heading', 0, 'text', '700') },
+            openToggle: { decoration: box },
+            closedToggle: { decoration: box },
+            closedToggleIcon: { decoration: { icon: { desktop: { value: { color: colour('text-muted', tokens['text-muted'].hex) } } } } },
+            content: { decoration: { bodyFont: { body: font('body', 0, 'text-muted', '400').font } } },
+            ...base,
+            modulePreset: ['default'],
+          }),
           ...it.items.map((x, i) =>
             leaf('divi/accordion-item', {
               module: { advanced: { open: { desktop: { value: i === 0 ? 'on' : 'off' } } } },
@@ -462,6 +474,7 @@ export function sectionBlocks(spec: SectionSpec, build: DiviBuild, prefix: strin
           ),
           close('divi/accordion'),
         ].join('\n')
+      }
     }
   }
   const out: string[] = [

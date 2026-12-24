@@ -35,6 +35,7 @@ Rules:
 - A light button on a brand background becomes the secondary button when the brand colour is light (`brandButtonVariant`).
 - Forms, sign-ups and posts are real Divi modules: item types `form` (`divi/contact-form` with `divi/contact-field` children), `signup` (`divi/signup`) and `blog` (`divi/blog`). They use `modulePreset: ["default"]` plus the "Form Fields" and "Form Button" group presets, so `layoutOptions` forces `presetForms`.
 - Sections, rows and columns carry Divi 5's flex settings: row `flexColumnStructure`, column `sizing.flexType` in 24ths, with tablet widths from `tabletFlexType` (4 columns → 2-up, 5 → 3-up, others stack).
+- **Set every colour a Divi module paints itself** (accordion, blog, shop, form): Divi's own stylesheet has fixed greys that dark mode can't switch.
 - Copy is short, plain, British spelling; names/addresses look Lithuanian-friendly but are clearly placeholders.
 - Design originally: references the owner gives are for patterns, never copy a template's exact layout or text.
 
