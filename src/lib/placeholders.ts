@@ -5,7 +5,7 @@ import type { Placeholder, PlaceholderImages } from './diviLayouts'
 import { buildScales, buildTokens, type DesignSystem } from './system'
 
 /** Photo that ships with the app for the starter kits (public domain, see public/kit-photos/CREDITS.md). */
-export const kitPhotoUrl = (name: string) => `${import.meta.env.BASE_URL}kit-photos/${name}.jpg`
+export const kitPhotoUrl = (name: string) => `${import.meta.env.BASE_URL}kit-photos/${name.includes('.') ? name : `${name}.jpg`}`
 
 /** A kit photo as base64, or null when it can't be loaded (offline): a drawn placeholder is used then. */
 async function photoData(name: string): Promise<string | null> {

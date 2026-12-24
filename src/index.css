@@ -30,6 +30,7 @@
   --header-h: 56px;
   color-scheme: light;
 }
+.lp-code { padding: 14px 10px; border: 1px dashed currentColor; border-radius: 8px; font-size: 11px; opacity: 0.8; text-align: center; }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {

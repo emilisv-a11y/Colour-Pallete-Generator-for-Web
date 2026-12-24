@@ -24,7 +24,7 @@ describe('layout library', () => {
     expect(Object.keys(file)).toEqual(['context', 'data', 'presets', 'global_colors', 'global_variables', 'page_settings_meta', 'canvases', 'components', 'images', 'thumbnails'])
     const markup = Object.values(file.data as unknown as Record<string, string>)[0]
     expect(markup.startsWith('<!-- wp:divi/placeholder -->')).toBe(true)
-    const tree = parseBlocks(markup) as Node[]
+    const tree = (parseBlocks(markup) as Node[]).map((n) => ({ ...n, children: n.children.filter((c) => !JSON.stringify(c.attrs).includes('"k-code"')) }))
     expect(tree[0].name).toBe('divi/placeholder')
     const sections = tree[0].children
     expect(sections).toHaveLength(ids.length)

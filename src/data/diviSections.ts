@@ -3,7 +3,7 @@
    Only Divi's standard column structures are used (4_4, 1_2, 1_3, 1_4, 2_3/1_3, 1_4/3_4, 1_5…). */
 
 import type { Col, Item, SectionSpec } from '../lib/diviLayouts'
-import { KIT_PAGES, KIT_SECTIONS } from './kitSections'
+import { KIT_PAGES, KIT_SECTIONS } from './kitEffects'
 
 const one = (items: Item[]): Col => ({ width: '4_4', items })
 const col = (width: string, items: Item[], extra: Partial<Col> = {}): Col => ({ width, items, ...extra })

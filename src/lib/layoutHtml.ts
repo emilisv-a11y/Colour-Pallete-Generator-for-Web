@@ -7,7 +7,8 @@
    ========================================================================== */
 
 import { diviCss } from './divi'
-import { brandButtonVariant, colFraction, imageClass, LAYOUTS, tabletFlexType, type ButtonItem, type Col, type FormField, type Item, type SectionKind, type SectionSpec } from './diviLayouts'
+import { kitCode } from '../data/kitEffects'
+import { brandButtonVariant, colFraction, imageClass, kitsOf, LAYOUTS, tabletFlexType, WIDE, type ButtonItem, type Col, type FormField, type Item, type SectionKind, type SectionSpec } from './diviLayouts'
 import { googleFontsUrl } from './fonts'
 import { contrastRatio } from './color'
 import { kitPhotoUrl } from './placeholders'
@@ -15,6 +16,15 @@ import { buildScales, typeOf, type DesignSystem, type Mode } from './system'
 import { headingWeightOf } from './typography'
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
+
+/** style="…" from the values that are set. */
+const style = (o: Record<string, string | undefined>) => {
+  const css = Object.entries(o)
+    .filter(([, v]) => v)
+    .map(([k, v]) => `${k}:${v}`)
+    .join(';')
+  return css ? ` style="${css}"` : ''
+}
 
 /** Section backgrounds and text as CSS variables, so dark mode switches them too. */
 const SECTION_VARS: Record<SectionKind, string> = {
@@ -48,6 +58,9 @@ ${(Object.keys(SECTION_VARS) as SectionKind[]).map((k) => `.pv-sec-${k} { ${SECT
 .pv-bar { padding-block: var(--space-s); }
 .pv-bar .pv-row { align-items: center; }
 .pv-row.pv-middle { align-items: center; }
+.pv-row.pv-end { align-items: end; }
+.pv-row.pv-wide { width: ${WIDE}; max-width: none; }
+.pv-row.pv-full { max-width: none; }
 .pv-row.pv-rule { border-top: 1px solid var(--border); padding-block: var(--space-m); }
 .pv-row + .pv-row.pv-rule { margin-top: 0; }
 .pv-row:not(.pv-rule):has(+ .pv-rule) { padding-bottom: var(--space-m); }
@@ -170,16 +183,21 @@ function sectionHtml(spec: SectionSpec, sys: DesignSystem): string {
   const brandBtn = brandButtonVariant(sys)
   const item = (it: Item, onBrand: boolean): string => {
     switch (it.type) {
-      case 'heading':
-        return `<h${it.level}${it.look ? ` class="pv-look-${it.look}"` : ''}>${esc(it.text)}</h${it.level}>`
+      case 'heading': {
+        const h = `<h${it.level}${it.look ? ` class="pv-look-${it.look}"` : ''}${style({ 'font-size': it.size, 'line-height': it.lineHeight, 'letter-spacing': it.tracking })}>${esc(it.text)}</h${it.level}>`
+        return it.cls ? `<div class="et_pb_module et_pb_heading ${it.cls}">${h}</div>` : h
+      }
+      case 'code':
+        return `<div class="et_pb_module et_pb_code">${it.html}</div>`
       case 'text':
-        return `<div class="et_pb_text ${it.tone === 'muted' ? 'pv-muted' : ''} ${it.cls ?? ''}">${it.html}</div>`
+        return `<div class="et_pb_module et_pb_text ${it.tone === 'muted' ? 'pv-muted' : ''} ${it.cls ?? ''}"${style({ 'font-size': it.size, 'line-height': it.lineHeight })}>${it.html}</div>`
       case 'button': {
         const v: ButtonItem['variant'] = onBrand && it.variant === 'light' ? brandBtn : it.variant
-        return `<a class="et_pb_button d5-btn d5-btn-${v}" href="${esc(it.url ?? '#')}">${esc(it.text)}</a>`
+        return `<a class="et_pb_button d5-btn d5-btn-${v} ${it.cls ?? ''}" href="${esc(it.url ?? '#')}">${esc(it.text)}</a>`
       }
       case 'image': {
         const bg = it.kind === 'logo' ? 'transparent' : it.photo ? `url('${kitPhotoUrl(it.photo)}') center / cover` : phBackground(sys, img++)
+        if (it.photo && it.kind !== 'logo') return `<div class="et_pb_module et_pb_image ${imageClass(it)}"><span class="et_pb_image_wrap"><img class="ph" alt="${esc(it.label ?? '')}" src="${kitPhotoUrl(it.photo)}" style="${it.cls ? '' : `aspect-ratio:${it.ratio};object-fit:cover`}"></span></div>`
         return `<div class="${imageClass(it)}"><div class="ph" role="img" aria-label="${esc(it.label ?? '')}" style="aspect-ratio:${it.ratio};background:${bg}"></div></div>`
       }
       case 'video':
@@ -189,7 +207,7 @@ function sectionHtml(spec: SectionSpec, sys: DesignSystem): string {
           .map((n, i) => `<div class="d5-img-wrap"><div class="d5-img"><div class="ph" role="img" aria-label="Product photo" style="background:${phBackground(sys, i)}"></div></div><h4>${n}</h4><div class="pv-muted"><strong>€${[49, 29, 18, 39][i]}</strong></div></div>`)
           .join('')}</div><div class="pv-note">Divi's Shop module shows your real WooCommerce products here.</div>`
       case 'form':
-        return `<div class="pv-form"><div class="pv-fields">${it.fields.map(fieldHtml).join('')}</div><a class="et_pb_button d5-btn d5-btn-primary" href="#">${esc(it.button)}</a></div>`
+        return `<div class="pv-form et_pb_contact"><div class="pv-fields">${it.fields.map(fieldHtml).join('')}</div><a class="et_pb_button d5-btn d5-btn-primary" href="#">${esc(it.button)}</a></div>`
       case 'signup':
         return `<div class="pv-form"><div><h3 style="font-size:var(--step-2)">${esc(it.title)}</h3><div class="pv-muted">${it.html}</div></div><label>First name<input type="text"></label><label>Email<input type="email"></label><a class="et_pb_button d5-btn d5-btn-primary" href="#">${esc(it.button)}</a></div><div class="pv-note">Choose your email provider in Divi's Email Optin module.</div>`
       case 'blog':
@@ -219,17 +237,19 @@ function sectionHtml(spec: SectionSpec, sys: DesignSystem): string {
       }
     }
     flush()
-    return `<div class="pv-col ${cls}${extra}">${parts.join('')}</div>`
+    return `<div class="et_pb_column pv-col ${cls}${extra} ${col.cls ?? ''}">${parts.join('')}</div>`
   }
-  return `<section class="pv-sec pv-sec-${spec.kind}${spec.part === 'header' && spec.pad ? ' pv-bar' : spec.pad === 'tight' ? ' pv-tight' : spec.pad === 'none' ? ' pv-flush' : ''}${spec.backdrop ? ' pv-backdrop d5-backdrop' : ''}"${spec.anchor ? ` id="${spec.anchor}"` : ''}${spec.backdrop ? ` style="background-image:url('${kitPhotoUrl(spec.backdrop.photo)}')"` : ''} aria-label="${esc(spec.label)}">${spec.rows
-    .map((r) => `<div${r.anchor ? ` id="${r.anchor}"` : ''} class="pv-row${r.bleed ? ' pv-bleed' : ''}${r.rule ? ' pv-rule' : ''}${r.middle ? ' pv-middle' : ''} ${r.align === 'center' ? 'center' : ''} ${r.cols.some((c) => c.phone) ? 'pv-own' : ''} ${TABLET[tabletFlexType(r.cols.map((c) => c.width))] ?? ''}" style="${r.cols.some((c) => c.phone) ? `--pv-phone:${phoneTracks(r.cols)};` : ''}grid-template-columns:${r.cols.map((c) => `minmax(0, ${colFraction(c.width)}fr)`).join(' ')}">${r.cols.map(colHtml).join('')}</div>`)
+  return `<section class="et_pb_section ${spec.cls ?? ''} pv-sec pv-sec-${spec.kind}${spec.part === 'header' && spec.pad ? ' pv-bar' : spec.pad === 'tight' ? ' pv-tight' : spec.pad === 'none' ? ' pv-flush' : ''}${spec.backdrop ? ' pv-backdrop d5-backdrop' : ''}"${spec.anchor ? ` id="${spec.anchor}"` : ''}${style({ 'background-image': spec.backdrop && `url('${kitPhotoUrl(spec.backdrop.photo)}')`, padding: spec.air && `${spec.air[0]} 0 ${spec.air[1]}` })} aria-label="${esc(spec.label)}">${spec.rows
+    .map((r) => `<div${r.anchor ? ` id="${r.anchor}"` : ''} class="et_pb_row ${r.cls ?? ''} pv-row${r.span ? ` pv-${r.span}` : ''}${r.end ? ' pv-end' : ''}${r.bleed ? ' pv-bleed' : ''}${r.rule ? ' pv-rule' : ''}${r.middle ? ' pv-middle' : ''} ${r.align === 'center' ? 'center' : ''} ${r.cols.some((c) => c.phone) ? 'pv-own' : ''} ${TABLET[tabletFlexType(r.cols.map((c) => c.width))] ?? ''}" style="${r.gap ? `column-gap:${r.gap};` : ''}${r.cols.some((c) => c.phone) ? `--pv-phone:${phoneTracks(r.cols)};` : ''}grid-template-columns:${r.cols.map((c) => `minmax(0, ${colFraction(c.width)}fr)`).join(' ')}">${r.cols.map(colHtml).join('')}</div>`)
     .join('')}</section>`
 }
 
 /** A complete HTML document for the preview iframe. */
 export function layoutDocument(sys: DesignSystem, ids: string[], mode: Mode): string {
   const specs = ids.map((id) => LAYOUTS.find((l) => l.id === id)).filter((s): s is SectionSpec => !!s)
+  const kits = kitsOf(specs)
   return `<!doctype html><html lang="en" data-theme="${mode}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="${googleFontsUrl([sys.fonts.heading, sys.fonts.body], sys.fonts.meta)}">
-<style>${previewCss(sys)}</style></head><body>${specs.map((s) => sectionHtml(s, sys)).join('\n')}</body></html>`
+<style>${previewCss(sys)}</style></head><body>${kits.length ? kitCode(kits, sys, true) : ''}${specs.map((s) => sectionHtml(s, sys)).join('\n')}
+<script>document.addEventListener('click',function(e){var a=e.target.closest('a');if(a){e.preventDefault();var h=a.getAttribute('href')||'';if(h.length>1&&h[0]=='#'&&!window.d5fx){var t=document.getElementById(h.slice(1));t&&t.scrollIntoView()}}})</script></body></html>`
 }

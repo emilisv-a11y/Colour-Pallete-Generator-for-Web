@@ -7,6 +7,8 @@ import { systemFromPalette } from '../system'
 const sys = systemFromPalette(['#264653', '#2a9d8f', '#e9c46a', '#f4a261', '#e76f51'], 'Test')
 type Node = { name: string; attrs: Record<string, unknown> | null; children: Node[] }
 const walk = (nodes: Node[], fn: (n: Node) => void) => nodes.forEach((n) => (fn(n), walk(n.children, fn)))
+// kits bring one extra section with their styles and scroll effects (checked in kitSections.test.ts)
+const noKitCode = (tree: Node[]) => tree.map((n) => ({ ...n, children: n.children.filter((c) => !JSON.stringify(c.attrs).includes('"k-code"')) }))
 // column structures Divi offers
 const ALLOWED = new Set(['4_4', '1_2,1_2', '1_3,1_3,1_3', '1_4,1_4,1_4,1_4', '2_3,1_3', '1_3,2_3', '1_4,3_4', '3_4,1_4', '1_4,1_2,1_4', '1_2,1_4,1_4', '1_5,1_5,1_5,1_5,1_5', '2_5,3_5', '3_5,2_5'])
 
@@ -15,14 +17,14 @@ describe('layout library', () => {
     expect(new Set(LAYOUTS.map((l) => l.id)).size).toBe(LAYOUTS.length)
     for (const g of LAYOUT_GROUPS) expect(LAYOUTS.filter((l) => l.group === g.id && !l.part).length, g.id).toBeGreaterThanOrEqual(g.id === 'shop' ? 4 : 2)
     expect(LAYOUTS.filter((l) => !l.part).length).toBeGreaterThanOrEqual(26)
-    expect(LAYOUTS.filter((l) => l.part === 'header').length).toBe(4)
-    expect(LAYOUTS.filter((l) => l.part === 'footer').length).toBe(4)
+    expect(LAYOUTS.filter((l) => l.part === 'header').length).toBe(7)
+    expect(LAYOUTS.filter((l) => l.part === 'footer').length).toBe(7)
   })
   it('every section builds valid blocks with Divi column structures and real presets', () => {
     for (const spec of LAYOUTS) {
       const { file, build } = buildLayoutFile(sys, DEFAULT_DIVI_OPTIONS, [spec.id])
       const markup = Object.values(file.data as unknown as Record<string, string>)[0]
-      const tree = parseBlocks(markup) as Node[]
+      const tree = noKitCode(parseBlocks(markup) as Node[])
       const presetIds = new Set(Object.values(build.file.presets.module).flatMap((g) => Object.keys(g.items)))
       walk(tree, (n) => {
         if (n.name === 'divi/row') {
@@ -66,7 +68,7 @@ describe('layout library', () => {
     for (const p of FULL_PAGES) {
       for (const id of p.sections) expect(LAYOUTS.some((l) => l.id === id && !l.part), `${p.id}: ${id}`).toBe(true)
       const { file } = buildLayoutFile(sys, DEFAULT_DIVI_OPTIONS, p.sections)
-      const tree = parseBlocks(Object.values(file.data as unknown as Record<string, string>)[0]) as Node[]
+      const tree = noKitCode(parseBlocks(Object.values(file.data as unknown as Record<string, string>)[0]) as Node[])
       expect(tree[0].children.length).toBe(p.sections.length)
     }
   })
@@ -122,7 +124,7 @@ describe('layouts v3', () => {
     const { layoutDocument } = await import('../layoutHtml')
     const html = layoutDocument(sys, ['hero-split', 'bento', 'products-woo', 'faq-split'], 'dark')
     expect(html).toContain('data-theme="dark"')
-    expect(html.match(/<section class="pv-sec/g)).toHaveLength(4)
+    expect(html.match(/<section class="[^"]*pv-sec /g)).toHaveLength(4)
     expect(html).toContain('d5-tile-brand')
     expect(html).toContain('.d5-btn-primary:hover')
     expect(html).toContain('@media (max-width: 980px)')

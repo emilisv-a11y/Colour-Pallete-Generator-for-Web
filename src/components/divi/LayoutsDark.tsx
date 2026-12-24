@@ -73,6 +73,12 @@ export function SectionPreview({ spec, sys }: { spec: SectionSpec; sys: DesignSy
             {it.text}
           </span>
         )
+      case 'code':
+        return (
+          <div key={i} className="lp-code">
+            {it.label}
+          </div>
+        )
       case 'image':
         return (
           <div

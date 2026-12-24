@@ -1,13 +1,6 @@
-# Starter kit photos
+# Starter kit pictures
 
-From the PD12M collection (https://source.plus, dataset "Spawning/PD12M"), which only gathers pictures published
-as public domain or CC0. No credit is required; the photographers are listed as a courtesy. Cropped and resized.
+All pictures in this folder are original 3D scenes made for D5 WebTool in Blender. No stock photos, no real people or places, no credit needed.
+They are illustrations: replace them with the client's own photos where a real room, plate or job should be shown.
 
-| File | Photographer | Original title |
-|---|---|---|
-| bistro-plate.jpg | Manami Taira (Flickr) | DSC01114 |
-| bistro-bread.jpg | Crocus Group (Flickr) | IMG_9373 |
-| bistro-table.jpg | Roland Tanglao (Flickr) | 15November2016 |
-| law-door.jpg | Warren LeMay (Flickr) | Nosticova, Malá Strana, Praha |
-
-They are stand-ins: replace them with the client's own photos.
+Text pictured in the scenes (the lease agreement, the messages on the phone) is invented sample text.

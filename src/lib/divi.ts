@@ -781,8 +781,10 @@ ${SECTION_KINDS.map(block).join('\n\n')}
 .d5-menu-right .et_mobile_menu { left: auto; right: 0; }
 .d5-menu-right .et_pb_menu__wrap { justify-content: flex-end; }
 /* Divi draws tick boxes as a pale grey square without an edge */
+/* Divi centres the arrow on field + label; keep it on the field */
+.et_pb_contact_field[data-type="select"]::after { top: auto !important; bottom: calc(1.55em - 3px); right: 1em !important; margin: 0 !important; transform: none !important; border-color: var(--text) transparent transparent !important; }
 .et_pb_contact_field_checkbox label i { border: 1px solid var(--border-strong); background: var(--bg) !important; }
-.et_pb_contact_captcha_question { color: var(--text); }
+.et_pb_contact_right label, .et_pb_contact_captcha_question { color: var(--text); }
 .d5-end { text-align: right !important; }
 .d5-wordmark-mid { text-align: center !important; }
 .d5-price p { margin: 0; }

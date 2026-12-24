@@ -12,7 +12,7 @@ const sys: DesignSystem = { ...base, fonts: { heading: 'Lora', body: 'Inter' } }
 type Node = { name: string; attrs: Record<string, unknown> | null; children: Node[] }
 const treeOf = (id: string) => {
   const { file } = buildLayoutFile(sys, DEFAULT_DIVI_OPTIONS, [id])
-  return { file, nodes: flat(parseBlocks(Object.values(file.data as unknown as Record<string, string>)[0]) as Node[]) }
+  return { file, nodes: flat((parseBlocks(Object.values(file.data as unknown as Record<string, string>)[0]) as Node[]).map((n) => ({ ...n, children: n.children.filter((c) => !JSON.stringify(c.attrs).includes('"k-code"')) }))) }
 }
 const flat = (n: Node[]): Node[] => n.flatMap((x) => [x, ...flat(x.children)])
 const at = (o: unknown, path: string) => path.split('.').reduce<unknown>((v, k) => (v as Record<string, unknown> | undefined)?.[k], o)
