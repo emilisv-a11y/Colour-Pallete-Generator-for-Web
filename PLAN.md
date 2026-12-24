@@ -76,7 +76,7 @@ Stack: Vite, React, TypeScript, `culori` (colour maths), hash routing, static ho
 - [x] Placeholder pictures embedded like a real export (`images: { url: { encoded, url } }` + Image module src), brand-tinted, JPG/PNG
 - [x] Coloured bento tiles (per-column readable colours), CSS helpers (d5-tile-*, d5-img, d5-avatar, d5-logo, d5-table, d5-swatch)
 - [x] Six full pages; group filter; tick-to-combine in click order; header/footer choice for the Theme Builder file
-- [ ] Dynamic Blog / Woo Products modules once the owner sends a sample export with them
+- [x] Dynamic Blog module, Contact Form and Email Optin (22/12/2026, from the owner's design system files)
 - [ ] Verify on a real Divi 5 site (image import, tiles, tables)
 
 ## Layouts v3 ✅
@@ -85,7 +85,7 @@ Stack: Vite, React, TypeScript, `culori` (colour maths), hash routing, static ho
 - [x] Large preview: iframe mini site (real clamp/vw sizes, hover, dark mode, phone stacking at 980px), device widths, full pages
 - [x] Hover/focus: text-preset link colour + hover, button/link/card/image/nav CSS; rem units for radius, button padding, input height, widths
 - [x] Gradient stops linked to global colours (confirmed in Divi dev docs)
-- [ ] Nested variables + variable combinations: waiting for the owner's sample export (not in the dev docs)
+- [x] Nested variables + variable combinations: sizes linked to a few base sizes (22/12/2026)
 
 ## Phase 4: Divi 5 ✅
 Built from a real Divi 5 presets export (same file structure, `$variable(...)$` references, option-group presets).
@@ -141,13 +141,11 @@ Tested 24/12/2026 on a clean WordPress 6.8 + Divi 5.21 site (Bistro kit):
 - [ ] On the owner's own site, with existing presets and content
 
 ## Divi opportunities (found in the Divi 5.21 source, not built)
-1. Real Contact Form, Email Optin and Blog modules in the layout library (attributes known).
-2. Native Light/Dark **variable modes** and variable folders in the import file (`variable_configuration`).
-3. Semantic spacing variables (`section-padding`, `card-padding`) as nested references.
-4. Custom modules as a plugin, starting from `.claude/skills/divi5-module-development/example-plugin`.
+1. Native Light/Dark **variable modes** and variable folders in the import file (`variable_configuration`).
+2. Custom modules as a plugin, starting from `.claude/skills/divi5-module-development/example-plugin`.
 
 ## Ideas not built yet
-- Dynamic Blog module, Contact Form, Email Optin (need a sample export with each module)
+- Reusable Divi components in the export; native Divi variable modes for dark mode
 - More starter kits; pricing-table / testimonial module variants; proofread Lithuanian copy
 
 ## Redesign with Tremor (agreed 04/12/2026)

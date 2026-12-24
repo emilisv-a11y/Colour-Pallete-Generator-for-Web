@@ -29,6 +29,9 @@ describe('building an import file', () => {
     const primary = get('Primary Button')
     expect(primary.module.decoration.spacing.desktop.value.padding.top).toContain('$variable(')
     expect(primary.button.decoration.spacing).toBeUndefined()
+    // the option group preset is the other way round
+    const form = Object.values(file.presets.group['divi/button'].items).find((i) => i.name === 'Form Button')!.styleAttrs as any
+    expect(form.button.decoration.spacing.desktop.value.padding.top).toContain('$variable(')
     const name = (ref: string) => file.global_colors.find(([id]) => id === parseRef(ref)!.name)?.[1].label
     const light = get('Light Button (on dark or brand)').button.decoration
     expect(name(light.background.desktop.value.color)).toMatch(/50$/)
@@ -45,15 +48,11 @@ describe('building an import file', () => {
       expect(c.status).toBe('active')
       expect(c.color.startsWith('#') || parseRef(c.color)?.type === 'color').toBe(true)
     })
-    // the global fonts, applied by Divi's Variable Manager
-    expect(file.global_variables.filter((v) => v.type === 'fonts').map((v) => [v.id, v.value])).toEqual([
-      ['--et_global_heading_font', sys.fonts.heading],
-      ['--et_global_body_font', sys.fonts.body],
-    ])
-    file.global_variables.filter((v) => v.type !== 'fonts').forEach((v) => {
-      expect(v.id).toMatch(/^gvid-[a-z0-9]{10}$/)
-      expect(v.type).toBe('numbers')
-      expect(v.variableType).toBe('numbers')
+    file.global_variables.forEach((v) => {
+      const font = v.type === 'fonts'
+      expect(v.id).toMatch(font ? /^--et_global_(heading|body)_font$/ : /^gvid-[a-z0-9]{10}$/)
+      expect(v.type).toBe(font ? 'fonts' : 'numbers')
+      expect(v.variableType).toBe(v.type)
     })
     expect(new Set(file.global_colors.map(([id]) => id)).size).toBe(file.global_colors.length)
     expect(new Set(file.global_variables.map((v) => v.id)).size).toBe(file.global_variables.length)

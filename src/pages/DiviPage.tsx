@@ -207,7 +207,7 @@ function ImportTab({ sys, source }: { sys: NonNullable<ReturnType<typeof useDesi
           <Check label="Set Divi's Primary, Heading and Body colours" checked={opts.mapBuiltins} onChange={(mapBuiltins) => setOpts({ mapBuiltins })} />
         </fieldset>
         <fieldset>
-          <legend>Variables (numbers)</legend>
+          <legend>Variables</legend>
           <Check label={`Fluid type sizes (text-xs … text-5xl)`} checked={opts.typeVars} onChange={(typeVars) => setOpts({ typeVars })} />
           <Check label="Fluid spacing (space-3xs … space-xl-3xl)" checked={opts.spaceVars} onChange={(spaceVars) => setOpts({ spaceVars })} />
           <Check label="Corner radius (radius-s, m, l, full)" checked={opts.radiusVars} onChange={(radiusVars) => setOpts({ radiusVars })} />
@@ -217,6 +217,13 @@ function ImportTab({ sys, source }: { sys: NonNullable<ReturnType<typeof useDesi
             onChange={(effectVars) => setOpts({ effectVars })}
             hint="border-*, btn-s/m/l-*, input-height, duration-*, width-narrow/container/wide"
           />
+          <Check
+            label="Link sizes to a few base sizes"
+            checked={opts.linkVars}
+            onChange={(linkVars) => setOpts({ linkVars })}
+            hint="Change space-s, radius-m, text-base or the largest heading in Divi and the related sizes follow. section-padding and card-padding restyle all sections and cards"
+          />
+          <Check label="Global heading and body fonts" checked={opts.globalFonts} onChange={(globalFonts) => setOpts({ globalFonts })} hint={`Sets Divi's fonts to ${sys.fonts.heading} and ${sys.fonts.body}`} />
           <label className="field">
             <span className="field-label">Name prefix (optional)</span>
             <input value={opts.prefix} onChange={(e) => setOpts({ prefix: e.target.value })} placeholder='e.g. "D5 " to group the new items' />
@@ -231,6 +238,7 @@ function ImportTab({ sys, source }: { sys: NonNullable<ReturnType<typeof useDesi
           <Check label="Section backgrounds with fluid padding" checked={opts.presetSections} onChange={(presetSections) => setOpts({ presetSections })} />
           <Check label="Gradient section backgrounds (brand, soft, dark, glow)" checked={opts.presetGradients} onChange={(presetGradients) => setOpts({ presetGradients })} />
           <Check label="Radius and card padding (option group presets)" checked={opts.presetGroups} onChange={(presetGroups) => setOpts({ presetGroups })} />
+          <Check label="Form fields and form button (Contact Form, Email Optin)" checked={opts.presetForms} onChange={(presetForms) => setOpts({ presetForms })} />
         </fieldset>
       </div>
 
@@ -291,7 +299,7 @@ function ImportTab({ sys, source }: { sys: NonNullable<ReturnType<typeof useDesi
         </Button>
       </div>
       <p className="muted small" style={{ margin: 0 }}>
-        Import this file twice in the Visual Builder. First in the <strong>Variable Manager</strong> (Import &amp; Export Variables): it sets the colours, sizes and global fonts (
+        Import this file twice in the Visual Builder. First in the <strong>Variable Manager</strong> (Import &amp; Export Variables): it sets the colours, sizes and, with “Global fonts” on, the fonts (
         <strong style={{ fontFamily: fontStack(sys.fonts.heading, sys.fonts.meta) }}>{sys.fonts.heading}</strong> and{' '}
         <strong style={{ fontFamily: fontStack(sys.fonts.body, sys.fonts.meta) }}>{sys.fonts.body}</strong>). Then from the <strong>page menu → Import</strong>, with “Import Presets” ticked, for the presets. Divi
         never overwrites a preset that is already on the site: a changed one arrives as a copy called “… imported”. Back up first.
