@@ -39,6 +39,16 @@ Rules:
 - Copy is short, plain, British spelling; names/addresses look Lithuanian-friendly but are clearly placeholders.
 - Design originally: references the owner gives are for patterns, never copy a template's exact layout or text.
 
+## Kit sections (`src/data/kitSections.ts`)
+
+Bistro and Counsel have their own sections, header, footer and page (`KIT_SECTIONS`, `KIT_PAGES`), pulled into `MORE_SECTIONS`/`FULL_PAGES`. A kit points at them with `site: { page, header, footer }` in `starterKits.ts`, which preselects them in the starter pack (`d5wt:starterPack`, a working key). Kits must not share sections (tested), or they look like recolours.
+
+Extra spec options: heading `look` (size of another level), `pad: 'tight' | 'none'`, `backdrop` (photo behind the section; above the text under 980px via `.d5-backdrop`), `anchor` on sections and rows, row `bleed` (edge to edge; the photo column uses `cover`), row `rule` (line above, price lists), `middle`; column `rule`, `phone` (width on tablets and phones), `hidePhone` (hidden on both). Items: `menu` (Divi's Menu module = the site's primary menu), `photo` on images, `portrait`, form fields `select`/`checkbox`, `optional`, `width`, `min`, `success`.
+
+- Section kind `accent` and the presets "Text on Secondary" / "Text on Accent" exist because secondary or accent can be light or dark. Token `overrides` per kit fix what the automatic values can't.
+- `public/kit-photos/` holds the photos (public domain/CC0, sources in `CREDITS.md`); `photoData` embeds them on download and falls back to a drawn placeholder.
+- Divi facts learned on the test site: background `size` per breakpoint is unreliable (use the CSS class); `.et_pb_image_wrap` needs `width: 100%` to fill a column; the opened phone menu is as wide as its column unless CSS widens it; the contact form's "numbers" check refuses "+", so phone fields only get a minimum length.
+
 ## Pictures
 
 `placeholdersFor(ids)` numbers images per section (`<sectionId>-<n>`), sizes them (photos 1200 long side, avatars 480, logos 360 wide PNG) and gives each a URL `https://example.com/d5-placeholders/<key>.jpg|png`. The UI draws them (`placeholderImages`) and passes base64 to `buildLayoutFile(..., images)`, which writes Divi's `images: { "<url>": { encoded, url } }` while the Image module's `src` is that same URL. Divi imports them into the Media Library.

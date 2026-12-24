@@ -3,6 +3,7 @@
 
 import type { SectionKind } from '../lib/divi'
 import type { TypeSettings } from '../lib/typography'
+import type { DesignSystem } from '../lib/system'
 import type { EffectSettings, ShadowTint } from '../lib/effects'
 
 export type KitGroup = 'food' | 'professional' | 'health' | 'shops'
@@ -21,6 +22,10 @@ export type StarterKit = {
   plan: SectionKind[]
   layouts: string[]
   tips: string[]
+  /** token values set by hand where the automatic ones don't fit the design */
+  overrides?: DesignSystem['overrides']
+  /** kits with their own design: page and Theme Builder parts preselected in the starter pack */
+  site?: { page: string; header: string; footer: string }
 }
 
 export const KIT_GROUPS: { id: KitGroup; label: string }[] = [
@@ -36,14 +41,28 @@ export const STARTER_KITS: StarterKit[] = [
     group: 'food',
     name: 'Bistro',
     for: 'Restaurants, wine bars, fine dining',
-    palette: ['#7a1f2b', '#c8963e', '#2f4a3a', '#5b5250'],
-    fonts: { heading: 'Playfair Display', body: 'Lato' },
-    radius: 4,
-    type: { minBase: 16, maxBase: 18, minRatio: 1.2, maxRatio: 1.333 },
+    palette: ['#4a1024', '#f3a9a4', '#24402f', '#7a5f65'],
+    fonts: { heading: 'Piazzolla', body: 'Instrument Sans' },
+    radius: 0,
+    type: { minBase: 17, maxBase: 17, minRatio: 1.22, maxRatio: 1.35, stepsUp: 5, smallRatio: 1.125 },
     effects: { shadowTint: 'brand', shadowStrength: 0.8 },
-    plan: ['dark', 'light', 'surface', 'brand', 'light', 'dark'],
-    layouts: ['hero', 'features', 'testimonials', 'cta'],
-    tips: ['Lead with a large food photo in the hero (check text contrast with the Text on image checker).', 'Put opening hours and the booking button above the fold.', 'Use the wine red for buttons only; let photos carry the colour.'],
+    overrides: {
+      light: { text: '#4a1024', surface: '#fdeeec' },
+      dark: {
+        primary: '#f3a9a4', 'primary-text': '#f3a9a4', 'on-primary': '#3a0c1c', 'primary-hover': '#f8c4c0', 'primary-active': '#fbdad7',
+        secondary: '#4a1024', 'on-secondary': '#fdeeec', 'secondary-hover': '#6b1a36', 'secondary-active': '#7e2446',
+        accent: '#24402f', 'on-accent': '#e6f0e6', 'accent-hover': '#1c3325', 'accent-active': '#1c3325',
+      },
+    },
+    plan: ['secondary', 'accent', 'surface', 'light', 'surface', 'secondary', 'dark'],
+    layouts: ['bistro-hero', 'bistro-week', 'bistro-menu', 'bistro-quote', 'bistro-bread', 'bistro-room', 'bistro-visit'],
+    site: { page: 'bistro-home', header: 'header-bistro', footer: 'footer-bistro' },
+    tips: [
+      'Swap the photos for the client’s own: one finished plate, their bread, their longest table.',
+      'Ask the client to confirm every promise: the reply within two hours, the loaf on Friday, the set menu price.',
+      'Only offer “Request a table”. Divi’s form sends a message; it can’t check which tables are free.',
+      'Change “This week” weekly, or delete the band.',
+    ],
   },
   {
     id: 'cafe',
@@ -64,14 +83,24 @@ export const STARTER_KITS: StarterKit[] = [
     group: 'professional',
     name: 'Counsel',
     for: 'Law firms, notaries, financial advisers',
-    palette: ['#1f3a5f', '#8a6d3b', '#4f7cac', '#545b66'],
-    fonts: { heading: 'Libre Baskerville', body: 'Source Sans 3' },
-    radius: 2,
-    type: { minBase: 17, maxBase: 18, minRatio: 1.2, maxRatio: 1.25 },
+    palette: ['#a8261c', '#0f3d42', '#17707a', '#4b6062'],
+    fonts: { heading: 'Brygada 1918', body: 'Hanken Grotesk' },
+    radius: 3,
+    type: { minBase: 17, maxBase: 17, minRatio: 1.22, maxRatio: 1.35, stepsUp: 5, smallRatio: 1.125, headingWeight: 500 },
     effects: { shadowTint: 'neutral', shadowStrength: 0.7 },
-    plan: ['dark', 'light', 'surface', 'light', 'brand'],
-    layouts: ['hero', 'features', 'testimonials', 'faq', 'cta'],
-    tips: ['Calm and trustworthy: navy for structure, gold only for small accents.', 'List practice areas as feature cards, each linking to its own page.', 'Make the phone number and consultation button easy to find.'],
+    overrides: {
+      light: { text: '#0f3d42', surface: '#e3ecea', 'primary-text': '#17707a', 'error-text': '#a01c1c' },
+      dark: { 'primary-text': '#8cc9cc', secondary: '#0f3d42', 'on-secondary': '#e3ecea', 'secondary-hover': '#0a2c30', 'secondary-active': '#0a2c30' },
+    },
+    plan: ['light', 'light', 'secondary', 'light', 'surface', 'dark'],
+    layouts: ['law-hero', 'law-prices', 'law-steps', 'law-people', 'law-contact'],
+    site: { page: 'law-home', header: 'header-law', footer: 'footer-law' },
+    tips: [
+      'Write the problem list in the clients’ own words, and give every line its own price.',
+      'Keep the red for the main button only.',
+      'Ask the firm to confirm every promise: the free call, the reply times, “You pay only after you accept the price”.',
+      'Add real portraits. Four phone photos in the same light beat stock pictures.',
+    ],
   },
   {
     id: 'consultant',

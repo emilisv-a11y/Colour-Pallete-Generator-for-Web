@@ -16,7 +16,7 @@
    ========================================================================== */
 
 import { buildScales, buildTokens, ROLE_INFO, ROLE_KEYS, STEPS, typeOf, type DesignSystem, type RoleKey, type Tokens } from './system'
-import { SPACE_STEPS, spacePairs, spaceScale, typeScale, type TypeStep } from './typography'
+import { headingWeightOf, SPACE_STEPS, spacePairs, spaceScale, typeScale, type TypeStep } from './typography'
 import { contrastRatio } from './color'
 import { exportTokens } from './tokens'
 import { buttonSizes, effectHelpers, effectsOf, rem } from './effects'
@@ -418,7 +418,7 @@ export function buildDiviImport(sys: DesignSystem, opts: DiviOptions, source?: D
       addModulePreset(
         'divi/heading',
         `${level.toUpperCase()} Heading`,
-        { title: { decoration: { font: { font: { desktop: { value: { headingLevel: level, ...fontValue(s, DIVI_HEADING_FONT, C('text'), '700') } } } } } } },
+        { title: { decoration: { font: { font: { desktop: { value: { headingLevel: level, ...fontValue(s, DIVI_HEADING_FONT, C('text'), String(headingWeightOf(ts))) } } } } } } },
         { title: { decoration: { font: { font: { desktop: { value: { headingLevel: level } } } } } } },
       )
     })
@@ -433,13 +433,14 @@ export function buildDiviImport(sys: DesignSystem, opts: DiviOptions, source?: D
             body: { font: { desktop: { value: fontValue(body, DIVI_BODY_FONT, color) } } },
             link: { font: { desktop: { value: { color: link, style: ['underline'] }, hover: { color: linkHover } } } },
           },
-          headingFont: Object.fromEntries(headingSteps.map((s) => [s.el!, { font: { desktop: { value: fontValue(s, DIVI_HEADING_FONT, headingColor, '700') } } }])),
+          headingFont: Object.fromEntries(headingSteps.map((s) => [s.el!, { font: { desktop: { value: fontValue(s, DIVI_HEADING_FONT, headingColor, String(headingWeightOf(ts))) } } }])),
         },
       },
     })
     addModulePreset('divi/text', 'Body Text', textAttrs(C('text'), C('text')))
     addModulePreset('divi/text', 'Muted Text', textAttrs(C('text-muted'), C('text')))
     addModulePreset('divi/text', 'Text on Brand', textAttrs(C('on-primary'), C('on-primary'), C('on-primary'), C('on-primary')))
+    for (const r of ['secondary', 'accent'] as const) addModulePreset('divi/text', `Text on ${title(r)}`, textAttrs(C(`on-${r}`), C(`on-${r}`), C(`on-${r}`), C(`on-${r}`)))
     const light = colorIds['neutral.50'] ? colorRef(colorIds['neutral.50']) : scales.neutral[0]
     addModulePreset('divi/text', 'Text on Dark', textAttrs(light, light, light, light))
   }
@@ -528,6 +529,7 @@ export function buildDiviImport(sys: DesignSystem, opts: DiviOptions, source?: D
     addModulePreset('divi/section', 'Section Surface', section(C('surface')))
     addModulePreset('divi/section', 'Section Brand', section(C('primary')))
     addModulePreset('divi/section', 'Section Secondary', section(C('secondary')))
+    addModulePreset('divi/section', 'Section Accent', section(C('accent')))
     addModulePreset('divi/section', 'Section Subtle', section(C('primary-subtle')))
     addModulePreset('divi/section', 'Section Dark', section(dark))
   }
@@ -633,7 +635,7 @@ export function findBrokenRefs(file: DiviExport, source?: DiviExport | null): st
 /* ---------- Section colour planner ---------- */
 
 
-export type SectionKind = 'light' | 'surface' | 'subtle' | 'brand' | 'secondary' | 'dark'
+export type SectionKind = 'light' | 'surface' | 'subtle' | 'brand' | 'secondary' | 'accent' | 'dark'
 export type SectionStyle = {
   kind: SectionKind
   label: string
@@ -645,7 +647,7 @@ export type SectionStyle = {
   presets: { section: string; text: string; button: string }
 }
 
-export const SECTION_KINDS: SectionKind[] = ['light', 'surface', 'subtle', 'brand', 'secondary', 'dark']
+export const SECTION_KINDS: SectionKind[] = ['light', 'surface', 'subtle', 'brand', 'secondary', 'accent', 'dark']
 
 export function sectionStyles(sys: DesignSystem): Record<SectionKind, SectionStyle> {
   const scales = buildScales(sys)
@@ -657,12 +659,15 @@ export function sectionStyles(sys: DesignSystem): Record<SectionKind, SectionSty
   const lightBtn = { bg: light, text: t['primary-text'].hex, label: 'Light Button (on dark or brand)' }
   // on a light brand colour a light button would vanish; use the secondary button instead
   const brandBtn = contrastRatio(lightBtn.bg, t.primary.hex) >= 1.5 ? lightBtn : { bg: t.secondary.hex, text: t['on-secondary'].hex, label: 'Secondary Button' }
+  // a light button on a deep accent (a dark brand button would vanish there), the brand button on a pale one
+  const accentBtn = contrastRatio(lightBtn.bg, t.accent.hex) >= 3 ? lightBtn : primaryBtn
   return {
     light: { kind: 'light', label: 'Light', bg: t.bg.hex, heading: t.text.hex, text: t['text-muted'].hex, link: t['primary-text'].hex, button: primaryBtn, presets: { section: 'Section Light', text: 'Body Text', button: primaryBtn.label } },
     surface: { kind: 'surface', label: 'Surface', bg: t.surface.hex, heading: t.text.hex, text: t['text-muted'].hex, link: t['primary-text'].hex, button: primaryBtn, presets: { section: 'Section Surface', text: 'Body Text', button: primaryBtn.label } },
     subtle: { kind: 'subtle', label: 'Subtle brand', bg: t['primary-subtle'].hex, heading: t['on-primary-subtle'].hex, text: t['on-primary-subtle'].hex, link: t['on-primary-subtle'].hex, button: primaryBtn, presets: { section: 'Section Subtle', text: 'Body Text', button: primaryBtn.label } },
     brand: { kind: 'brand', label: 'Brand', bg: t.primary.hex, heading: t['on-primary'].hex, text: t['on-primary'].hex, link: t['on-primary'].hex, button: brandBtn, presets: { section: 'Section Brand', text: 'Text on Brand', button: brandBtn.label } },
-    secondary: { kind: 'secondary', label: 'Secondary', bg: t.secondary.hex, heading: t['on-secondary'].hex, text: t['on-secondary'].hex, link: t['on-secondary'].hex, button: primaryBtn, presets: { section: 'Section Secondary', text: 'Body Text', button: primaryBtn.label } },
+    secondary: { kind: 'secondary', label: 'Secondary', bg: t.secondary.hex, heading: t['on-secondary'].hex, text: t['on-secondary'].hex, link: t['on-secondary'].hex, button: primaryBtn, presets: { section: 'Section Secondary', text: 'Text on Secondary', button: primaryBtn.label } },
+    accent: { kind: 'accent', label: 'Accent', bg: t.accent.hex, heading: t['on-accent'].hex, text: t['on-accent'].hex, link: t['on-accent'].hex, button: accentBtn, presets: { section: 'Section Accent', text: 'Text on Accent', button: accentBtn.label } },
     dark: { kind: 'dark', label: 'Dark', bg: dark, heading: light, text: scales.neutral[2], link: d['primary-text'].hex, button: { bg: d.primary.hex, text: d['on-primary'].hex, label: 'Primary Button' }, presets: { section: 'Section Dark', text: 'Text on Dark', button: 'Primary Button' } },
   }
 }
@@ -749,6 +754,50 @@ ${SECTION_KINDS.map(block).join('\n\n')}
 .d5-video { border-radius: var(--radius); overflow: hidden; }
 .d5-shop .woocommerce ul.products li.product { transition: transform var(--duration-base) var(--ease-standard); }
 .d5-shop .woocommerce ul.products li.product:hover { transform: translateY(-3px); }
+/* photos that fill their column in full-width rows (on phones they become a normal banner) */
+.et_pb_module.d5-cover, .d5-cover { position: relative; flex: 1 1 auto; min-height: 32rem; margin: 0; overflow: hidden; border-radius: 0; }
+.d5-cover .et_pb_image_wrap { position: absolute; inset: 0; display: block; width: 100% !important; max-width: none; }
+.d5-cover img { width: 100% !important; height: 100% !important; object-fit: cover; border-radius: 0; }
+/* photos cut to one shape, however large the uploaded file is */
+.d5-portrait img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius); }
+
+/* text helpers: a menu (dish, description, price), a big quote, links that jump down the page, a price */
+.d5-dishes h3 { margin: 0 0 var(--space-s); padding: 0; font: 600 var(--step-0)/1.6 var(--font-body) !important; letter-spacing: 0 !important; opacity: 0.8; }
+.d5-dishes h4 { margin: 0; padding: 0 0 var(--space-3xs); font-size: var(--step-1) !important; line-height: 1.2 !important; }
+.d5-dishes p { margin: 0; padding: 0 0 var(--space-l) !important; }
+.d5-dishes p:last-child { padding-bottom: 0 !important; }
+.d5-dishes { width: 100%; }
+.d5-dishes strong, .d5-price strong { white-space: nowrap; color: var(--text); }
+.d5-quote p:first-child { max-width: 24em; color: var(--text); margin-inline: auto; font: ${headingWeightOf(typeOf(sys))} var(--step-3)/1.2 var(--font-heading) !important; letter-spacing: -0.02em !important; }
+.d5-links ul { margin: 0 !important; padding: 0 !important; list-style: none !important; }
+.d5-links li { margin: 0 !important; border-top: 1px solid var(--border); }
+.d5-links li:last-child { border-bottom: 1px solid var(--border); }
+.d5-links a { position: relative; display: block; padding: 0.7em 2em 0.7em 0; font: ${headingWeightOf(typeOf(sys))} var(--step-1)/1.3 var(--font-heading); }
+.d5-links a::after { content: '\\2193' / ''; position: absolute; right: 0; font-family: var(--font-body); }
+.d5-wordmark a, .d5-menu-end a { text-decoration: none !important; }
+.d5-wordmark a { font: ${headingWeightOf(typeOf(sys))} var(--step-2)/1.2 var(--font-heading); }
+/* the opened phone menu would only be as wide as its column */
+.d5-menu .et_mobile_menu { width: 16rem; max-width: 80vw; border-top-color: var(--primary); }
+.d5-menu-right .et_mobile_menu { left: auto; right: 0; }
+.d5-menu-right .et_pb_menu__wrap { justify-content: flex-end; }
+/* Divi draws tick boxes as a pale grey square without an edge */
+.et_pb_contact_field_checkbox label i { border: 1px solid var(--border-strong); background: var(--bg) !important; }
+.et_pb_contact_captcha_question { color: var(--text); }
+.d5-end { text-align: right !important; }
+.d5-wordmark-mid { text-align: center !important; }
+.d5-price p { margin: 0; }
+.d5-price p:first-child strong { display: block; font-size: var(--step-1); line-height: 1.3; }
+@media (min-width: 981px) { .d5-price { text-align: right !important; } }
+@media (max-width: 980px) {
+  .et_pb_module.d5-cover, .d5-cover { min-height: 22rem; }
+  .d5-wordmark a { font-size: var(--step-1); }
+  /* the photo sits above the text instead of behind it */
+  .et_pb_section.d5-backdrop, .d5-backdrop { padding: 22rem 0 0 !important; background-size: max(100%, 40rem) auto !important; background-position: center top !important; }
+  .d5-backdrop > .et_pb_row { width: 100% !important; max-width: 100% !important; padding: 0 !important; }
+  .d5-backdrop .et_pb_column_empty { display: none; }
+  .d5-stack { text-align: left !important; }
+}
+:target { scroll-margin-top: var(--space-l); }
 .d5-swatch { height: 72px; border-radius: var(--radius); border: var(--border-thin) solid var(--border); margin-bottom: 8px; }
 
 ${effectHelpers(sys)}

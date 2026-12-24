@@ -4,6 +4,23 @@
 import type { Placeholder, PlaceholderImages } from './diviLayouts'
 import { buildScales, buildTokens, type DesignSystem } from './system'
 
+/** Photo that ships with the app for the starter kits (public domain, see public/kit-photos/CREDITS.md). */
+export const kitPhotoUrl = (name: string) => `${import.meta.env.BASE_URL}kit-photos/${name}.jpg`
+
+/** A kit photo as base64, or null when it can't be loaded (offline): a drawn placeholder is used then. */
+async function photoData(name: string): Promise<string | null> {
+  try {
+    const res = await fetch(kitPhotoUrl(name))
+    if (!res.ok || !res.headers.get('content-type')?.startsWith('image/')) return null
+    const bytes = new Uint8Array(await res.arrayBuffer())
+    let bin = ''
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
+    return btoa(bin)
+  } catch {
+    return null
+  }
+}
+
 type Palette = { a: string; b: string; ink: string; soft: string }
 
 function palette(sys: DesignSystem, i: number): Palette {
@@ -43,7 +60,7 @@ export function drawPlaceholder(ctx: CanvasRenderingContext2D, ph: Placeholder, 
   ctx.globalAlpha = 0.5
   ctx.fillStyle = p.ink
   const m = Math.min(w, h)
-  if (ph.kind === 'avatar') {
+  if (ph.kind === 'avatar' || ph.kind === 'portrait') {
     ctx.beginPath()
     ctx.arc(w / 2, h * 0.4, m * 0.18, 0, Math.PI * 2)
     ctx.fill()
@@ -86,6 +103,11 @@ export async function placeholderImages(sys: DesignSystem, list: Placeholder[]):
   const out: PlaceholderImages = {}
   let i = 0
   for (const ph of list) {
+    const photo = ph.photo ? await photoData(ph.photo) : null
+    if (photo) {
+      out[ph.key] = photo
+      continue
+    }
     const c = document.createElement('canvas')
     c.width = ph.w
     c.height = ph.h

@@ -15,9 +15,15 @@ export type TypeSettings = {
   stepsUp: number // steps above body (headings)
   stepsDown: number // steps below body (small print)
   rootPx: number // 1rem in px (16 unless the site changes it)
+  /** ratio for the sizes below body; without it they use the heading ratios, which makes small print tiny in a dramatic scale */
+  smallRatio?: number
+  /** font weight of the headings (700 when not set) */
+  headingWeight?: number
 }
 
 export const DEFAULT_TYPE: TypeSettings = { minVw: 360, maxVw: 1440, minBase: 16, maxBase: 18, minRatio: 1.2, maxRatio: 1.25, stepsUp: 6, stepsDown: 2, rootPx: 16 }
+
+export const headingWeightOf = (s: TypeSettings) => s.headingWeight ?? 700
 
 export const RATIOS: { value: number; label: string }[] = [
   { value: 1.067, label: '1.067 · Minor second' },
@@ -92,8 +98,8 @@ export function trackingFor(px: number) {
 export function typeScale(s: TypeSettings): TypeStep[] {
   const out: TypeStep[] = []
   for (let step = s.stepsUp; step >= -s.stepsDown; step--) {
-    const min = s.minBase * Math.pow(s.minRatio, step)
-    const max = s.maxBase * Math.pow(s.maxRatio, step)
+    const min = s.minBase * Math.pow(step < 0 ? (s.smallRatio ?? s.minRatio) : s.minRatio, step)
+    const max = s.maxBase * Math.pow(step < 0 ? (s.smallRatio ?? s.maxRatio) : s.maxRatio, step)
     const f = fluid(round(min, 2), round(max, 2), s)
     // headings: h1 = top step, downwards; body = step 0
     const hIndex = s.stepsUp - step + 1
@@ -175,7 +181,7 @@ export function typeCss(s: TypeSettings, fonts?: { heading: string; body: string
     .map((x) => `${x.el} {\n  font-size: var(--step-${x.step});\n  line-height: ${x.lineHeight};${x.tracking !== '0' ? `\n  letter-spacing: ${x.tracking};` : ''}\n}`)
     .join('\n\n')
   const fontLines = fonts && stacks ? `\n  font-family: ${stacks.body};` : ''
-  const headingFont = fonts && stacks ? `\nh1, h2, h3, h4, h5, h6 {\n  font-family: ${stacks.heading};\n}\n` : ''
+  const headingFont = fonts && stacks ? `\nh1, h2, h3, h4, h5, h6 {\n  font-family: ${stacks.heading};${s.headingWeight ? `\n  font-weight: ${s.headingWeight};` : ''}\n}\n` : ''
   return `${header}
 :root {
 ${vars}

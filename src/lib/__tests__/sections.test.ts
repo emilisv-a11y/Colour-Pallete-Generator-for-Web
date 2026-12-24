@@ -8,15 +8,15 @@ const sys = systemFromPalette(['#264653', '#2a9d8f', '#e9c46a', '#f4a261', '#e76
 type Node = { name: string; attrs: Record<string, unknown> | null; children: Node[] }
 const walk = (nodes: Node[], fn: (n: Node) => void) => nodes.forEach((n) => (fn(n), walk(n.children, fn)))
 // column structures Divi offers
-const ALLOWED = new Set(['4_4', '1_2,1_2', '1_3,1_3,1_3', '1_4,1_4,1_4,1_4', '2_3,1_3', '1_3,2_3', '1_4,3_4', '3_4,1_4', '1_4,1_2,1_4', '1_5,1_5,1_5,1_5,1_5', '2_5,3_5', '3_5,2_5'])
+const ALLOWED = new Set(['4_4', '1_2,1_2', '1_3,1_3,1_3', '1_4,1_4,1_4,1_4', '2_3,1_3', '1_3,2_3', '1_4,3_4', '3_4,1_4', '1_4,1_2,1_4', '1_2,1_4,1_4', '1_5,1_5,1_5,1_5,1_5', '2_5,3_5', '3_5,2_5'])
 
 describe('layout library', () => {
   it('has unique ids, a group for every section and enough of each group', () => {
     expect(new Set(LAYOUTS.map((l) => l.id)).size).toBe(LAYOUTS.length)
     for (const g of LAYOUT_GROUPS) expect(LAYOUTS.filter((l) => l.group === g.id && !l.part).length, g.id).toBeGreaterThanOrEqual(g.id === 'shop' ? 4 : 2)
     expect(LAYOUTS.filter((l) => !l.part).length).toBeGreaterThanOrEqual(26)
-    expect(LAYOUTS.filter((l) => l.part === 'header').length).toBe(2)
-    expect(LAYOUTS.filter((l) => l.part === 'footer').length).toBe(2)
+    expect(LAYOUTS.filter((l) => l.part === 'header').length).toBe(4)
+    expect(LAYOUTS.filter((l) => l.part === 'footer').length).toBe(4)
   })
   it('every section builds valid blocks with Divi column structures and real presets', () => {
     for (const spec of LAYOUTS) {

@@ -49,6 +49,8 @@ The full roadmap and checklist are in `PLAN.md`; the feature list is in `README.
 
 The 22/12 work (linked sizes, form and blog modules) was merged with this and the result re-tested on real Divi: Home, About and Contact. The FAQ accordion is painted with global colours since then, so it follows dark mode too.
 
+**Kits redesign (24/12/2026):** the Bistro and Counsel (law) starter kits were redesigned from mock-ups the owner approved: own sections, page, header, footer, photos and dark mode (`src/data/kitSections.ts`, see the `divi-layout-library` skill). Imported and checked on real Divi 5.21 (desktop, tablet, phone, dark, form, phone menu). Next: the other six kits, each with its own structure, one review per batch. Promises in the sample text (reply within two hours, free call, loaf on Friday) must be confirmed by each client.
+
 **Divi modules/plugins are not built in this repo.** The owner builds them locally on their computer, in a separate "Divi 5 Plugins" chat. The pricing table module (monthly/yearly switch) was handed over there on 24/12/2026 with a ZIP (plan + the two Divi skills).
 
 **Next session starts here:** build one of the "Divi opportunities" in `PLAN.md`, or, when the pricing module is stable, add a ready-made pricing section for it (needs its `module.json` and a sample export). The owner's Divi zip must never be committed; ask for it again if a test site is needed.
@@ -64,7 +66,7 @@ Vite + React 19 + TypeScript (TS 7), `culori` for colour maths, `react-colorful`
 ```bash
 npm install
 npm run dev            # http://localhost:5173
-npm test               # vitest (134+ tests)
+npm test               # vitest (164+ tests)
 npx tsc -b             # type-check (tests are included in tsconfig: no node: imports in tests, use JSON imports)
 npm run build          # static site in dist/
 npm run fonts:update   # rebuild src/data/google-fonts.json from the npm package google-font-metadata

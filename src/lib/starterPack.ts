@@ -46,6 +46,7 @@ const TEXT = {
     ],
     css: ['Add the CSS', 'Paste it into Divi → Theme Options → General → Custom CSS (or your child theme’s style.css). It adds the helper classes the layouts use: cards, tiles, hover and focus states.'],
     tb: ['Import the header and footer', 'Divi → Theme Builder → ⇅ → Import. Untick “Import Presets” (they are already on the site, and Divi would add a second copy of each one). It adds a template for all pages and posts; replace the text links with a Menu module and the name with your logo.'],
+    tbMenu: 'Divi → Theme Builder → ⇅ → Import. Untick “Import Presets” (they are already on the site, and Divi would add a second copy of each one). It adds a template for all pages and posts; replace the name with your logo. The header shows the site’s own menu: create one in Appearance → Menus and tick “Primary Menu”.',
     pages: ['Import the pages', 'Create each page, open it in the Visual Builder → page menu (the cog, top left) → Import. Or import them into Divi → Divi Library. Placeholder pictures go into the Media Library; replace them and the text.'],
     dark: [
       'Turn on dark mode',
@@ -72,6 +73,7 @@ const TEXT = {
     ],
     css: ['Pridėkite CSS', 'Įklijuokite į Divi → Theme Options → General → Custom CSS (arba vaikinės temos style.css). Jame yra maketų naudojamos klasės: kortelės, plytelės, hover ir fokusavimo būsenos.'],
     tb: ['Importuokite antraštę ir poraštę', 'Divi → Theme Builder → ⇅ → Import. Nuimkite „Import Presets“ varnelę (presetai jau yra svetainėje, Divi pridėtų antrą kiekvieno kopiją). Bus pridėtas šablonas visiems puslapiams ir įrašams; tekstines nuorodas pakeiskite Menu moduliu, pavadinimą – logotipu.'],
+    tbMenu: 'Divi → Theme Builder → ⇅ → Import. Nuimkite „Import Presets“ varnelę (presetai jau yra svetainėje, Divi pridėtų antrą kiekvieno kopiją). Bus pridėtas šablonas visiems puslapiams ir įrašams; pavadinimą pakeiskite logotipu. Antraštėje rodomas svetainės meniu: sukurkite jį Appearance → Menus ir pažymėkite „Primary Menu“.',
     pages: ['Importuokite puslapius', 'Sukurkite puslapį, atidarykite jį Visual Builder → puslapio meniu (krumpliaratis viršuje kairėje) → Import. Arba importuokite į Divi → Divi Library. Paveikslėliai-pakaitalai įkeliami į Media Library; pakeiskite juos ir tekstą.'],
     dark: [
       'Įjunkite tamsųjį režimą',
@@ -101,6 +103,9 @@ export function packPaths(sys: DesignSystem, sp: StarterPackOptions) {
   return { root: `${slug}-divi-starter-pack/`, slug, importFile, css, tb, pages, darkDir }
 }
 
+/** The header has Divi's Menu module, so the site needs a primary menu. */
+const usesMenu = (id: string | null) => !!LAYOUTS.find((l) => l.id === id)?.rows.some((r) => r.cols.some((c) => c.items.some((i) => i.type === 'menu')))
+
 function guideSteps(sys: DesignSystem, sp: StarterPackOptions, p: ReturnType<typeof packPaths>): Step[] {
   const t = TEXT[sp.lang]
   const fill = (s: string) => s.replace('{heading}', sys.fonts.heading).replace('{body}', sys.fonts.body)
@@ -110,7 +115,7 @@ function guideSteps(sys: DesignSystem, sp: StarterPackOptions, p: ReturnType<typ
     { title: t.importFile[0], body: t.importFile[1], files: [p.importFile] },
     { title: t.css[0], body: t.css[1], files: [p.css] },
   ]
-  if (p.tb) steps.push({ title: t.tb[0], body: t.tb[1], files: [p.tb] })
+  if (p.tb) steps.push({ title: t.tb[0], body: usesMenu(sp.headerId) ? t.tbMenu : t.tb[1], files: [p.tb] })
   if (p.pages.length) steps.push({ title: t.pages[0], body: t.pages[1], files: p.pages })
   if (p.darkDir) steps.push({ title: t.dark[0], body: t.dark[1], files: ['dark-mode.css', 'head-script.html', 'body-script.html'].map((f) => p.darkDir + f) })
   steps.push({ title: t.test[0], body: t.test[1] })
