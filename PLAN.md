@@ -64,6 +64,12 @@ Stack: Vite, React, TypeScript, `culori` (colour maths), hash routing, static ho
 - [x] Favicon/app icons from logo or initials: ICO (16/32/48 PNG), SVG, apple-touch 180, 192/512 + maskable, manifest, HTML tags, README, ZIP
 - [x] Social share images: 4 styles × 1200×630 and 1080×1080, auto-fit text (Lithuanian letters), logo, PNG/JPG
 - [x] Starter kits: 8 kits in 4 groups (Latin Extended fonts, all contrast checks pass) → new project with system, palette and section plan
+- [x] Kits redesign: Bistro and Counsel rebuilt with more white space, own 3D pictures, smooth scroll effects and large footers (24/12/2026, second version)
+- [x] New kits, round 1: Pamaina (SaaS), Pikselis (LED screens), Kregždė (sports club)
+- [ ] Round 2: online shop (replaces "Fresh shop"), retail shop, car dealer
+- [ ] Round 3: IT company, tuition, sports (gym or coach)
+- [ ] Round 4: media, portfolio (replaces "Studio"), personal
+- [ ] Later: café, consultant, spa, clinic in the same style
 
 ## Quality of life (Phase D) ✅
 - [x] Design system version history: named + automatic versions (15-minute gap, auto pruned to 20), diff, restore (saves current first); per project, synced
@@ -142,7 +148,7 @@ Tested 24/12/2026 on a clean WordPress 6.8 + Divi 5.21 site (Bistro kit):
 
 ## Divi opportunities (found in the Divi 5.21 source, not built)
 1. Native Light/Dark **variable modes** and variable folders in the import file (`variable_configuration`).
-2. Custom modules as a plugin, starting from `.claude/skills/divi5-module-development/example-plugin`.
+2. Ready-made sections for the owner's own Divi modules. The modules themselves are built in the owner's local "Divi 5 Plugins" workspace, not here.
 
 ## Ideas not built yet
 - Reusable Divi components in the export; native Divi variable modes for dark mode

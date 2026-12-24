@@ -3,9 +3,10 @@
 
 import type { SectionKind } from '../lib/divi'
 import type { TypeSettings } from '../lib/typography'
+import type { DesignSystem } from '../lib/system'
 import type { EffectSettings, ShadowTint } from '../lib/effects'
 
-export type KitGroup = 'food' | 'professional' | 'health' | 'shops'
+export type KitGroup = 'food' | 'professional' | 'health' | 'shops' | 'tech' | 'sport'
 
 export type StarterKit = {
   id: string
@@ -21,11 +22,17 @@ export type StarterKit = {
   plan: SectionKind[]
   layouts: string[]
   tips: string[]
+  /** token values set by hand where the automatic ones don't fit the design */
+  overrides?: DesignSystem['overrides']
+  /** kits with their own design: page and Theme Builder parts preselected in the starter pack */
+  site?: { page: string; header: string; footer: string }
 }
 
 export const KIT_GROUPS: { id: KitGroup; label: string }[] = [
   { id: 'food', label: 'Food & hospitality' },
   { id: 'professional', label: 'Professional services' },
+  { id: 'tech', label: 'Software & technology' },
+  { id: 'sport', label: 'Sports clubs' },
   { id: 'health', label: 'Health & beauty' },
   { id: 'shops', label: 'Shops & creative' },
 ]
@@ -36,14 +43,28 @@ export const STARTER_KITS: StarterKit[] = [
     group: 'food',
     name: 'Bistro',
     for: 'Restaurants, wine bars, fine dining',
-    palette: ['#7a1f2b', '#c8963e', '#2f4a3a', '#5b5250'],
-    fonts: { heading: 'Playfair Display', body: 'Lato' },
-    radius: 4,
-    type: { minBase: 16, maxBase: 18, minRatio: 1.2, maxRatio: 1.333 },
+    palette: ['#4a1024', '#f3a9a4', '#24402f', '#7a5f65'],
+    fonts: { heading: 'Piazzolla', body: 'Instrument Sans' },
+    radius: 0,
+    type: { minBase: 17, maxBase: 17, minRatio: 1.22, maxRatio: 1.35, stepsUp: 5, smallRatio: 1.125 },
     effects: { shadowTint: 'brand', shadowStrength: 0.8 },
-    plan: ['dark', 'light', 'surface', 'brand', 'light', 'dark'],
-    layouts: ['hero', 'features', 'testimonials', 'cta'],
-    tips: ['Lead with a large food photo in the hero (check text contrast with the Text on image checker).', 'Put opening hours and the booking button above the fold.', 'Use the wine red for buttons only; let photos carry the colour.'],
+    overrides: {
+      light: { text: '#4a1024', surface: '#fdeeec' },
+      dark: {
+        primary: '#f3a9a4', 'primary-text': '#f3a9a4', 'on-primary': '#3a0c1c', 'primary-hover': '#f8c4c0', 'primary-active': '#fbdad7',
+        secondary: '#4a1024', 'on-secondary': '#fdeeec', 'secondary-hover': '#6b1a36', 'secondary-active': '#7e2446',
+        accent: '#24402f', 'on-accent': '#e6f0e6', 'accent-hover': '#1c3325', 'accent-active': '#1c3325',
+      },
+    },
+    plan: ['secondary', 'dark', 'light', 'accent', 'dark', 'light', 'dark'],
+    layouts: ['bistro-hero', 'bistro-evening', 'bistro-menu', 'bistro-bread', 'bistro-room', 'bistro-visit'],
+    site: { page: 'bistro-home', header: 'header-bistro', footer: 'footer-bistro' },
+    tips: [
+      'Swap the pictures for the client’s own. For the evening, take four photos of one table from the same spot, from first bread to last candle.',
+      'Ask the client to confirm every promise: the reply within two hours, one booking per table a night, the loaf on Friday, the set menu price.',
+      'Only offer “Request a table”. Divi’s form sends a message; it can’t check which tables are free.',
+      'Change “This week” weekly, or delete it.',
+    ],
   },
   {
     id: 'cafe',
@@ -64,14 +85,25 @@ export const STARTER_KITS: StarterKit[] = [
     group: 'professional',
     name: 'Counsel',
     for: 'Law firms, notaries, financial advisers',
-    palette: ['#1f3a5f', '#8a6d3b', '#4f7cac', '#545b66'],
-    fonts: { heading: 'Libre Baskerville', body: 'Source Sans 3' },
-    radius: 2,
-    type: { minBase: 17, maxBase: 18, minRatio: 1.2, maxRatio: 1.25 },
+    palette: ['#a8261c', '#0f3d42', '#17707a', '#4b6062'],
+    fonts: { heading: 'Brygada 1918', body: 'Hanken Grotesk' },
+    radius: 3,
+    type: { minBase: 17, maxBase: 17, minRatio: 1.22, maxRatio: 1.35, stepsUp: 5, smallRatio: 1.125, headingWeight: 500 },
     effects: { shadowTint: 'neutral', shadowStrength: 0.7 },
-    plan: ['dark', 'light', 'surface', 'light', 'brand'],
-    layouts: ['hero', 'features', 'testimonials', 'faq', 'cta'],
-    tips: ['Calm and trustworthy: navy for structure, gold only for small accents.', 'List practice areas as feature cards, each linking to its own page.', 'Make the phone number and consultation button easy to find.'],
+    overrides: {
+      light: { text: '#0f3d42', surface: '#e3ecea', 'primary-text': '#17707a', 'error-text': '#a01c1c' },
+      dark: { 'primary-text': '#8cc9cc', secondary: '#0f3d42', 'on-secondary': '#e3ecea', 'secondary-hover': '#0a2c30', 'secondary-active': '#0a2c30' },
+    },
+    plan: ['secondary', 'light', 'light', 'surface', 'light', 'surface', 'secondary'],
+    layouts: ['law-hero', 'law-clause', 'law-prices', 'law-steps', 'law-people', 'law-contact'],
+    site: { page: 'law-home', header: 'header-law', footer: 'footer-law' },
+    tips: [
+      'In the long clause, the words in bold must still make a sentence of their own. Change them in the text module.',
+      'Write the problem list in the clients’ own words, and give every line its own price.',
+      'Keep the red for the main button only.',
+      'Ask the firm to confirm every promise: the free call, the reply times, “You pay only after you accept it”.',
+      'Add real portraits above the names. Four phone photos in the same light beat stock pictures.',
+    ],
   },
   {
     id: 'consultant',
@@ -86,6 +118,75 @@ export const STARTER_KITS: StarterKit[] = [
     plan: ['subtle', 'light', 'surface', 'light', 'brand', 'dark'],
     layouts: ['hero', 'features', 'pricing', 'faq', 'cta'],
     tips: ['Show packages with the pricing table; clear prices reduce back-and-forth emails.', 'Use the orange accent for one key call to action per page.', 'Add client logos or numbers ("120 businesses helped") near the top.'],
+  },
+  {
+    id: 'saas',
+    group: 'tech',
+    name: 'Pamaina',
+    for: 'Apps, SaaS, online tools',
+    palette: ['#2a1a4a', '#ffd23f', '#ffb3c9', '#5d5178'],
+    fonts: { heading: 'Gabarito', body: 'Albert Sans' },
+    radius: 14,
+    type: { minBase: 17, maxBase: 17, minRatio: 1.22, maxRatio: 1.35, stepsUp: 5, smallRatio: 1.125 },
+    effects: { shadowTint: 'brand', shadowStrength: 0.8 },
+    overrides: {
+      light: { 'accent-text': '#9c4562', text: '#2a1a4a', surface: '#f5f2fb' },
+      dark: { primary: '#ffd23f', 'primary-text': '#ffd23f', 'on-primary': '#2a1a4a', 'primary-hover': '#ffe07a', 'primary-active': '#ffe9a0', secondary: '#ffd23f', 'on-secondary': '#2a1a4a', 'secondary-hover': '#ffe07a', 'secondary-active': '#ffe9a0' },
+    },
+    plan: ['secondary', 'light', 'accent', 'light', 'light', 'dark'],
+    layouts: ['saas-hero', 'saas-try', 'saas-month', 'saas-price', 'saas-fit', 'saas-go'],
+    site: { page: 'saas-home', header: 'header-saas', footer: 'footer-saas' },
+    tips: [
+      'Open with one real problem a customer has on a real day, not with a list of features.',
+      'The rota demo and the price slider are Code modules: names and the price (data-price) are plain text inside.',
+      'The trial form sends an email. Someone has to answer it, or connect the client’s own sign-up instead.',
+    ],
+  },
+  {
+    id: 'led',
+    group: 'tech',
+    name: 'Pikselis',
+    for: 'LED screen installers, AV and event technology',
+    palette: ['#16123f', '#efedfb', '#3a2fc0', '#5b5880'],
+    fonts: { heading: 'Host Grotesk', body: 'Host Grotesk' },
+    radius: 26,
+    type: { minBase: 17, maxBase: 17, minRatio: 1.22, maxRatio: 1.35, stepsUp: 5, smallRatio: 1.125 },
+    effects: { shadowTint: 'brand', shadowStrength: 0.8 },
+    overrides: {
+      light: { 'secondary-text': '#56527a', text: '#16123f', surface: '#efedfb' },
+      dark: { bg: '#07051d', surface: '#141036', primary: '#d6d1ff', 'primary-text': '#d6d1ff', 'on-primary': '#16123f', 'primary-hover': '#e6e3ff', 'primary-active': '#f2f0ff' },
+    },
+    plan: ['light', 'dark', 'light', 'light', 'light', 'surface', 'dark'],
+    layouts: ['led-hero', 'led-zoom', 'led-pitch', 'led-work', 'led-cost', 'led-quote'],
+    site: { page: 'led-home', header: 'header-led', footer: 'footer-led' },
+    tips: [
+      'Replace the three screen pictures with the client’s own finished jobs. They are illustrations.',
+      'The dots spell the word in the text module “Labas” and use the picture under it: change either in Divi.',
+      'Check the viewing distances, the price range and the two-year repair promise with the client.',
+    ],
+  },
+  {
+    id: 'club',
+    group: 'sport',
+    name: 'Kregždė',
+    for: 'Sports clubs, youth teams, leagues',
+    palette: ['#cbbcf7', '#165845', '#f28a4b', '#4d6b61'],
+    fonts: { heading: 'Unbounded', body: 'Onest' },
+    radius: 26,
+    type: { minBase: 17, maxBase: 17, minRatio: 1.2, maxRatio: 1.28, stepsUp: 5, smallRatio: 1.125, headingWeight: 600 },
+    effects: { shadowTint: 'brand', shadowStrength: 0.8 },
+    overrides: {
+      light: { 'primary-text': '#6a55a0', 'accent-text': '#a14a00', text: '#0b3d30', surface: '#f1ecfe', 'on-primary': '#0b3d30' },
+      dark: { bg: '#062a20', surface: '#0b3d30', primary: '#cbbcf7', 'on-primary': '#0b3d30', secondary: '#165845', 'on-secondary': '#ffffff', 'secondary-hover': '#11493a', 'secondary-active': '#0d3b2f' },
+    },
+    plan: ['secondary', 'light', 'light', 'subtle', 'light', 'accent', 'dark'],
+    layouts: ['club-hero', 'club-results', 'club-teams', 'club-first', 'club-join', 'club-help'],
+    site: { page: 'club-home', header: 'header-club', footer: 'footer-club' },
+    tips: [
+      'The next match and the results are edited by hand: agree who does it every Sunday evening.',
+      'Ask parents before you show any child’s photo or full name.',
+      'The volunteer notes open an email. Put in an address someone reads.',
+    ],
   },
   {
     id: 'spa',

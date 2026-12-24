@@ -3,6 +3,7 @@
    Only Divi's standard column structures are used (4_4, 1_2, 1_3, 1_4, 2_3/1_3, 1_4/3_4, 1_5…). */
 
 import type { Col, Item, SectionSpec } from '../lib/diviLayouts'
+import { KIT_PAGES, KIT_SECTIONS } from './kitEffects'
 
 const one = (items: Item[]): Col => ({ width: '4_4', items })
 const col = (width: string, items: Item[], extra: Partial<Col> = {}): Col => ({ width, items, ...extra })
@@ -581,6 +582,8 @@ export const MORE_SECTIONS: SectionSpec[] = [
     kind: 'surface',
     rows: [{ cols: [col('3_4', [h(5, 'Your privacy'), t('We use only the cookies needed to run this site and, with your consent, anonymous statistics. <a href="/privacy-policy/">Privacy policy</a>', true)]), col('1_4', [btn('OK')])] }],
   },
+  /* ---------- made for the starter kits ---------- */
+  ...KIT_SECTIONS,
 ]
 
 /** Full pages made from sections, each one download. */
@@ -598,4 +601,5 @@ export const FULL_PAGES: { id: string; label: string; sections: string[] }[] = [
   { id: '404', label: '404 page', sections: ['not-found'] },
   { id: 'coming-soon-page', label: 'Coming soon', sections: ['coming-soon'] },
   { id: 'thank-you-page', label: 'Thank you', sections: ['thank-you'] },
+  ...KIT_PAGES,
 ]

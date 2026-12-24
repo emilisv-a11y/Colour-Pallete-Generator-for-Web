@@ -24,7 +24,7 @@ describe('layout library', () => {
     expect(Object.keys(file)).toEqual(['context', 'data', 'presets', 'global_colors', 'global_variables', 'page_settings_meta', 'canvases', 'components', 'images', 'thumbnails'])
     const markup = Object.values(file.data as unknown as Record<string, string>)[0]
     expect(markup.startsWith('<!-- wp:divi/placeholder -->')).toBe(true)
-    const tree = parseBlocks(markup) as Node[]
+    const tree = (parseBlocks(markup) as Node[]).map((n) => ({ ...n, children: n.children.filter((c) => !JSON.stringify(c.attrs).includes('"k-code"')) }))
     expect(tree[0].name).toBe('divi/placeholder')
     const sections = tree[0].children
     expect(sections).toHaveLength(ids.length)
@@ -59,7 +59,7 @@ describe('layout library', () => {
   })
   // checked against a real Divi 5.21 site: rows are flex rows, so columns need `flexType` widths and wrapping to stack on phones
   it('gives every column a Divi 5 flex width that adds up to 24 and stacks on phones', () => {
-    const { file } = buildLayoutFile(sys, DEFAULT_DIVI_OPTIONS, LAYOUTS.map((l) => l.id))
+    const { file } = buildLayoutFile(sys, DEFAULT_DIVI_OPTIONS, LAYOUTS.filter((l) => !l.rows.some((r) => r.cols.some((c) => c.phone))).map((l) => l.id))
     type N = { name: string; attrs: any; children: unknown[] }
     const width = (f: string) => f.split('_').map(Number).reduce((a, b) => a / b)
     let rows = 0

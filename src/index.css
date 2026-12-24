@@ -30,6 +30,7 @@
   --header-h: 56px;
   color-scheme: light;
 }
+.lp-code { padding: 14px 10px; border: 1px dashed currentColor; border-radius: 8px; font-size: 11px; opacity: 0.8; text-align: center; }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
@@ -5429,6 +5430,53 @@ img.logo-mark {
 .lp-stage-btn:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: -3px;
+}
+.lp-section.lp-flush {
+  padding: 0;
+}
+.lp-row.lp-bleed {
+  flex: 1;
+  gap: 0;
+  align-items: stretch;
+}
+.lp-bleed > .lp-col {
+  justify-content: center;
+}
+.lp-bleed > .lp-col:not(:has(> .lp-img)) {
+  padding: 16px;
+}
+.lp-row.lp-rule {
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+.lp-menu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: 10px;
+  font-weight: 700;
+}
+.lp-t.d5-dishes h3 {
+  margin: 0 0 4px;
+  font-size: 10px;
+}
+.lp-t.d5-dishes h4 {
+  margin: 6px 0 0;
+  font: 700 12px/1.2 var(--font-heading);
+}
+.lp-t.d5-quote p:first-child {
+  font: 700 17px/1.2 var(--font-heading);
+}
+.lp-t.d5-links ul {
+  padding: 0;
+  list-style: none;
+}
+.lp-t.d5-links li {
+  padding: 5px 0;
+  border-top: 1px solid var(--border);
+}
+.lp-t a {
+  color: inherit;
 }
 .lp-shop {
   display: grid;

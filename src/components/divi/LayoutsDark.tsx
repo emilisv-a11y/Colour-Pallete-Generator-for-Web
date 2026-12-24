@@ -3,14 +3,14 @@ import { DEFAULT_DIVI_OPTIONS, findBrokenRefs, sectionStyles, type DiviExport, t
 import { darkBodyScript, darkColorVars, darkHeadScript, darkModeCss, DEFAULT_DARK, toggleButtonHtml, type DarkOptions } from '../../lib/diviDark'
 import { brandButtonVariant, buildLayoutFile, colFraction, buildThemeBuilderFile, LAYOUT_GROUPS, LAYOUTS, placeholdersFor, type ButtonItem, type Col, type Item, type LayoutGroup, type SectionSpec } from '../../lib/diviLayouts'
 import { FULL_PAGES } from '../../data/diviSections'
-import { placeholderCss, placeholderImages } from '../../lib/placeholders'
+import { kitPhotoUrl, placeholderCss, placeholderImages } from '../../lib/placeholders'
 import { tokenVars } from '../system/PreviewTab'
 import { LayoutPreview } from './LayoutPreview'
 import { effectsOf } from '../../lib/effects'
 import { downloadText } from '../../lib/exports'
 import { fontStack } from '../../lib/fonts'
 import { buildScales, buildTokens, typeOf, type DesignSystem } from '../../lib/system'
-import { typeScale } from '../../lib/typography'
+import { headingWeightOf, typeScale } from '../../lib/typography'
 import { Icon } from '../Icon'
 import { CodeBlock, Segmented, useToast } from '../ui'
 
@@ -31,6 +31,7 @@ export function SectionPreview({ spec, sys }: { spec: SectionSpec; sys: DesignSy
   const st = styles[spec.kind]
   const t = buildTokens(sys, 'light')
   const sc = buildScales(sys)
+  const picture = (it: Extract<Item, { type: 'image' }>, i: number) => (it.photo ? `url('${kitPhotoUrl(it.photo)}') center / cover` : placeholderCss(sys, i, it.kind))
   const fx = effectsOf(sys)
   const steps = typeScale(typeOf(sys))
   // preview sizes: the real scale shrunk to fit, smaller again in narrow columns
@@ -60,24 +61,30 @@ export function SectionPreview({ spec, sys }: { spec: SectionSpec; sys: DesignSy
     switch (it.type) {
       case 'heading':
         return (
-          <div key={i} className="lp-h" style={{ fontFamily: fontStack(sys.fonts.heading, sys.fonts.meta), fontSize: size(it.level, frac), color: c.heading }}>
+          <div key={i} className="lp-h" style={{ fontFamily: fontStack(sys.fonts.heading, sys.fonts.meta), fontSize: size(it.look ?? it.level, frac), fontWeight: headingWeightOf(typeOf(sys)), color: c.heading }}>
             {it.text}
           </div>
         )
       case 'text':
-        return <div key={i} className="lp-t" style={{ color: it.tone === 'muted' ? c.muted : c.text }} dangerouslySetInnerHTML={{ __html: it.html }} />
+        return <div key={i} className={`lp-t ${it.cls ?? ''}`} style={{ color: it.tone === 'muted' ? c.muted : c.text }} dangerouslySetInnerHTML={{ __html: it.html }} />
       case 'button':
         return (
           <span key={i} className="lp-b" style={btn(it.variant, c.onBrand)}>
             {it.text}
           </span>
         )
+      case 'code':
+        return (
+          <div key={i} className="lp-code">
+            {it.label}
+          </div>
+        )
       case 'image':
         return (
           <div
             key={i}
             className={`lp-img lp-img-${it.kind}`}
-            style={{ aspectRatio: String(it.ratio), background: placeholderCss(sys, imageIndex.get(it) ?? 0, it.kind), borderRadius: it.kind === 'avatar' ? '50%' : Math.min(sys.radius, 12), color: c.muted }}
+            style={{ aspectRatio: it.cover ? undefined : String(it.ratio), flex: it.cover ? 1 : undefined, minHeight: it.cover ? 120 : undefined, background: picture(it, imageIndex.get(it) ?? 0), borderRadius: it.cover ? 0 : it.kind === 'avatar' ? '50%' : Math.min(sys.radius, 12), color: c.muted }}
           />
         )
       case 'video':
@@ -111,6 +118,14 @@ export function SectionPreview({ spec, sys }: { spec: SectionSpec; sys: DesignSy
           </div>
         )
       }
+      case 'menu':
+        return (
+          <div key={i} className="lp-menu" style={{ color: c.heading }}>
+            {it.sample.map((s) => (
+              <span key={s}>{s}</span>
+            ))}
+          </div>
+        )
       case 'blog':
         return (
           <div key={i} className="lp-shop lp-blog">
@@ -136,9 +151,9 @@ export function SectionPreview({ spec, sys }: { spec: SectionSpec; sys: DesignSy
     }
   }
   return (
-    <div className="lp-section" style={{ ...tokenVars(t, sys), background: st.bg, fontFamily: fontStack(sys.fonts.body, sys.fonts.meta) }}>
+    <div className={`lp-section ${spec.pad === 'none' ? 'lp-flush' : ''}`} style={{ ...tokenVars(t, sys), background: spec.backdrop ? `url('${kitPhotoUrl(spec.backdrop.photo)}') center / cover` : st.bg, fontFamily: fontStack(sys.fonts.body, sys.fonts.meta) }}>
       {spec.rows.map((row, r) => (
-        <div key={r} className={`lp-row ${row.align === 'center' ? 'center' : ''}`} style={{ gridTemplateColumns: row.cols.map((c) => `minmax(0, ${colFraction(c.width)}fr)`).join(' ') }}>
+        <div key={r} className={`lp-row ${row.align === 'center' ? 'center' : ''} ${row.bleed ? 'lp-bleed' : ''} ${row.rule ? 'lp-rule' : ''}`} style={{ gridTemplateColumns: row.cols.map((c) => `minmax(0, ${colFraction(c.width)}fr)`).join(' ') }}>
           {row.cols.map((col, ci) => {
             const c = tile(col)
             return (

@@ -7,6 +7,7 @@ import { SelfHostFonts } from './SelfHostFonts'
 import { typeOf, type DesignSystem } from '../../lib/system'
 import {
   exportType,
+  headingWeightOf,
   RATIOS,
   sizeAt,
   spacePairs,
@@ -220,6 +221,16 @@ export function TypeTab({ sys, update }: { sys: DesignSystem; update: (fn: (s: D
             <legend>Steps</legend>
             <NumberField label="Above body" value={s.stepsUp} min={1} max={8} suffix="" onChange={(stepsUp) => set({ stepsUp })} />
             <NumberField label="Below body" value={s.stepsDown} min={0} max={3} suffix="" onChange={(stepsDown) => set({ stepsDown })} />
+            <label className="field">
+              <span className="field-label">Heading weight</span>
+              <select value={headingWeightOf(s)} onChange={(e) => set({ headingWeight: Number(e.target.value) })}>
+                {[400, 500, 600, 700, 800].map((w) => (
+                  <option key={w} value={w}>
+                    {w}
+                  </option>
+                ))}
+              </select>
+            </label>
             <NumberField label="1rem equals" value={s.rootPx} min={10} max={24} onChange={(rootPx) => set({ rootPx })} />
           </fieldset>
         </div>

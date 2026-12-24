@@ -2,6 +2,7 @@ import { STARTER_KITS, type StarterKit } from '../data/starterKits'
 import { DEFAULT_EFFECTS } from './effects'
 import { metaFor } from './fonts'
 import type { FontMeta } from './googleFonts'
+import { DEFAULT_PACK } from './starterPack'
 import { uid, type GeneratorSnapshot } from './storage'
 import { systemFromPalette, type DesignSystem } from './system'
 import { DEFAULT_TYPE } from './typography'
@@ -27,6 +28,7 @@ export function kitSystem(kit: StarterKit, name = kit.name): DesignSystem {
       neutral: { hex: neutral, anchor: null },
     },
     fonts: { heading: kit.fonts.heading, body: kit.fonts.body, meta },
+    ...(kit.overrides ? { overrides: structuredClone(kit.overrides) } : {}),
     radius: kit.radius,
     type: { ...DEFAULT_TYPE, ...kit.type },
     effects: { ...structuredClone(DEFAULT_EFFECTS), shadowTint: kit.effects.shadowTint, shadowStrength: kit.effects.shadowStrength, buttons: { ...DEFAULT_EFFECTS.buttons, ...(kit.effects.buttons ?? {}) } },
@@ -44,5 +46,5 @@ export function kitProjectData(kit: StarterKit, name = kit.name): Record<string,
     format: 'hex',
     vision: 'normal',
   }
-  return { 'd5wt:system': kitSystem(kit, name), 'd5wt:current': generator, 'd5wt:sectionPlan': kit.plan }
+  return { 'd5wt:system': kitSystem(kit, name), 'd5wt:current': generator, 'd5wt:sectionPlan': kit.plan, ...(kit.site ? { 'd5wt:starterPack': { ...DEFAULT_PACK, pages: [kit.site.page], headerId: kit.site.header, footerId: kit.site.footer } } : {}) }
 }

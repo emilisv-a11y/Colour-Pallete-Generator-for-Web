@@ -39,6 +39,20 @@ Rules:
 - Copy is short, plain, British spelling; names/addresses look Lithuanian-friendly but are clearly placeholders.
 - Design originally: references the owner gives are for patterns, never copy a template's exact layout or text.
 
+## Kits with their own design (`src/data/kits/`, `src/data/kitEffects.ts`)
+
+Bistro, Counsel, Pamaina (SaaS), Pikselis (LED screens) and Kregždė (sports club) each have their own sections, page, header, footer, pictures, dark mode, CSS and scroll effects. No section is shared between kits, and no two kits may show prices, contact or footer the same way.
+
+- One file per kit: `sections`, `page`, `css`, optional `js`. Helpers (`wide`, `full`, `col`, `h`, `t`, `pic`, `btn`, `form`, `header`, `AIR`) are in `kits/base.ts`. `kitEffects.ts` collects them (`KIT_SECTIONS`, `KIT_PAGES`) and builds `kitCode(ids, sys, page)`. A starter kit points at its parts with `site: { page, header, footer }`.
+- **The CSS and script travel in the file itself**: one Code module "Styles and scroll effects (keep this)" (`k-code` section, zero height) at the top of every page/header/footer file with kit sections. Only page files carry the smooth-scroll library (`data/lenis.ts`, MIT, keep its notice).
+- **Specificity:** Divi prints ids and `!important`, so `force()` prefixes every selector with `:root:not(#k#k)` and adds `!important`. `.d5fx` must be the first part of a selector. Custom properties and keyframes stay untouched.
+- **Engine:** classes `fx-pass` (while passing the screen), `fx-in` (while entering) and `fx-pin` (sticky section) get `--p` from 0 to 1; style with `.d5fx … var(--p)`. `on(el, fn)` gives kit scripts the same number. `data-pick="Option"` on a link pre-selects a form option. Without scripts, with reduced motion and in the Visual Builder nothing moves and everything must be readable: hide things only under `.d5fx`.
+- Divi sections are flex columns with a row gap: set `row-gap:0` where rows must touch. `#page-container` gets the page background so gaps don't flash white in dark mode.
+- Pictures are own 3D renders in `public/kit-photos/*.webp` (see `CREDITS.md`). Divi imports pictures in batches of five; its own import screen pages through them, a script has to as well.
+- The large preview scrolls inside a real screen size for these kits (`scrolls` in `LayoutPreview.tsx`), otherwise sticky effects can't be seen.
+- Token `overrides` per kit fix what the generated tokens get wrong; `phaseC.test.ts` checks contrast, `kitSections.test.ts` checks links, form choices, the code module and pictures.
+- Before shipping, import on real Divi and check 1440/820/390, light and dark, header and footer through the Theme Builder.
+
 ## Pictures
 
 `placeholdersFor(ids)` numbers images per section (`<sectionId>-<n>`), sizes them (photos 1200 long side, avatars 480, logos 360 wide PNG) and gives each a URL `https://example.com/d5-placeholders/<key>.jpg|png`. The UI draws them (`placeholderImages`) and passes base64 to `buildLayoutFile(..., images)`, which writes Divi's `images: { "<url>": { encoded, url } }` while the Image module's `src` is that same URL. Divi imports them into the Media Library.

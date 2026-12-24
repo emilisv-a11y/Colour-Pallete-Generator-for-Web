@@ -48,8 +48,8 @@ describe('icons', () => {
 })
 
 describe('starter kits', () => {
-  it('two or more per chosen industry group, unique ids', () => {
-    for (const g of KIT_GROUPS) expect(STARTER_KITS.filter((k) => k.group === g.id).length).toBeGreaterThanOrEqual(2)
+  it('every industry group has a kit, unique ids', () => {
+    for (const g of KIT_GROUPS) expect(STARTER_KITS.filter((k) => k.group === g.id).length).toBeGreaterThanOrEqual(1)
     expect(new Set(STARTER_KITS.map((k) => k.id)).size).toBe(STARTER_KITS.length)
   })
   it('every font is a Google Font with Lithuanian letters (Latin Extended)', () => {

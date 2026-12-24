@@ -12,7 +12,7 @@ const sys: DesignSystem = { ...base, fonts: { heading: 'Lora', body: 'Inter' } }
 type Node = { name: string; attrs: Record<string, unknown> | null; children: Node[] }
 const treeOf = (id: string) => {
   const { file } = buildLayoutFile(sys, DEFAULT_DIVI_OPTIONS, [id])
-  return { file, nodes: flat(parseBlocks(Object.values(file.data as unknown as Record<string, string>)[0]) as Node[]) }
+  return { file, nodes: flat((parseBlocks(Object.values(file.data as unknown as Record<string, string>)[0]) as Node[]).map((n) => ({ ...n, children: n.children.filter((c) => !JSON.stringify(c.attrs).includes('"k-code"')) }))) }
 }
 const flat = (n: Node[]): Node[] => n.flatMap((x) => [x, ...flat(x.children)])
 const at = (o: unknown, path: string) => path.split('.').reduce<unknown>((v, k) => (v as Record<string, unknown> | undefined)?.[k], o)
@@ -29,6 +29,7 @@ describe('Divi 5 flex columns', () => {
   })
   it('every row and column in every section carries the flex settings, and full rows add up to 24', () => {
     for (const spec of LAYOUTS) {
+      let rowIndex = 0
       for (const n of treeOf(spec.id).nodes) {
         if (n.name !== 'divi/row') continue
         expect(at(n.attrs, 'module.decoration.layout.desktop.value.display'), spec.id).toBe('flex')
@@ -36,7 +37,9 @@ describe('Divi 5 flex columns', () => {
         const widths = n.children.map((c) => at(c.attrs, 'module.decoration.sizing.desktop.value.flexType') as string)
         const total = widths.reduce((sum, w) => sum + (Number(w.split('_')[0]) / Number(w.split('_')[1])) * 24, 0)
         expect(total, `${spec.id}: ${widths}`).toBeCloseTo(24, 5)
-        for (const c of n.children) expect(at(c.attrs, 'module.decoration.sizing.phone.value.flexType')).toBe('24_24')
+        // full width on phones, except where the section asks for something else (portraits two by two, logo next to the menu button)
+        const row = spec.rows[rowIndex++]
+        n.children.forEach((c, i) => expect(at(c.attrs, 'module.decoration.sizing.phone.value.flexType')).toBe(flexType(row.cols[i].phone ?? '4_4')))
       }
     }
   })
