@@ -32,6 +32,8 @@ const SHARED = `
 .k-foot a{text-decoration:none;line-height:2.1}
 .k-foot a:hover{text-decoration:underline}
 .et_pb_contact_field_checkbox label{color:var(--text)}
+.k-head .et_pb_column:first-child :is(a,p){white-space:nowrap}
+@media(min-width:981px){.k-head .et_pb_column:first-child{min-width:max-content}.k-head .et_pb_column{flex-shrink:1}}
 .k-word{user-select:none;pointer-events:none}
 .k-word p{font-family:var(--font-heading);margin:0;overflow-wrap:normal;white-space:nowrap}
 .d5fx body{overflow-x:clip}
