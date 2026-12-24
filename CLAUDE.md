@@ -49,7 +49,9 @@ The full roadmap and checklist are in `PLAN.md`; the feature list is in `README.
 
 The 22/12 work (linked sizes, form and blog modules) was merged with this and the result re-tested on real Divi: Home, About and Contact. The FAQ accordion is painted with global colours since then, so it follows dark mode too.
 
-**Next session starts here:** ask which plugin/module the owner wants first, or build one of the "Divi opportunities" in `PLAN.md`. The owner's Divi zip must never be committed; ask for it again if a test site is needed.
+**Divi modules/plugins are not built in this repo.** The owner builds them locally on their computer, in a separate "Divi 5 Plugins" chat. The pricing table module (monthly/yearly switch) was handed over there on 24/12/2026 with a ZIP (plan + the two Divi skills).
+
+**Next session starts here:** build one of the "Divi opportunities" in `PLAN.md`, or, when the pricing module is stable, add a ready-made pricing section for it (needs its `module.json` and a sample export). The owner's Divi zip must never be committed; ask for it again if a test site is needed.
 
 **Linked sizes (`linkVars`, on by default):** headings are `calc()` mixes of `text-base` and the largest heading, spaces are multiples of `space-s`, radius-s/l come from `radius-m`, and `section-padding`/`card-padding` point at spaces. `DiviBuild.plain` holds each written-out value; `diffSite` uses it when a base size differs on the site. No `pow()` or length ÷ length in our output, for browser safety. The owner's sample files must never be committed; tests in `diviNative.test.ts` are synthetic.
 

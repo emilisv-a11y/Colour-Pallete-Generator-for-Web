@@ -142,7 +142,7 @@ Tested 24/12/2026 on a clean WordPress 6.8 + Divi 5.21 site (Bistro kit):
 
 ## Divi opportunities (found in the Divi 5.21 source, not built)
 1. Native Light/Dark **variable modes** and variable folders in the import file (`variable_configuration`).
-2. Custom modules as a plugin, starting from `.claude/skills/divi5-module-development/example-plugin`.
+2. Ready-made sections for the owner's own Divi modules. The modules themselves are built in the owner's local "Divi 5 Plugins" workspace, not here.
 
 ## Ideas not built yet
 - Reusable Divi components in the export; native Divi variable modes for dark mode
