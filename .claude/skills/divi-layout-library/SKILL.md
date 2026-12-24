@@ -29,11 +29,12 @@ description: How D5 WebTool's Divi 5 layout library works and how to add or chan
 A section is `{ id, group, label, kind, rows, part? }`. `kind` is the section background (light, surface, subtle, brand, secondary, dark). Rows hold columns `{ width, items, card?, tone? }`; items are `heading`, `text` (HTML, optional `cls` such as `d5-nav`), `button` (primary/secondary/outline/light), `accordion`, `image` (`kind`: photo/avatar/product/logo, `ratio`), `video` (thumbnail placeholder) and `shop` (Divi Shop module).
 
 Rules:
+- Column widths become Divi 5 flex widths (`flexSizing`): side by side on desktop, stacked on tablet (4+ columns two by two), stacked on phones. The preview CSS in `layoutHtml.ts` does the same.
 - Only Divi's column structures: `4_4`, `1_2,1_2`, `1_3×3`, `1_4×4`, `2_3,1_3`, `1_3,2_3`, `1_4,3_4`, `3_4,1_4`, `1_4,1_2,1_4`, `1_5×5`, `2_5,3_5`, `3_5,2_5` (the test lists them; add to it only if Divi offers it).
 - Headings, text, buttons and sections always use the design system's presets (found by name, with the user's prefix). Never put raw colours in modules; on coloured backgrounds the code adds the readable heading colour as a global-colour reference.
 - `tone` makes a coloured tile (bento); text presets and heading colours switch per column. `card` = light raised card.
 - A light button on a brand background becomes the secondary button when the brand colour is light (`brandButtonVariant`).
-- Forms/sign-ups/dynamic content: no sample of Contact Form, Email Optin, Blog or Woo modules yet, so use a card with "Replace with Divi's … module". When the owner sends an export containing them, copy the exact attrs (see the `divi5-export-format` skill).
+- Forms/sign-ups/dynamic content still use a card with "Replace with Divi's … module". The real attributes of Contact Form, Email Optin and Blog are now known (`divi5-theme-internals`), so real modules can be built; test them on the throwaway site.
 - Copy is short, plain, British spelling; names/addresses look Lithuanian-friendly but are clearly placeholders.
 - Design originally: references the owner gives are for patterns, never copy a template's exact layout or text.
 

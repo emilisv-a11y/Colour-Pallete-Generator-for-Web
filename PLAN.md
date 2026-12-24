@@ -127,17 +127,24 @@ Built from a real Divi 5 presets export (same file structure, `$variable(...)$` 
 - [x] Fixed: Design system tab bar slid under the header when scrolling (sticky top 0)
 - [x] Phone/tablet header: one "Menu" button with every page and tool below 1260px (link row no longer cut off)
 
-## Staging test checklist (owner, next session: ask how it went)
-The owner is testing imports on a staging site. Ask for results/screenshots and fix what differs.
-- [ ] Import file: colours, variables (now rem), presets incl. Button Size S/M/L and gradient presets (stops linked to global colours)
-- [ ] Text presets: link colour + hover colour show in Divi
-- [ ] CSS & classes tab pasted into Theme Options: tiles, cards, avatars, logo strip, comparison table, hover/focus states
-- [ ] A full page layout (e.g. Home or Restaurant): sections, presets applied, placeholder pictures imported into the Media Library
-- [ ] Shop module section: product styling (title, price, sale badge, rating, rounded images); set product count/columns in the module
-- [ ] Video module: thumbnail placeholder, add a video URL
-- [ ] Theme Builder file: header + footer template, `use_on` assignment
-- [ ] Dark mode CSS + scripts: Divi global colours switch (`--gcid-*`), toggle remembered
-- [ ] Waiting for: presets export with a nested number variable and a variable combination (calc) → then switch semantic variables to nested references
+## Staging test checklist
+Tested 24/12/2026 on a clean WordPress 6.8 + Divi 5.21 site (Bistro kit):
+- [x] Import file: colours, variables, presets, global fonts (Variable Manager + page menu)
+- [x] CSS & classes: tiles, cards, avatars, logo strip
+- [x] Full page layout (Home, Contact): presets, pictures in the Media Library, phone/tablet/desktop
+- [x] Theme Builder header + footer, `use_on` (through Divi's import endpoint; the button on the screen was not clicked)
+- [x] Dark mode: Divi's global colours switch
+- [x] Nested number variables and calc
+- [ ] Text link hover, comparison table, gradient presets, Button Size presets by eye
+- [ ] Shop module (needs WooCommerce) and Video module sections
+- [ ] The other full pages
+- [ ] On the owner's own site, with existing presets and content
+
+## Divi opportunities (found in the Divi 5.21 source, not built)
+1. Real Contact Form, Email Optin and Blog modules in the layout library (attributes known).
+2. Native Light/Dark **variable modes** and variable folders in the import file (`variable_configuration`).
+3. Semantic spacing variables (`section-padding`, `card-padding`) as nested references.
+4. Custom modules as a plugin, starting from `.claude/skills/divi5-module-development/example-plugin`.
 
 ## Ideas not built yet
 - Dynamic Blog module, Contact Form, Email Optin (need a sample export with each module)

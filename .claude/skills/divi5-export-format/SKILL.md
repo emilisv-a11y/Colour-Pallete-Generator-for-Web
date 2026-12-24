@@ -5,6 +5,8 @@ description: Divi 5 presets / global colours / global variables JSON format (the
 
 # Divi 5 export format
 
+> The whole starter pack was imported into a real Divi 5.21 site (24/12/2026): import file, header/footer, a page, dark mode. How Divi itself stores and imports things is in `divi5-theme-internals`; it wins where the two differ.
+
 Learned from a real Divi 5 (5.19.0) "All presets" export the owner supplied. Their file is private: never commit it.
 `src/lib/__tests__/fixtures/divi-export.json` is a synthetic copy with the same structure.
 
@@ -25,7 +27,8 @@ Learned from a real Divi 5 (5.19.0) "All presets" export the owner supplied. The
 
 - IDs: `gcid-` / `gvid-` + **10 lowercase alphanumerics**. Built-in colours: `gcid-primary-color`, `gcid-heading-color`, `gcid-body-color`.
 - Number variables accept **`clamp()`** values (the owner's site uses them), so fluid type and spacing can be Divi variables.
-- Global fonts are content variables: `--et_global_heading_font`, `--et_global_body_font`. They're set in Divi, not in the file.
+- Global fonts are variables of type `fonts` with the ids `--et_global_heading_font`, `--et_global_body_font`. `buildDiviImport` writes them; only an import in the Variable Manager applies them.
+- **Import the file twice:** Variable Manager (colours, sizes, fonts; overwrites) and page menu → Import (presets; existing colours win, changed presets arrive as "… imported" copies). In the Theme Builder, untick "Import Presets".
 
 ## References
 
@@ -58,13 +61,13 @@ Attribute paths seen in the real file:
 |---|---|
 | Heading module | `title.decoration.font.font.desktop.value` = `{ headingLevel, family, color, size, lineHeight }`. `headingLevel` goes in `attrs` + `renderAttrs`, **not** `styleAttrs`. |
 | Text module | `content.decoration.bodyFont.body.font.{desktop,tablet,phone}.value`, plus `content.decoration.headingFont.h1…h6.font.desktop.value`. |
-| Button (group preset `divi/button`, `groupId: designButton`) | `button.decoration.{background, border, font.font, button(icon), spacing, sizing}`. States: `desktop.value`, `desktop.hover`, `desktop.sticky`, `tablet.value`, `phone.value`. |
+| Button (group preset `divi/button`, `groupId: designButton`) | `button.decoration.{background, border, font.font, button(icon), spacing, sizing}`. **Module presets for `divi/button` need padding at `module.decoration.spacing`**; the `button…spacing` path only prints in this group preset. States: `desktop.value`, `desktop.hover`, `desktop.sticky`, `tablet.value`, `phone.value`. |
 | Border radius | `module.decoration.border.desktop.value.radius` = `{ topLeft, topRight, bottomLeft, bottomRight, sync: "on" }`. |
 | Padding | `module.decoration.spacing.desktop.value.padding` = `{ top, right, bottom, left, syncVertical, syncHorizontal }`. |
 | Background | `…decoration.background.desktop.value.color`. |
 | Row gap (group) | `module.decoration.layout.desktop.value.rowGap`. |
 
-Not yet confirmed on a real import: whether `button.decoration.button.desktop.value.enable: "on"` is needed in Divi 5, and the section background attribute path. Ask the owner to test on staging, and update this table if something differs.
+Confirmed on a real import: section background path, button colours/icon off, heading/text presets.
 
 ## How the app builds an import (`buildDiviImport`)
 
@@ -94,10 +97,10 @@ Not yet confirmed on a real import: whether `button.decoration.button.desktop.va
 - **Layout file:** `{ context: 'et_builder', data: { "<postId>": "<markup>" }, presets, global_colors, global_variables, page_settings_meta: null, canvases: { local: [], global: [] }, components: { items: [], order: [] }, images: {}, thumbnails: [] }`.
 - **Markup** is WordPress block comments wrapped in `<!-- wp:divi/placeholder -->…<!-- /wp:divi/placeholder -->`: `<!-- wp:divi/section {json} -->` … `<!-- /wp:divi/section -->`; leaf modules are self-closing `<!-- wp:divi/heading {json} /-->`. JSON escaping as WordPress does: `\"` → `\u0022`, `<` `>` `&` → `\u003c` `\u003e` `\u0026`, `--` → `\u002d\u002d` (`blockAttrs`).
 - Every block has `builderVersion` and `modulePreset: ["<presetId>"]` (or `["default"]`).
-- Paths: row `module.advanced.columnStructure.desktop.value` = `"1_3,1_3,1_3"`; column `module.advanced.type.desktop.value` = `"1_3"`; CSS class `module.advanced.htmlAttributes.desktop.value.class`; admin label `module.meta.adminLabel.desktop.value`; heading text `title.innerContent.desktop.value`; text `content.innerContent.desktop.value` (HTML); button `button.innerContent.desktop.value.text` (link key assumed `linkUrl`); accordion item `title.innerContent` + `content.innerContent` + `module.advanced.open`; text alignment `module.advanced.text.text.desktop.value.orientation`.
-- **Gradient background:** `module.decoration.background.desktop.value.gradient = { enabled: 'on', type: 'circular', directionRadial: 'top left', stops: [{ position: 0, color }], length: '100%', overlaysImage }`. Linear uses `type: 'linear'` + `direction: '135deg'` (assumed, not in the sample).
+- Paths: **columns need `module.decoration.sizing.<bp>.value.flexType`** (`8_24`…, `24_24` on phones; `flexType()`/`flexSizing()` in diviLayouts.ts) and the row `module.decoration.layout.phone.value.flexWrap: "wrap"`; the old `columnStructure` (`"1_3,1_3,1_3"`) alone does nothing in flex rows and pages overflow on phones; image alignment is `module.advanced.align`; CSS class `module.advanced.htmlAttributes.desktop.value.class`; admin label `module.meta.adminLabel.desktop.value`; heading text `title.innerContent.desktop.value`; text `content.innerContent.desktop.value` (HTML); button `button.innerContent.desktop.value.text` (link: `linkUrl`, `linkTarget`); accordion item `title.innerContent` + `content.innerContent` + `module.advanced.open`; text alignment `module.advanced.text.text.desktop.value.orientation`.
+- **Gradient background:** `module.decoration.background.desktop.value.gradient = { enabled: 'on', type: 'circular', directionRadial: 'top left', stops: [{ position: 0, color }], length: '100%', overlaysImage }`. Linear uses `type: 'linear'` + `direction: '135deg'` (confirmed in the source).
 - **Theme Builder file:** `{ context: 'et_theme_builder', templates: [{ title, autogenerated_title, default, enabled, use_on: [...], exclude_from, layouts: { header: { id, enabled }, body, footer }, description }], layouts: { "<id>": { context, data: { "<id>": markup }, images: [], post_title, post_type: 'et_header_layout' | 'et_body_layout' | 'et_footer_layout', theme_builder: { is_global }, global_colors: [], canvases, components, post_meta: [...] } }, presets, global_colors, global_variables, has_default_template, has_global_layouts }`.
-- Unconfirmed: whether Divi 5 renders global colours as `--gcid-<id>` CSS variables (dark mode relies on it), the `use_on` strings, and the button link key. Ask the owner to test on staging.
+- Confirmed: global colours print as `--gcid-<id>` (our dark-mode CSS switches them), the `use_on` strings, the button link key. Keep `is_global` and `has_global_layouts` false, or Divi stops to ask about relinking.
 - **Image module + embedded pictures** (from testpage.json): module `divi/image` with `image.innerContent.desktop.value = { src, id?, width, height, srcset?, alt? }`; the file's top-level `images` maps each picture URL to `{ encoded: "<base64>", url, id? }` and Divi uploads them on import (the app uses `https://example.com/d5-placeholders/<key>.jpg|png`). Theme Builder layouts have `images: []`.
 
 ## Confirmed by the Divi developer docs (dev.elegantthemes.com, `@divi/global-data`)
@@ -107,6 +110,6 @@ Not yet confirmed on a real import: whether `button.decoration.button.desktop.va
 - On the front end references become CSS variables: `var(--gcid-…)` for colours, `var(--gvid-…)` for variables (`resolveGlobalDataToCssVarsInAttrsDeep`). The dark-mode CSS relies on this.
 - Nested colours are supported: HSL filters add up across levels, opacity is overridden, circular references are detected (`resolveNestedGlobalColor`).
 - Gradient stop colours may be colour variable tokens, and gradients themselves can be variables (`processGlobalVariableGradient`, `resolveGlobalGradientVariable`, which also accepts `var(--gvid-…)`).
-- Not documented: nested **number** variables and variable combinations in one field. Wait for the owner's sample before generating them.
+- Nested **number** variables and combinations work (tested): `calc($variable({"type":"number","value":{"name":"gvid-…","settings":{}}})$ + 10px)`. Not generated by the app yet.
 - **Shop module** (from testshoppage.json): `divi/shop` with `title/price/rating/saleBadge/overlayIcon` `.decoration.font|background|icon`, `image.decoration.border.radius`, `elements.advanced.showPagination`, `content.advanced.offsetNumber`; product count/type use Divi's defaults when omitted.
 - **Video module**: `divi/video` with `video.innerContent.desktop.value = { src, id }` and `thumbnail.innerContent.desktop.value = { src, width, height }`.

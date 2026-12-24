@@ -274,6 +274,21 @@ export const colFraction = (w: string) => {
   return a && b ? a / b : 1
 }
 
+/** Divi 5 rows are flex rows: a column's width is `flexType` in 24ths (fifths keep their own names), not the old column structure. */
+export const flexType = (w: string) => {
+  const [a, b] = w.split('_').map(Number)
+  return 24 % b === 0 ? `${(a * 24) / b}_24` : w
+}
+
+/** Column widths per screen size: side by side on desktop, stacked on tablet (four or more columns go two by two), stacked on phones. */
+const flexSizing = (w: string, count: number) => ({
+  sizing: {
+    desktop: { value: { flexType: flexType(w) } },
+    tablet: { value: { flexType: count >= 4 ? '12_24' : '24_24' } },
+    phone: { value: { flexType: '24_24' } },
+  },
+})
+
 /** On a brand section a light button may vanish (light brand colours); the section planner then uses the secondary button. */
 export const brandButtonVariant = (sys: DesignSystem): ButtonItem['variant'] => (sectionStyles(sys).brand.button.label === 'Secondary Button' ? 'secondary' : 'light')
 
@@ -347,7 +362,7 @@ export function sectionBlocks(spec: SectionSpec, build: DiviBuild, prefix: strin
         const key = `${spec.id}-${++imageN}`
         const size = phSize(it.kind, it.ratio)
         return leaf('divi/image', {
-          module: { advanced: { htmlAttributes: { desktop: { value: { class: it.kind === 'avatar' ? 'd5-avatar' : it.kind === 'logo' ? 'd5-logo' : 'd5-img' } } }, ...(center ? { alignment: { desktop: { value: 'center' } } } : {}) } },
+          module: { advanced: { htmlAttributes: { desktop: { value: { class: it.kind === 'avatar' ? 'd5-avatar' : it.kind === 'logo' ? 'd5-logo' : 'd5-img' } } }, ...(center ? { align: { desktop: { value: 'center' } } } : {}) } },
           image: { innerContent: { desktop: { value: { src: placeholderUrl(key, it.kind), width: String(size.w), height: String(size.h), alt: it.label ?? '' } } } },
           ...base,
           modulePreset: ['default'],
@@ -378,10 +393,12 @@ export function sectionBlocks(spec: SectionSpec, build: DiviBuild, prefix: strin
   ]
   for (const row of spec.rows) {
     const structure = row.cols.map((c) => c.width).join(',')
-    out.push(open('divi/row', { module: { advanced: { columnStructure: { desktop: { value: structure } } } }, ...base, modulePreset: ['default'] }))
+    // without `flexWrap: wrap` the full-width columns squeeze next to each other instead of stacking
+    const layout = { desktop: { value: { flexWrap: 'nowrap' } }, tablet: { value: { flexWrap: 'wrap' } }, phone: { value: { flexWrap: 'wrap' } } }
+    out.push(open('divi/row', { module: { advanced: { columnStructure: { desktop: { value: structure } } }, decoration: { layout } }, ...base, modulePreset: ['default'] }))
     for (const col of row.cols) {
       const colClass = col.tone ? `d5-card d5-tile d5-tile-${col.tone}` : col.card ? 'd5-card d5-lift' : ''
-      out.push(open('divi/column', { module: { advanced: { type: { desktop: { value: col.width } }, ...(colClass ? { htmlAttributes: { desktop: { value: { class: colClass } } } } : {}) } }, ...base, modulePreset: ['default'] }))
+      out.push(open('divi/column', { module: { advanced: { type: { desktop: { value: flexType(col.width) } }, ...(colClass ? { htmlAttributes: { desktop: { value: { class: colClass } } } } : {}) }, decoration: flexSizing(col.width, row.cols.length) }, ...base, modulePreset: ['default'] }))
       surface = col.tone === 'brand' ? 'brand' : col.tone === 'dark' ? 'dark' : col.tone || col.card ? 'light' : spec.kind
       col.items.forEach((it) => out.push(item(it, row.align === 'center')))
       surface = spec.kind
@@ -441,7 +458,7 @@ export function buildThemeBuilderFile(sys: DesignSystem, opts: DiviOptions, sour
         images: [],
         post_title: title,
         post_type: spec.part === 'header' ? 'et_header_layout' : 'et_footer_layout',
-        theme_builder: { is_global: true },
+        theme_builder: { is_global: false }, // `true` makes Divi stop and ask whether to relink or duplicate global layouts
         global_colors: [],
         canvases: { local: [], global: [] },
         components: { items: [], order: [] },
@@ -474,7 +491,7 @@ export function buildThemeBuilderFile(sys: DesignSystem, opts: DiviOptions, sour
     global_colors: build.file.global_colors,
     global_variables: build.file.global_variables,
     has_default_template: false,
-    has_global_layouts: true,
+    has_global_layouts: false,
   }
 }
 

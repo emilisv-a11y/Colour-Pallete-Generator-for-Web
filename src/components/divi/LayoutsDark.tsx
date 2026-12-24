@@ -248,7 +248,7 @@ export function LayoutsTab({ sys, source }: { sys: DesignSystem; source: DiviExp
         </>
       )}
       <p className="muted small" style={{ margin: 0 }}>
-        In Divi: open a page in the Visual Builder → Portability (⇅) → Import, or add it to the Divi Library (Divi → Divi Library → Import &amp; Export). Forms and sign-ups are marked where to drop in Divi’s Contact Form or Email Optin module.
+        In Divi: open a page in the Visual Builder → page menu (the cog) → Import, or add it to the Divi Library (Divi → Divi Library → Import &amp; Export). Forms and sign-ups are marked where to drop in Divi’s Contact Form or Email Optin module.
       </p>
 
       <h3 className="rt-h">Header &amp; footer (Theme Builder)</h3>
@@ -282,7 +282,7 @@ export function LayoutsTab({ sys, source }: { sys: DesignSystem; source: DiviExp
         </button>
       </div>
       <p className="muted small" style={{ margin: 0 }}>
-        Divi → Theme Builder → Portability → Import. It adds a template for all pages and posts with the chosen header and footer; change where it's used in the Theme Builder. Replace the text links with a Menu module and the brand name with your logo.
+        Divi → Theme Builder → ⇅ → Import. If the presets are already on the site, untick “Import Presets”, or Divi adds a second copy of each. It adds a template for all pages and posts with the chosen header and footer; change where it's used in the Theme Builder. Replace the text links with a Menu module and the brand name with your logo.
       </p>
     </div>
   )

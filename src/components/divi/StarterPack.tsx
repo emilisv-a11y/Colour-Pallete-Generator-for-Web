@@ -75,7 +75,7 @@ export function StarterPackTab({ sys, source }: { sys: DesignSystem; source: Div
 
   const tree: { path: string; note: string }[] = [
     { path: 'IMPORT-GUIDE.html', note: 'Numbered steps, open this first' },
-    { path: paths.importFile, note: 'Global colours, variables, presets' },
+    { path: paths.importFile, note: 'Colours, sizes, fonts and presets (import it twice, see the guide)' },
     { path: paths.css, note: 'Helper classes for Theme Options' },
     ...(paths.tb ? [{ path: paths.tb, note: 'Header + footer template' }] : []),
     ...paths.pages.map((p) => ({ path: p, note: 'Page layout' })),

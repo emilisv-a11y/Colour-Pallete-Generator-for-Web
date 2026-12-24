@@ -44,11 +44,11 @@ The full roadmap and checklist are in `PLAN.md`; the feature list is in `README.
 
 **27/11/2026:** brand kit fixes, deployed: the type scale previews use the real `clamp()` (`t.css`) instead of a 44px cap (h1–h4 looked equal), and the shadow samples set the light text colour (white on white in dark mode). Same in the handoff brand kit (`handoff.ts`). The owner couldn't run the staging test from a cloud session: their local WordPress (`localhost/onthetop`) needs a session on their own computer (Claude desktop app) or a folder shared via Remote Control.
 
-**Next session starts here:** the owner is testing the Divi imports on a staging site. Ask for the results first and work through the "Staging test checklist" in `PLAN.md`.
+**24/12/2026:** the owner sent the Divi 5.21 theme. Its source was studied (new skills `divi5-theme-internals`, `divi5-module-development` with a tested example plugin) and our starter pack was imported into a throwaway WordPress + Divi site. Fixed: columns didn't stack on phones (Divi 5 flex widths), button padding wasn't applied, light button unreadable in dark mode, image alignment, Theme Builder "relink" question. The import file now carries the global fonts, and all guides say to import it twice (Variable Manager, then page menu). Not covered: Shop/Video sections and every other page layout on real Divi, and the owner's own site with existing content.
 
-**Waiting on the owner:** a presets export containing a nested number variable and a field with a variable combination (calc etc.); the Divi dev docs (`@divi/global-data`) don't document that format. When it arrives: add semantic variables (e.g. `section-padding` → `space-xl-3xl`, `card-padding` → `space-m`) as nested references in `buildDiviImport`, use combinations where a field needs two values, extend `diviRead` (`resolveValue` already resolves nested content refs) and the tests.
+**Next session starts here:** ask which plugin/module the owner wants first, or build one of the "Divi opportunities" in `PLAN.md`. The owner's Divi zip must never be committed; ask for it again if a test site is needed.
 
-Ask the owner what's next. Ideas not built yet: dynamic Blog/Woo Products modules and real Contact Form / Email Optin modules (each needs a sample export with that module), verify Divi imports on staging (button sizes, layouts, Theme Builder, dark mode `--gcid-*`, gradients), proofread Lithuanian copy, more starter kits, layout variants (pricing table module, testimonial module).
+Ask the owner what's next. Ideas not built yet: the "Divi opportunities" in `PLAN.md`, proofread Lithuanian copy, more starter kits, layout variants (pricing table module, testimonial module).
 
 ## Stack and commands
 
@@ -121,6 +121,8 @@ Hosting: Hostinger via `.github/workflows/deploy-hostinger.yml` (FTP upload on e
 ## Skills in this repo
 
 - `.claude/skills/divi5-export-format`: Divi 5 presets/global colours/variables JSON format and how this app builds and merges it.
+- `.claude/skills/divi5-theme-internals`: how Divi 5 works inside (attributes, presets, variables, light/dark modes, import rules, hooks) and how to run a throwaway test site.
+- `.claude/skills/divi5-module-development`: building custom Divi 5 modules/plugins, with a tested example plugin.
 - `.claude/skills/ship-to-live-site`: branch, PR, merge and deploy routine for this repo, and verifying the Hostinger deploy run.
 - `.claude/skills/hostinger-backend`: the PHP API, local full stack, setup and the troubleshooting learned while going live on Hostinger.
 - `.claude/skills/divi-layout-library`: how to add or change Divi sections, full pages, pictures and tiles, and the checks they must pass.

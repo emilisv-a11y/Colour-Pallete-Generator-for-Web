@@ -75,7 +75,11 @@ ${(Object.keys(SECTION_VARS) as SectionKind[]).map((k) => `.pv-sec-${k} { ${SECT
 .d5-table th, .d5-table td { color: inherit; }
 @media (max-width: 980px) {
   .pv-row { grid-template-columns: minmax(0, 1fr) !important; }
+  .pv-row-many { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
   .pv-shop { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 767px) {
+  .pv-row-many { grid-template-columns: minmax(0, 1fr) !important; }
 }
 `
 }
@@ -142,7 +146,7 @@ function sectionHtml(spec: SectionSpec, sys: DesignSystem): string {
     return `<div class="pv-col ${cls}">${parts.join('')}</div>`
   }
   return `<section class="pv-sec pv-sec-${spec.kind}" aria-label="${esc(spec.label)}">${spec.rows
-    .map((r) => `<div class="pv-row ${r.align === 'center' ? 'center' : ''}" style="grid-template-columns:${r.cols.map((c) => `minmax(0, ${colFraction(c.width)}fr)`).join(' ')}">${r.cols.map(colHtml).join('')}</div>`)
+    .map((r) => `<div class="pv-row ${r.cols.length >= 4 ? 'pv-row-many' : ''} ${r.align === 'center' ? 'center' : ''}" style="grid-template-columns:${r.cols.map((c) => `minmax(0, ${colFraction(c.width)}fr)`).join(' ')}">${r.cols.map(colHtml).join('')}</div>`)
     .join('')}</section>`
 }
 

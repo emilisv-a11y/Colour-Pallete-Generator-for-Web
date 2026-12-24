@@ -23,6 +23,18 @@ describe('reading a Divi 5 export', () => {
 describe('building an import file', () => {
   const { file, changes } = buildDiviImport(sys, DEFAULT_DIVI_OPTIONS, source, 1790000000000)
 
+  it('puts button padding where a Divi module preset prints it, and keeps the light button on fixed colours', () => {
+    const items = Object.values(file.presets.module['divi/button'].items)
+    const get = (name: string) => items.find((i) => i.name === name)!.styleAttrs as any
+    const primary = get('Primary Button')
+    expect(primary.module.decoration.spacing.desktop.value.padding.top).toContain('$variable(')
+    expect(primary.button.decoration.spacing).toBeUndefined()
+    const name = (ref: string) => file.global_colors.find(([id]) => id === parseRef(ref)!.name)?.[1].label
+    const light = get('Light Button (on dark or brand)').button.decoration
+    expect(name(light.background.desktop.value.color)).toMatch(/50$/)
+    expect(name(light.font.font.desktop.value.color)).toMatch(/^Primary \d+$/)
+  })
+
   it('has the same top-level shape as a Divi export', () => {
     expect(Object.keys(file)).toEqual(Object.keys(source))
     expect(file.context).toBe('et_builder')
@@ -33,7 +45,12 @@ describe('building an import file', () => {
       expect(c.status).toBe('active')
       expect(c.color.startsWith('#') || parseRef(c.color)?.type === 'color').toBe(true)
     })
-    file.global_variables.forEach((v) => {
+    // the global fonts, applied by Divi's Variable Manager
+    expect(file.global_variables.filter((v) => v.type === 'fonts').map((v) => [v.id, v.value])).toEqual([
+      ['--et_global_heading_font', sys.fonts.heading],
+      ['--et_global_body_font', sys.fonts.body],
+    ])
+    file.global_variables.filter((v) => v.type !== 'fonts').forEach((v) => {
       expect(v.id).toMatch(/^gvid-[a-z0-9]{10}$/)
       expect(v.type).toBe('numbers')
       expect(v.variableType).toBe('numbers')

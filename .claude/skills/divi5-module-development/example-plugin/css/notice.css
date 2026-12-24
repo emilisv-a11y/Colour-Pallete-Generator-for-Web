@@ -1,0 +1,2 @@
+/* Must match `defaultPrintedStyle` in module.json: Divi treats those values as already printed and never outputs them. */
+.d5ex_notice { padding: 24px; }
