@@ -64,8 +64,9 @@ ${(Object.keys(SECTION_VARS) as SectionKind[]).map((k) => `.pv-sec-${k} { ${SECT
 .d5-avatar .ph { width: 96px; height: 96px; border-radius: 50%; overflow: hidden; }
 .pv-row.center .d5-avatar { align-self: center; }
 .d5-logo .ph { aspect-ratio: auto !important; height: 40px; border: 2px dashed currentColor; border-radius: 8px; opacity: 0.45; }
-.pv-acc details { border-bottom: var(--border-thin) solid var(--border); padding: var(--space-s) 0; text-align: left; }
-.pv-acc summary { cursor: pointer; font-weight: 700; color: var(--h); }
+.pv-acc { display: grid; gap: var(--space-xs); }
+.pv-acc details { background: var(--surface); color: var(--text-muted); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; text-align: left; }
+.pv-acc summary { cursor: pointer; font-family: var(--font-heading); font-weight: 700; color: var(--text); }
 .pv-video { position: relative; aspect-ratio: 16 / 9; border-radius: var(--radius); overflow: hidden; }
 .pv-video::after { content: ''; position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform: translate(-30%, -50%); border-style: solid; border-width: 22px 0 22px 36px; border-color: transparent transparent transparent rgb(255 255 255 / 0.9); }
 .pv-shop { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-m); text-align: left; }

@@ -47,7 +47,7 @@ The full roadmap and checklist are in `PLAN.md`; the feature list is in `README.
 
 **24/12/2026:** the owner sent the Divi 5.21 theme. Its source was studied (new skills `divi5-theme-internals`, `divi5-module-development` with a tested example plugin) and our starter pack was imported into a throwaway WordPress + Divi site. Fixed: columns didn't stack on phones (Divi 5 flex widths), button padding wasn't applied, light button unreadable in dark mode, image alignment, Theme Builder "relink" question. The import file now carries the global fonts, and all guides say to import it twice (Variable Manager, then page menu). Not covered: Shop/Video sections and every other page layout on real Divi, and the owner's own site with existing content.
 
-The 22/12 work (linked sizes, form and blog modules) was merged with this and the result re-tested on real Divi: Home, About and Contact. Known gap: Divi's accordion (FAQ) keeps light boxes in dark mode.
+The 22/12 work (linked sizes, form and blog modules) was merged with this and the result re-tested on real Divi: Home, About and Contact. The FAQ accordion is painted with global colours since then, so it follows dark mode too.
 
 **Next session starts here:** ask which plugin/module the owner wants first, or build one of the "Divi opportunities" in `PLAN.md`. The owner's Divi zip must never be committed; ask for it again if a test site is needed.
 
