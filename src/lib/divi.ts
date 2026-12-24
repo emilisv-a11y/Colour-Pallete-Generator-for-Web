@@ -456,22 +456,28 @@ export function buildDiviImport(sys: DesignSystem, opts: DiviOptions, source?: D
         decoration: {
           button: { desktop: { value: { enable: 'on', icon: { enable: 'off' } } } },
           ...(bg ? { background: { desktop: { value: { color: bg }, ...(bgHover ? { hover: { color: bgHover } } : {}) } } } : {}),
-          font: { font: { desktop: { value: { color: text, family: contentRef(DIVI_BODY_FONT), weight: '600' }, hover: { color: textHover } } } },
+          font: { font: { desktop: { value: { color: text, family: contentRef(DIVI_BODY_FONT), weight: '600', size: V('btn-m-font', `${m.fontPx}px`) }, hover: { color: textHover } } } },
           border: { desktop: { value: { radius: radiusObj, styles: { all: { width: '2px', color: border } } }, hover: { styles: { all: { color: borderHover } } } } },
-          spacing: { desktop: { value: { padding } } },
         },
       },
+      // Divi 5 ignores padding under `button.decoration.spacing` in a module preset (only the button option group uses that path)
+      module: { decoration: { spacing: { desktop: { value: { padding } } } } },
     })
     const primary = button(C('primary'), C('primary-hover'), C('on-primary'), C('on-primary'), C('primary'), C('primary-hover'))
     if (opts.presetButtons) {
       addModulePreset('divi/button', 'Primary Button', primary)
       addModulePreset('divi/button', 'Secondary Button', button(C('secondary'), C('secondary-hover'), C('on-secondary'), C('on-secondary'), C('secondary'), C('secondary-hover')))
       addModulePreset('divi/button', 'Outline Button', button(null, C('primary-subtle'), C('primary-text'), C('on-primary-subtle'), C('primary-text'), C('primary-text')))
-      const light = colorIds['neutral.50'] ? colorRef(colorIds['neutral.50']) : scales.neutral[0]
-      addModulePreset('divi/button', 'Light Button (on dark or brand)', button(light, C('surface-raised'), C('primary-text'), C('primary-text'), light, C('surface-raised')))
+      // fixed scale colours, not tokens: this button stays light in dark mode, so its text must stay dark too
+      const fixed = (role: 'neutral' | 'primary', i: number) => (colorIds[`${role}.${STEPS[i]}`] ? colorRef(colorIds[`${role}.${STEPS[i]}`]) : scales[role][i])
+      const light = fixed('neutral', 0),
+        lightHover = fixed('neutral', 1)
+      const ink = scales.primary.findIndex((hex, i) => i >= 5 && contrastRatio(hex, scales.neutral[1]) >= 4.5)
+      const onLight = fixed('primary', ink < 0 ? 10 : ink)
+      addModulePreset('divi/button', 'Light Button (on dark or brand)', button(light, lightHover, onLight, onLight, light, lightHover))
     }
     // forms can't use Button module presets, so the send button has its own option group preset
-    if (opts.presetForms) addGroupPreset('divi/button', 'divi/button', 'button', 'Form Button', primary)
+    if (opts.presetForms) addGroupPreset('divi/button', 'divi/button', 'button', 'Form Button', { button: { decoration: { ...primary.button.decoration, ...primary.module.decoration } } })
   }
 
   if (opts.presetForms) {

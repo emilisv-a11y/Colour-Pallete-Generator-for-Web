@@ -23,6 +23,21 @@ describe('reading a Divi 5 export', () => {
 describe('building an import file', () => {
   const { file, changes } = buildDiviImport(sys, DEFAULT_DIVI_OPTIONS, source, 1790000000000)
 
+  it('puts button padding where a Divi module preset prints it, and keeps the light button on fixed colours', () => {
+    const items = Object.values(file.presets.module['divi/button'].items)
+    const get = (name: string) => items.find((i) => i.name === name)!.styleAttrs as any
+    const primary = get('Primary Button')
+    expect(primary.module.decoration.spacing.desktop.value.padding.top).toContain('$variable(')
+    expect(primary.button.decoration.spacing).toBeUndefined()
+    // the option group preset is the other way round
+    const form = Object.values(file.presets.group['divi/button'].items).find((i) => i.name === 'Form Button')!.styleAttrs as any
+    expect(form.button.decoration.spacing.desktop.value.padding.top).toContain('$variable(')
+    const name = (ref: string) => file.global_colors.find(([id]) => id === parseRef(ref)!.name)?.[1].label
+    const light = get('Light Button (on dark or brand)').button.decoration
+    expect(name(light.background.desktop.value.color)).toMatch(/50$/)
+    expect(name(light.font.font.desktop.value.color)).toMatch(/^Primary \d+$/)
+  })
+
   it('has the same top-level shape as a Divi export', () => {
     expect(Object.keys(file)).toEqual(Object.keys(source))
     expect(file.context).toBe('et_builder')

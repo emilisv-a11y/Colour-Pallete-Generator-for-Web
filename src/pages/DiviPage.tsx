@@ -299,10 +299,10 @@ function ImportTab({ sys, source }: { sys: NonNullable<ReturnType<typeof useDesi
         </Button>
       </div>
       <p className="muted small" style={{ margin: 0 }}>
-        Import it in Divi the same way you exported your presets. The headings, text and buttons use Divi's global heading and body fonts. {opts.globalFonts ? 'After the import, check in Divi that they are' : 'Set them in Divi to'}{' '}
+        Import this file twice in the Visual Builder. First in the <strong>Variable Manager</strong> (Import &amp; Export Variables): it sets the colours, sizes and, with “Global fonts” on, the fonts (
         <strong style={{ fontFamily: fontStack(sys.fonts.heading, sys.fonts.meta) }}>{sys.fonts.heading}</strong> and{' '}
-        <strong style={{ fontFamily: fontStack(sys.fonts.body, sys.fonts.meta) }}>{sys.fonts.body}</strong>. This file follows the structure of a real Divi 5 export, but try it on a staging
-        site or after a backup first.
+        <strong style={{ fontFamily: fontStack(sys.fonts.body, sys.fonts.meta) }}>{sys.fonts.body}</strong>). Then from the <strong>page menu → Import</strong>, with “Import Presets” ticked, for the presets. Divi
+        never overwrites a preset that is already on the site: a changed one arrives as a copy called “… imported”. Back up first.
       </p>
       {showAll && (
         <>
@@ -474,7 +474,7 @@ function ChecklistTab({ sys }: { sys: NonNullable<ReturnType<typeof useDesignSys
     {
       id: 'import',
       title: 'Import the Divi 5 file',
-      body: 'Download it from the Import file tab and import it where you exported your presets. Your global colours, variables and presets appear in the builder.',
+      body: 'Download it from the Import file tab. Import it in the Variable Manager (colours, sizes, fonts), then from the page menu → Import with “Import Presets” ticked.',
     },
     {
       id: 'check',

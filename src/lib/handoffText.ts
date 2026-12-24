@@ -29,8 +29,8 @@ const en = {
   steps: [
     'Back up the website and export the current Divi presets.',
     'Fonts: upload the "fonts" folder to the child theme (e.g. /wp-content/themes/your-child-theme/fonts/) and add the contents of fonts/fonts.css to the child theme stylesheet. Turn off Google Fonts loading in Divi\'s Theme Options.',
-    'Set Divi\'s global heading font to {heading} and body font to {body}.',
-    'Import divi/divi5-import.json where Divi presets are imported. Global colours, variables and presets appear in the builder.',
+    'Import divi/divi5-import.json in the Visual Builder\'s Variable Manager. It sets the global colours, sizes and fonts ({heading} for headings, {body} for text).',
+    'Import the same file from the page menu → Import, with “Import Presets” ticked, to add the presets.',
     'Optional: paste divi/divi-custom.css into Divi → Theme Options → Custom CSS for dark-mode colours and helper classes.',
     'Use the section, heading, text and button presets. divi/section-plan.html shows which preset goes on which background.',
     'Check the site on a phone, tablet and desktop.',
@@ -106,8 +106,8 @@ const lt: Dict = {
   steps: [
     'Padarykite svetainės atsarginę kopiją ir eksportuokite esamus Divi šablonus.',
     'Šriftai: įkelkite aplanką „fonts“ į vaikinę temą (pvz., /wp-content/themes/jūsų-vaikinė-tema/fonts/) ir failo fonts/fonts.css turinį įtraukite į vaikinės temos stilių failą. Divi „Theme Options“ nustatymuose išjunkite Google šriftų įkėlimą.',
-    'Divi nustatymuose pasirinkite antraščių šriftą {heading} ir pagrindinio teksto šriftą {body}.',
-    'Importuokite divi/divi5-import.json ten, kur importuojami Divi šablonai. Globalios spalvos, kintamieji ir šablonai atsiras redaktoriuje.',
+    'Importuokite divi/divi5-import.json per Visual Builder → Variable Manager. Bus nustatytos globalios spalvos, dydžiai ir šriftai ({heading} antraštėms, {body} tekstui).',
+    'Tą patį failą importuokite dar kartą per puslapio meniu → Import, pažymėję „Import Presets“: bus pridėti šablonai (presetai).',
     'Pasirinktinai: įklijuokite divi/divi-custom.css į Divi → Theme Options → Custom CSS (tamsaus režimo spalvos ir pagalbinės klasės).',
     'Naudokite sekcijų, antraščių, teksto ir mygtukų šablonus. Faile divi/section-plan.html nurodyta, kurį šabloną naudoti ant kurio fono.',
     'Patikrinkite svetainę telefone, planšetėje ir kompiuteryje.',

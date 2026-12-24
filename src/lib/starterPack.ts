@@ -36,14 +36,17 @@ const TEXT = {
     intro: 'Everything to set up {name} on a Divi 5 site, numbered in the order to import it. Work on a staging site first.',
     files: 'Files',
     backup: ['Back up the site', 'Take a full backup and export your current Divi presets, so you can roll back.'],
-    fonts: ['Set the global fonts', 'Divi → Theme Options → General: set the heading font to {heading} and the body font to {body}. The presets use these global fonts.'],
+    variables: [
+      'Import the colours, sizes and fonts',
+      'Open any page in the Visual Builder → Variable Manager (the database icon on the left) → Import & Export Variables → Import, and choose this file. It sets the global colours, the sizes, and the global fonts ({heading} for headings, {body} for text). Import it here first: the page importer in the next steps keeps colours the site already has.',
+    ],
     importFile: [
-      'Import the design system',
-      'Import this file where Divi presets are imported (Visual Builder → Portability ⇅ → Import, tick “Import presets”). It adds the global colours, variables and presets.',
+      'Import the presets',
+      'Import the same file once more: Visual Builder → page menu (the cog, top left) → Import, with “Import Presets” ticked. It adds the heading, text, button and section presets. Import presets once only: when a preset has changed since, Divi keeps the old one and adds a copy called “… imported”.',
     ],
     css: ['Add the CSS', 'Paste it into Divi → Theme Options → General → Custom CSS (or your child theme’s style.css). It adds the helper classes the layouts use: cards, tiles, hover and focus states.'],
-    tb: ['Import the header and footer', 'Divi → Theme Builder → Portability → Import. It adds a template for all pages and posts; replace the text links with a Menu module and the name with your logo.'],
-    pages: ['Import the pages', 'Create each page, open it in the Visual Builder → Portability (⇅) → Import. Or import them into Divi → Divi Library. Placeholder pictures go into the Media Library; replace them and the text.'],
+    tb: ['Import the header and footer', 'Divi → Theme Builder → ⇅ → Import. Untick “Import Presets” (they are already on the site, and Divi would add a second copy of each one). It adds a template for all pages and posts; replace the text links with a Menu module and the name with your logo.'],
+    pages: ['Import the pages', 'Create each page, open it in the Visual Builder → page menu (the cog, top left) → Import. Or import them into Divi → Divi Library. Placeholder pictures go into the Media Library; replace them and the text.'],
     dark: [
       'Turn on dark mode',
       'Paste dark-mode.css under the other CSS. In Divi → Theme Options → Integration put head-script.html in “Add code to the <head>” and body-script.html in “Add code to the <body>”.',
@@ -59,14 +62,17 @@ const TEXT = {
     intro: 'Viskas, ko reikia {name} įdiegti Divi 5 svetainėje, sunumeruota importavimo tvarka. Pirmiausia išbandykite bandomojoje (staging) svetainėje.',
     files: 'Failai',
     backup: ['Pasidarykite atsarginę kopiją', 'Padarykite pilną svetainės kopiją ir eksportuokite dabartinius Divi presetus, kad galėtumėte grįžti atgal.'],
-    fonts: ['Nustatykite pagrindinius šriftus', 'Divi → Theme Options → General: antraščių šriftas {heading}, teksto šriftas {body}. Presetai naudoja šiuos šriftus.'],
+    variables: [
+      'Importuokite spalvas, dydžius ir šriftus',
+      'Atidarykite bet kurį puslapį Visual Builder → Variable Manager (duomenų bazės piktograma kairėje) → Import & Export Variables → Import ir pasirinkite šį failą. Bus nustatytos globalios spalvos, dydžiai ir pagrindiniai šriftai ({heading} antraštėms, {body} tekstui). Pradėkite nuo šio žingsnio: toliau naudojamas puslapių importas palieka svetainėje jau esančias spalvas.',
+    ],
     importFile: [
-      'Importuokite dizaino sistemą',
-      'Importuokite šį failą ten, kur importuojami Divi presetai (Visual Builder → Portability ⇅ → Import, pažymėkite „Import presets“). Bus pridėtos globalios spalvos, kintamieji ir presetai.',
+      'Importuokite presetus',
+      'Importuokite tą patį failą dar kartą: Visual Builder → puslapio meniu (krumpliaratis viršuje kairėje) → Import, pažymėkite „Import Presets“. Bus pridėti antraščių, teksto, mygtukų ir sekcijų presetai. Presetus importuokite tik vieną kartą: jei presetas pasikeitė, Divi palieka senąjį ir prideda kopiją „… imported“.',
     ],
     css: ['Pridėkite CSS', 'Įklijuokite į Divi → Theme Options → General → Custom CSS (arba vaikinės temos style.css). Jame yra maketų naudojamos klasės: kortelės, plytelės, hover ir fokusavimo būsenos.'],
-    tb: ['Importuokite antraštę ir poraštę', 'Divi → Theme Builder → Portability → Import. Bus pridėtas šablonas visiems puslapiams ir įrašams; tekstines nuorodas pakeiskite Menu moduliu, pavadinimą – logotipu.'],
-    pages: ['Importuokite puslapius', 'Sukurkite puslapį, atidarykite jį Visual Builder → Portability (⇅) → Import. Arba importuokite į Divi → Divi Library. Paveikslėliai-pakaitalai įkeliami į Media Library; pakeiskite juos ir tekstą.'],
+    tb: ['Importuokite antraštę ir poraštę', 'Divi → Theme Builder → ⇅ → Import. Nuimkite „Import Presets“ varnelę (presetai jau yra svetainėje, Divi pridėtų antrą kiekvieno kopiją). Bus pridėtas šablonas visiems puslapiams ir įrašams; tekstines nuorodas pakeiskite Menu moduliu, pavadinimą – logotipu.'],
+    pages: ['Importuokite puslapius', 'Sukurkite puslapį, atidarykite jį Visual Builder → puslapio meniu (krumpliaratis viršuje kairėje) → Import. Arba importuokite į Divi → Divi Library. Paveikslėliai-pakaitalai įkeliami į Media Library; pakeiskite juos ir tekstą.'],
     dark: [
       'Įjunkite tamsųjį režimą',
       'Įklijuokite dark-mode.css po kitu CSS. Divi → Theme Options → Integration: head-script.html į „Add code to the <head>“, body-script.html į „Add code to the <body>“.',
@@ -100,7 +106,7 @@ function guideSteps(sys: DesignSystem, sp: StarterPackOptions, p: ReturnType<typ
   const fill = (s: string) => s.replace('{heading}', sys.fonts.heading).replace('{body}', sys.fonts.body)
   const steps: Step[] = [
     { title: t.backup[0], body: t.backup[1] },
-    { title: t.fonts[0], body: fill(t.fonts[1]) },
+    { title: t.variables[0], body: fill(t.variables[1]), files: [p.importFile] },
     { title: t.importFile[0], body: t.importFile[1], files: [p.importFile] },
     { title: t.css[0], body: t.css[1], files: [p.css] },
   ]

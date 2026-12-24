@@ -442,7 +442,7 @@ export function sectionBlocks(spec: SectionSpec, build: DiviBuild, prefix: strin
         const key = `${spec.id}-${++imageN}`
         const size = phSize(it.kind, it.ratio)
         return leaf('divi/image', {
-          module: { advanced: { htmlAttributes: { desktop: { value: { class: it.kind === 'avatar' ? 'd5-avatar' : it.kind === 'logo' ? 'd5-logo' : 'd5-img' } } }, ...(center ? { alignment: { desktop: { value: 'center' } } } : {}) } },
+          module: { advanced: { htmlAttributes: { desktop: { value: { class: it.kind === 'avatar' ? 'd5-avatar' : it.kind === 'logo' ? 'd5-logo' : 'd5-img' } } }, ...(center ? { align: { desktop: { value: 'center' } } } : {}) } },
           image: { innerContent: { desktop: { value: { src: placeholderUrl(key, it.kind), width: String(size.w), height: String(size.h), alt: it.label ?? '' } } } },
           ...base,
           modulePreset: ['default'],
@@ -566,7 +566,7 @@ export function buildThemeBuilderFile(sys: DesignSystem, opts: DiviOptions, sour
         images: [],
         post_title: title,
         post_type: spec.part === 'header' ? 'et_header_layout' : 'et_footer_layout',
-        theme_builder: { is_global: true },
+        theme_builder: { is_global: false }, // `true` makes Divi stop and ask whether to relink or duplicate global layouts
         global_colors: [],
         canvases: { local: [], global: [] },
         components: { items: [], order: [] },
@@ -599,7 +599,7 @@ export function buildThemeBuilderFile(sys: DesignSystem, opts: DiviOptions, sour
     global_colors: build.file.global_colors,
     global_variables: build.file.global_variables,
     has_default_template: false,
-    has_global_layouts: true,
+    has_global_layouts: false,
   }
 }
 

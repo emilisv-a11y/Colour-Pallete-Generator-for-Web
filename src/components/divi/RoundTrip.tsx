@@ -367,7 +367,8 @@ export function DiffTab({ sys, source }: { sys: DesignSystem; source: DiviExport
         </button>
       </div>
       <p className="muted small" style={{ margin: 0 }}>
-        Import it in Divi the same way you exported your presets, on a staging site or after a backup first.
+        Colours and variables: import the file in Divi's Variable Manager, which updates them everywhere they are used. Presets: import it from the page menu with “Import Presets” ticked; Divi adds changed presets as a copy called “… imported”
+        instead of overwriting the old one. Use a staging site or back up first.
       </p>
     </div>
   )

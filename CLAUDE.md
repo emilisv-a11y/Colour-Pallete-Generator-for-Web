@@ -27,7 +27,7 @@ A colour palette and design-system platform for web design, with extra tools for
 | Layout library v2 | 27 sections in 5 groups, 6 full pages, placeholder pictures, 2 headers + 2 footers | live |
 | Layouts v3 | 46 sections in 9 groups, 13 full pages, Shop/Video modules, large iframe preview, hover/focus states, rem units, gradient stops linked to global colours | live |
 | Redesign (Tremor) | Phase 1: Tailwind v4 + Tremor, left sidebar, dialogs/sign-in. Phase 2: Generator, Design system, Divi 5, Contrast, Library on Tremor pieces + saves timeline + Divi starter pack. Phase 3: Overview (project home) with guided first steps + summary cards. Phase 4: all other pages on `PageHeader`/`PageTabs`/Tremor buttons, dead legacy CSS pruned | all 4 phases live (04/12/2026) |
-| Divi 5 format match | Compared with the owner's full Divi 5 design system (22 files): flex columns, global fonts, linked size variables, real Contact Form / Email Optin / Blog modules | built 22/12/2026, waiting for review; not yet imported into a real site |
+| Divi 5 format match | Compared with the owner's full Divi 5 design system (22 files): flex columns, global fonts, linked size variables, real Contact Form / Email Optin / Blog modules; then tested on real Divi 5.21 and fixed (24/12/2026) | live |
 | Projects | Client projects (sidebar switcher, `/projects`) + handoff ZIP (EN/LT) | live |
 | Backend | PHP/MySQL API on Hostinger Business: sign-in, team, sync, client review links (`#/review/<token>`) | **live at https://webtools.emilisvastakas.co.uk** (setup done; files in `public_html/webtools`). The whole app is behind a sign-in screen there (`LoginGate`). |
 
@@ -45,11 +45,15 @@ The full roadmap and checklist are in `PLAN.md`; the feature list is in `README.
 
 **27/11/2026:** brand kit fixes, deployed: the type scale previews use the real `clamp()` (`t.css`) instead of a 44px cap (h1–h4 looked equal), and the shadow samples set the light text colour (white on white in dark mode). Same in the handoff brand kit (`handoff.ts`). The owner couldn't run the staging test from a cloud session: their local WordPress (`localhost/onthetop`) needs a session on their own computer (Claude desktop app) or a folder shared via Remote Control.
 
-**Next session starts here:** the owner is testing the Divi imports on a staging site. Ask for the results first and work through the "Staging test checklist" in `PLAN.md`.
+**24/12/2026:** the owner sent the Divi 5.21 theme. Its source was studied (new skills `divi5-theme-internals`, `divi5-module-development` with a tested example plugin) and our starter pack was imported into a throwaway WordPress + Divi site. Fixed: columns didn't stack on phones (Divi 5 flex widths), button padding wasn't applied, light button unreadable in dark mode, image alignment, Theme Builder "relink" question. The import file now carries the global fonts, and all guides say to import it twice (Variable Manager, then page menu). Not covered: Shop/Video sections and every other page layout on real Divi, and the owner's own site with existing content.
+
+The 22/12 work (linked sizes, form and blog modules) was merged with this and the result re-tested on real Divi: Home, About and Contact. Known gap: Divi's accordion (FAQ) keeps light boxes in dark mode.
+
+**Next session starts here:** ask which plugin/module the owner wants first, or build one of the "Divi opportunities" in `PLAN.md`. The owner's Divi zip must never be committed; ask for it again if a test site is needed.
 
 **Linked sizes (`linkVars`, on by default):** headings are `calc()` mixes of `text-base` and the largest heading, spaces are multiples of `space-s`, radius-s/l come from `radius-m`, and `section-padding`/`card-padding` point at spaces. `DiviBuild.plain` holds each written-out value; `diffSite` uses it when a base size differs on the site. No `pow()` or length ÷ length in our output, for browser safety. The owner's sample files must never be committed; tests in `diviNative.test.ts` are synthetic.
 
-Ask the owner what's next. Ideas not built yet: reusable Divi components in the export, native Divi variable modes for dark mode, Woo Products beyond the Shop module, verify Divi imports on staging (button sizes, layouts, Theme Builder, dark mode `--gcid-*`, gradients), proofread Lithuanian copy, more starter kits, layout variants (pricing table module, testimonial module).
+Ask the owner what's next. Ideas not built yet: the "Divi opportunities" in `PLAN.md`, reusable Divi components in the export, Woo Products beyond the Shop module, proofread Lithuanian copy, more starter kits, layout variants (pricing table module, testimonial module).
 
 ## Stack and commands
 
@@ -122,6 +126,8 @@ Hosting: Hostinger via `.github/workflows/deploy-hostinger.yml` (FTP upload on e
 ## Skills in this repo
 
 - `.claude/skills/divi5-export-format`: Divi 5 presets/global colours/variables JSON format and how this app builds and merges it.
+- `.claude/skills/divi5-theme-internals`: how Divi 5 works inside (attributes, presets, variables, light/dark modes, import rules, hooks) and how to run a throwaway test site.
+- `.claude/skills/divi5-module-development`: building custom Divi 5 modules/plugins, with a tested example plugin.
 - `.claude/skills/ship-to-live-site`: branch, PR, merge and deploy routine for this repo, and verifying the Hostinger deploy run.
 - `.claude/skills/hostinger-backend`: the PHP API, local full stack, setup and the troubleshooting learned while going live on Hostinger.
 - `.claude/skills/divi-layout-library`: how to add or change Divi sections, full pages, pictures and tiles, and the checks they must pass.

@@ -57,6 +57,26 @@ describe('layout library', () => {
     })
     expect(String(colour)).toMatch(/^\$variable\(|^#/)
   })
+  // checked against a real Divi 5.21 site: rows are flex rows, so columns need `flexType` widths and wrapping to stack on phones
+  it('gives every column a Divi 5 flex width that adds up to 24 and stacks on phones', () => {
+    const { file } = buildLayoutFile(sys, DEFAULT_DIVI_OPTIONS, LAYOUTS.map((l) => l.id))
+    type N = { name: string; attrs: any; children: unknown[] }
+    const width = (f: string) => f.split('_').map(Number).reduce((a, b) => a / b)
+    let rows = 0
+    const walk = (n: N) => {
+      if (n.name === 'divi/row') {
+        rows++
+        expect(n.attrs.module.decoration.layout.phone.value.flexWrap).toBe('wrap')
+        const cols = (n.children as N[]).map((c) => c.attrs.module.decoration.sizing)
+        expect(cols.reduce((a, c) => a + width(c.desktop.value.flexType), 0)).toBeCloseTo(1, 5)
+        cols.forEach((c) => expect(c.phone.value.flexType).toBe('24_24'))
+      }
+      ;(n.children as N[]).forEach(walk)
+    }
+    ;(parseBlocks(Object.values(file.data as unknown as Record<string, string>)[0]) as N[]).forEach(walk)
+    expect(rows).toBeGreaterThan(40)
+  })
+
   it('builds a Theme Builder file shaped like a real export', () => {
     const tb = buildThemeBuilderFile(sys, DEFAULT_DIVI_OPTIONS)
     expect(tb.context).toBe('et_theme_builder')
@@ -65,7 +85,9 @@ describe('layout library', () => {
     const footer = tb.layouts[t.layouts.footer.id] as { post_type: string; data: Record<string, string> }
     expect(header.post_type).toBe('et_header_layout')
     expect(footer.post_type).toBe('et_footer_layout')
-    expect(header.theme_builder.is_global).toBe(true)
+    // `true` makes Divi stop and ask whether to relink or duplicate global layouts
+    expect(header.theme_builder.is_global).toBe(false)
+    expect(tb.has_global_layouts).toBe(false)
     expect(Object.keys(header.data)).toEqual([String(t.layouts.header.id)])
     expect(() => parseBlocks(Object.values(footer.data)[0])).not.toThrow()
   })
