@@ -66,7 +66,7 @@ Stack: Vite, React, TypeScript, `culori` (colour maths), hash routing, static ho
 - [x] Starter kits: 8 kits in 4 groups (Latin Extended fonts, all contrast checks pass) → new project with system, palette and section plan
 - [x] Kits redesign: Bistro and Counsel rebuilt with more white space, own 3D pictures, smooth scroll effects and large footers (24/12/2026, second version)
 - [x] New kits, round 1: Pamaina (SaaS), Pikselis (LED screens), Kregždė (sports club)
-- [ ] Round 2: online shop (replaces "Fresh shop"), retail shop, car dealer
+- [x] Round 2: Putos (online soap shop, replaces "Fresh shop"), Lentyna (homeware shop), Rida (used cars)
 - [ ] Round 3: IT company, tuition, sports (gym or coach)
 - [ ] Round 4: media, portfolio (replaces "Studio"), personal
 - [ ] Later: café, consultant, spa, clinic in the same style

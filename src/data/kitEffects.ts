@@ -11,11 +11,14 @@ import { bistro } from './kits/bistro'
 import { club } from './kits/club'
 import { law } from './kits/law'
 import { led } from './kits/led'
+import { lentyna } from './kits/lentyna'
+import { putos } from './kits/putos'
+import { rida } from './kits/rida'
 import { saas } from './kits/saas'
 import { LENIS } from './lenis'
 
 export type { KitId }
-export const KITS: Kit[] = [bistro, law, saas, led, club]
+export const KITS: Kit[] = [bistro, law, saas, led, club, putos, lentyna, rida]
 export const KIT_SECTIONS: SectionSpec[] = KITS.flatMap((k) => k.sections.map((s) => ({ ...s, group: k.group, kit: k.id })))
 export const KIT_PAGES = KITS.map((k) => k.page)
 
@@ -29,6 +32,9 @@ const SHARED = `
 .k-view{width:100%;max-width:none;margin:0;overflow:hidden;height:max(88vh,30rem);height:max(88svh,30rem)}
 .k-view .et_pb_image_wrap{display:block;width:100%;height:100%}
 .k-view img{width:100%;height:112%;max-width:none;object-fit:cover;transform:translateY(calc(var(--p,.5)*-10.7%))}
+.k-par{width:100%;max-width:none;margin:0;overflow:hidden;position:relative}
+.k-par .et_pb_image_wrap{display:block;width:100%;height:100%}
+.k-par img{display:block;width:100%;height:112%;max-width:none;object-fit:cover;transform:translateY(calc(var(--p,.5)*-10.7%))}
 .k-foot a{text-decoration:none;line-height:2.1}
 .k-foot a:hover{text-decoration:underline}
 .et_pb_contact_field_checkbox label{color:var(--text)}
@@ -37,7 +43,7 @@ const SHARED = `
 .k-word{user-select:none;pointer-events:none}
 .k-word p{font-family:var(--font-heading);margin:0;overflow-wrap:normal;white-space:nowrap}
 .d5fx body{overflow-x:clip}
-@media(max-width:980px){.k-view{height:70vh;height:70svh}}
+@media(max-width:980px){.k-head .et_pb_menu__wrap{margin-left:auto}.k-view{height:70vh;height:70svh}}
 `
 
 /** Divi prints its own settings with long selectors and !important, so ours need more weight of the same kind. */

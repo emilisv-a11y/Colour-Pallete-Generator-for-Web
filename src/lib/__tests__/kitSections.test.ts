@@ -16,7 +16,7 @@ const markupOf = (data: unknown) => Object.values(data as Record<string, string>
 
 describe('kits with their own design', () => {
   it('come with a page, header and footer that exist', () => {
-    expect(kits.map((k) => k.id).sort()).toEqual(['club', 'law', 'led', 'restaurant', 'saas'])
+    expect(kits.map((k) => k.id).sort()).toEqual(['club', 'law', 'led', 'lentyna', 'putos', 'restaurant', 'rida', 'saas'])
     for (const k of kits) {
       const page = KIT_PAGES.find((p) => p.id === k.site!.page)!
       expect(page.sections).toEqual(k.layouts)

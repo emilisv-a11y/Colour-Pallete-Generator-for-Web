@@ -17,8 +17,8 @@ describe('layout library', () => {
     expect(new Set(LAYOUTS.map((l) => l.id)).size).toBe(LAYOUTS.length)
     for (const g of LAYOUT_GROUPS) expect(LAYOUTS.filter((l) => l.group === g.id && !l.part).length, g.id).toBeGreaterThanOrEqual(g.id === 'shop' ? 4 : 2)
     expect(LAYOUTS.filter((l) => !l.part).length).toBeGreaterThanOrEqual(26)
-    expect(LAYOUTS.filter((l) => l.part === 'header').length).toBe(7)
-    expect(LAYOUTS.filter((l) => l.part === 'footer').length).toBe(7)
+    expect(LAYOUTS.filter((l) => l.part === 'header').length).toBe(10)
+    expect(LAYOUTS.filter((l) => l.part === 'footer').length).toBe(10)
   })
   it('every section builds valid blocks with Divi column structures and real presets', () => {
     for (const spec of LAYOUTS) {

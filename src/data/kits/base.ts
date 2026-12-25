@@ -3,7 +3,7 @@
 
 import type { Col, FormItem, Item, LayoutGroup, Row, SectionSpec, TextItem } from '../../lib/diviLayouts'
 
-export type KitId = 'bistro' | 'law' | 'saas' | 'led' | 'club'
+export type KitId = 'bistro' | 'law' | 'saas' | 'led' | 'club' | 'putos' | 'lentyna' | 'rida'
 export type Kit = { id: KitId; group: LayoutGroup; page: { id: string; label: string; sections: string[] }; sections: SectionSpec[]; css: string; js?: string }
 
 /** Space above and below a normal kit section. */
