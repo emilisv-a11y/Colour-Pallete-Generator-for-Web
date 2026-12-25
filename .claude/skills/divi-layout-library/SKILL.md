@@ -41,15 +41,18 @@ Rules:
 
 ## Kits with their own design (`src/data/kits/`, `src/data/kitEffects.ts`)
 
-Bistro, Counsel, Pamaina (SaaS), Pikselis (LED screens) and Kregždė (sports club) each have their own sections, page, header, footer, pictures, dark mode, CSS and scroll effects. No section is shared between kits, and no two kits may show prices, contact or footer the same way.
+Bistro, Counsel, Pamaina (SaaS), Pikselis (LED screens), Kregždė (sports club), Putos (online soap shop), Lentyna (homeware shop) and Rida (used cars) each have their own sections, page, header, footer, pictures, dark mode, CSS and scroll effects. No section is shared between kits, and no two kits may show prices, contact or footer the same way.
 
 - One file per kit: `sections`, `page`, `css`, optional `js`. Helpers (`wide`, `full`, `col`, `h`, `t`, `pic`, `btn`, `form`, `header`, `AIR`) are in `kits/base.ts`. `kitEffects.ts` collects them (`KIT_SECTIONS`, `KIT_PAGES`) and builds `kitCode(ids, sys, page)`. A starter kit points at its parts with `site: { page, header, footer }`.
 - **The CSS and script travel in the file itself**: one Code module "Styles and scroll effects (keep this)" (`k-code` section, zero height) at the top of every page/header/footer file with kit sections. Only page files carry the smooth-scroll library (`data/lenis.ts`, MIT, keep its notice).
 - **Specificity:** Divi prints ids and `!important`, so `force()` prefixes every selector with `:root:not(#k#k)` and adds `!important`. `.d5fx` must be the first part of a selector. Custom properties and keyframes stay untouched.
 - **Engine:** classes `fx-pass` (while passing the screen), `fx-in` (while entering) and `fx-pin` (sticky section) get `--p` from 0 to 1; style with `.d5fx … var(--p)`. `on(el, fn)` gives kit scripts the same number. `data-pick="Option"` on a link pre-selects a form option. Without scripts, with reduced motion and in the Visual Builder nothing moves and everything must be readable: hide things only under `.d5fx`.
 - Divi sections are flex columns with a row gap: set `row-gap:0` where rows must touch. `#page-container` gets the page background so gaps don't flash white in dark mode.
-- Pictures are own 3D renders in `public/kit-photos/*.webp` (see `CREDITS.md`). Divi imports pictures in batches of five; its own import screen pages through them, a script has to as well.
+- Pictures in `public/kit-photos/*.webp` are own 3D renders or Unsplash photos. A photo only goes in after its own Unsplash page was opened and showed the free licence; add it to `CREDITS.md` with photographer and page, and cover number plates. Keep sprites within 2560px on both sides (WordPress shrinks bigger pictures). Divi imports pictures in batches of five; its own import screen pages through them, a script has to as well.
 - The large preview scrolls inside a real screen size for these kits (`scrolls` in `LayoutPreview.tsx`), otherwise sticky effects can't be seen.
+- `k-par` is the shared picture box that drifts while it passes. Absolutely placed text needs `position:static` on every Divi wrapper up to the pinned column (heading, heading container, text, text inner), or it lands in a zero-height box.
+- `:is(a, x::before)` never matches the pseudo-element: write such selectors as a list.
+- Putos is made for WooCommerce: links go to `/product/<slug>/` and `/cart/`, and its CSS (carried by the header template) colours WooCommerce's buttons and prices.
 - Token `overrides` per kit fix what the generated tokens get wrong; `phaseC.test.ts` checks contrast, `kitSections.test.ts` checks links, form choices, the code module and pictures.
 - Before shipping, import on real Divi and check 1440/820/390, light and dark, header and footer through the Theme Builder.
 

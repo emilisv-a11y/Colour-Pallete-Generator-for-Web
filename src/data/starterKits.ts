@@ -6,7 +6,7 @@ import type { TypeSettings } from '../lib/typography'
 import type { DesignSystem } from '../lib/system'
 import type { EffectSettings, ShadowTint } from '../lib/effects'
 
-export type KitGroup = 'food' | 'professional' | 'health' | 'shops' | 'tech' | 'sport'
+export type KitGroup = 'food' | 'professional' | 'health' | 'shops' | 'tech' | 'sport' | 'cars'
 
 export type StarterKit = {
   id: string
@@ -33,6 +33,7 @@ export const KIT_GROUPS: { id: KitGroup; label: string }[] = [
   { id: 'professional', label: 'Professional services' },
   { id: 'tech', label: 'Software & technology' },
   { id: 'sport', label: 'Sports clubs' },
+  { id: 'cars', label: 'Cars' },
   { id: 'health', label: 'Health & beauty' },
   { id: 'shops', label: 'Shops & creative' },
 ]
@@ -217,18 +218,85 @@ export const STARTER_KITS: StarterKit[] = [
     tips: ['Larger buttons and body text help older patients.', 'Answer common worries in the FAQ (price, pain, waiting time).', 'Teal reads as clean and medical; orange keeps it friendly.'],
   },
   {
-    id: 'shop',
+    id: 'putos',
     group: 'shops',
-    name: 'Fresh shop',
-    for: 'Online shops, fashion, gifts',
-    palette: ['#e63e6d', '#1b1b3a', '#ffb627', '#5c5f6b'],
-    fonts: { heading: 'Poppins', body: 'Inter' },
-    radius: 8,
-    type: { minBase: 16, maxBase: 17, minRatio: 1.2, maxRatio: 1.25 },
-    effects: { shadowTint: 'brand', shadowStrength: 1.2 },
-    plan: ['brand', 'light', 'surface', 'dark', 'light'],
-    layouts: ['hero', 'features', 'testimonials', 'faq', 'cta'],
-    tips: ['Product photos on plain light backgrounds make the brand colour pop.', 'Use the yellow accent for sale badges only.', 'Keep "Add to cart" in the primary colour everywhere.'],
+    name: 'Putos',
+    for: 'Online shops: cosmetics, gifts, food, small ranges',
+    palette: ['#23261f', '#c9beb0', '#cdbab2', '#5b5f53'],
+    fonts: { heading: 'Marcellus', body: 'Figtree' },
+    radius: 0,
+    type: { minBase: 17, maxBase: 17, minRatio: 1.22, maxRatio: 1.35, stepsUp: 5, smallRatio: 1.125, headingWeight: 400 },
+    effects: { shadowTint: 'neutral', shadowStrength: 0.7 },
+    overrides: {
+      light: { text: '#23261f', surface: '#f3f0eb', 'secondary-text': '#6d5f4e', 'text-muted': '#5b5f53', 'on-secondary': '#23261f', 'on-accent': '#23261f' },
+      dark: {
+        bg: '#171915', surface: '#23261f', text: '#efece4', 'text-muted': '#b9bcae',
+        primary: '#efece4', 'primary-text': '#efece4', 'on-primary': '#23261f', 'primary-hover': '#ffffff', 'primary-active': '#ffffff',
+        secondary: '#c9beb0', 'on-secondary': '#23261f', accent: '#cdbab2', 'on-accent': '#23261f',
+      },
+    },
+    plan: ['secondary', 'light', 'light', 'accent', 'surface', 'light', 'dark'],
+    layouts: ['putos-hero', 'putos-made', 'putos-soaps', 'putos-wear', 'putos-box', 'putos-post'],
+    site: { page: 'putos-home', header: 'header-putos', footer: 'footer-putos' },
+    tips: [
+      'Install WooCommerce first. It does the basket, the checkout and the payments; this kit is the shop window.',
+      'Give each product the same name as on the page (“Rose clay”), and its link works. Otherwise change the link under the picture.',
+      'Prices on the page are typed text: when you change one in WooCommerce, change it here too.',
+      'The soap pictures are 3D illustrations. Photograph the client’s products on one plain background, in the same light.',
+      'Ask the client to confirm delivery prices, the free delivery limit, returns and how long a product lasts.',
+    ],
+  },
+  {
+    id: 'lentyna',
+    group: 'shops',
+    name: 'Lentyna',
+    for: 'Shops in town: homeware, books, clothes, flowers',
+    palette: ['#33161a', '#ead9d0', '#f0b79c', '#6f504e'],
+    fonts: { heading: 'Familjen Grotesk', body: 'Familjen Grotesk' },
+    radius: 0,
+    type: { minBase: 18, maxBase: 18, minRatio: 1.22, maxRatio: 1.35, stepsUp: 5, smallRatio: 1.125, headingWeight: 500 },
+    effects: { shadowTint: 'neutral', shadowStrength: 0.7 },
+    overrides: {
+      light: { text: '#33161a', surface: '#f7f0ec', 'secondary-text': '#7d5647', 'accent-text': '#94502f', 'text-muted': '#6f504e', 'on-secondary': '#33161a', 'on-accent': '#33161a' },
+      dark: {
+        bg: '#1d0b0e', surface: '#33161a', text: '#f6ebe5', 'text-muted': '#cdb3ab',
+        primary: '#f0b79c', 'primary-text': '#f0b79c', 'on-primary': '#33161a', 'primary-hover': '#f7cfbb', 'primary-active': '#fbe0d3',
+        secondary: '#33161a', 'on-secondary': '#f6ebe5', 'secondary-hover': '#4a2228', 'secondary-active': '#4a2228',
+      },
+    },
+    plan: ['secondary', 'light', 'light', 'dark', 'light', 'secondary'],
+    layouts: ['lentyna-hero', 'lentyna-new', 'lentyna-help', 'lentyna-visit', 'lentyna-keep'],
+    site: { page: 'lentyna-home', header: 'header-lentyna', footer: 'footer-lentyna' },
+    tips: [
+      '“Open today until…” is read from the opening hours table: seven rows, Monday first, written like “10 to 18” or “Closed”. Change the table and the line follows.',
+      'It doesn’t know about public holidays. Change that day in the table, and change it back after.',
+      'Swap the six new things monthly, or delete the section. An old “new” shelf looks closed.',
+      'Ask the shop to confirm every promise: free wrapping, taking a lamp home, delivery day and price, keeping things for two days.',
+    ],
+  },
+  {
+    id: 'rida',
+    group: 'cars',
+    name: 'Rida',
+    for: 'Car dealers, used cars, garages, classic cars',
+    palette: ['#15171a', '#eceef0', '#8a9099', '#5c626b'],
+    fonts: { heading: 'Encode Sans Expanded', body: 'Encode Sans' },
+    radius: 0,
+    type: { minBase: 17, maxBase: 17, minRatio: 1.22, maxRatio: 1.35, stepsUp: 5, smallRatio: 1.125, headingWeight: 300 },
+    effects: { shadowTint: 'neutral', shadowStrength: 0.7 },
+    overrides: {
+      light: { text: '#15171a', surface: '#eceef0', 'secondary-text': '#565c65', 'accent-text': '#565c65', 'error-text': '#a01c1c', 'text-muted': '#565c65' },
+      dark: { bg: '#0f1012', surface: '#1a1c1f', text: '#f2f3f4', 'text-muted': '#b3b8bf', primary: '#eceef0', 'primary-text': '#eceef0', 'on-primary': '#15171a', 'primary-hover': '#ffffff', 'primary-active': '#ffffff', secondary: '#eceef0', 'on-secondary': '#15171a' },
+    },
+    plan: ['dark', 'light', 'dark', 'light', 'surface', 'dark'],
+    layouts: ['rida-hero', 'rida-stock', 'rida-drive', 'rida-check', 'rida-book'],
+    site: { page: 'rida-home', header: 'header-rida', footer: 'footer-rida' },
+    tips: [
+      'Replace every car picture with the dealer’s own cars before launch. These are stock photos and some show real makes: they must not look like cars for sale.',
+      'The list is edited by hand. When a car sells, change it here and in the “Which car?” list of the form.',
+      'Only keep “Known faults” if the dealer will really write them down for every car.',
+      'Ask the dealer to confirm the seven days, the 500 km and the two-day check. Those are promises customers can hold them to.',
+    ],
   },
   {
     id: 'portfolio',
