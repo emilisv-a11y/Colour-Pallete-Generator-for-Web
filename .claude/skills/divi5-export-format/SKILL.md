@@ -30,6 +30,14 @@ Learned from a real Divi 5 (5.19.0) "All presets" export the owner supplied. The
 - Global fonts are entries in `global_variables` with ids `--et_global_heading_font` / `--et_global_body_font` and type `fonts`. The app exports them (`globalFonts` option) and reads them back; only an import in the Variable Manager applies them. Selective updates never add them by themselves.
 - **Import the file twice:** Variable Manager (colours, sizes, fonts; overwrites) and page menu → Import (presets; existing colours win, changed presets arrive as "… imported" copies). In the Theme Builder, untick "Import Presets".
 
+## Variable groups and modes (`variable_configuration`)
+
+Seen in a Variable Manager export from the owner (28/12/2026); written by `src/lib/diviVariables.ts`.
+
+- Top-level key, per variable type: `{ colors: { groups, modes, defaultModeId }, numbers: { groups, modes } }`. Group `{ id: "vg-…", label, variableIds }`, mode `{ id: "vm-…", label, enabled, definitions: { "<id>": value } }`. A type without modes has `modes: []` and no `defaultModeId`.
+- That export has `presets: []`, a `variable_configuration_source` hash (origin unknown, we leave it out), colours listed a second time in `global_variables` (type `colors`), and a `variableConfiguration` copy on the first item of each type. We write only the top-level key.
+- Its groups and Dark mode were empty, so filled ones follow the 5.21 source notes in `divi5-theme-internals` and still need a real import. Also unknown: whether a second file with other `numbers` groups adds to the groups on the site or replaces them.
+
 ## References
 
 ```

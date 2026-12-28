@@ -27,6 +27,7 @@ import {
 import { downloadText, paletteSlug } from '../lib/exports'
 import { fontStack, loadFonts } from '../lib/fonts'
 import { DiffTab, OPEN_TAB_KEY, ReadSiteModal } from '../components/divi/RoundTrip'
+import { VariablesTab } from '../components/divi/Variables'
 import { DarkModeTab, LayoutsTab } from '../components/divi/LayoutsDark'
 import { simulateDeep, VisionSelect } from '../components/VisionSelect'
 import type { VisionId } from '../lib/color'
@@ -53,7 +54,7 @@ function save(key: string, v: unknown) {
   }
 }
 
-type Tab = 'starter' | 'import' | 'diff' | 'layouts' | 'dark' | 'planner' | 'css' | 'checklist'
+type Tab = 'starter' | 'import' | 'variables' | 'diff' | 'layouts' | 'dark' | 'planner' | 'css' | 'checklist'
 const TAB_KEY = 'd5wt:diviTab'
 
 /* ---------- Current Divi site ---------- */
@@ -597,6 +598,7 @@ export default function DiviPage() {
             items={[
               { id: 'starter', label: 'Starter pack' },
               { id: 'import', label: 'Import file' },
+              { id: 'variables', label: 'Variables' },
               ...(source ? [{ id: 'diff' as Tab, label: 'Site differences' }] : []),
               { id: 'layouts', label: 'Layouts' },
               { id: 'dark', label: 'Dark mode' },
@@ -607,6 +609,7 @@ export default function DiviPage() {
           />
           {shownTab === 'starter' && <StarterPackTab sys={sys} source={source} />}
           {shownTab === 'import' && <ImportTab sys={sys} source={source} />}
+          {shownTab === 'variables' && <VariablesTab sys={sys} source={source} />}
           {shownTab === 'diff' && source && <DiffTab sys={sys} source={source} />}
           {shownTab === 'layouts' && <LayoutsTab sys={sys} source={source} />}
           {shownTab === 'dark' && <DarkModeTab sys={sys} source={source} />}

@@ -39,12 +39,17 @@ export type DiviPreset = {
   [k: string]: unknown
 }
 export type DiviPresetGroup = { default: string; items: Record<string, DiviPreset> }
+export type DiviMode = { id: string; label: string; enabled: boolean; /** colour id → its value in this mode */ definitions: Record<string, string> }
+export type DiviVariableGroup = { id: string; label: string; variableIds: string[] }
+/** Folders and light/dark modes of one variable type in Divi's Variable Manager. */
+export type DiviVariableConfig = { groups: DiviVariableGroup[]; modes: DiviMode[]; defaultModeId?: string }
 export type DiviExport = {
   context: string
   data: unknown[]
   presets: { module: Record<string, DiviPresetGroup>; group: Record<string, DiviPresetGroup> }
   global_colors: [string, DiviColor][]
   global_variables: DiviVariable[]
+  variable_configuration?: { colors?: DiviVariableConfig; numbers?: DiviVariableConfig }
   page_settings_meta: unknown
   canvases: unknown[]
   components: unknown[]
@@ -104,7 +109,7 @@ export function stableId(seed: string) {
   return (s + 'a0b1c2d3e4').slice(0, 10)
 }
 
-const normLabel = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '')
+export const normLabel = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '')
 
 /* ---------- reading an existing export ---------- */
 
