@@ -36,7 +36,7 @@ Seen in a Variable Manager export from the owner (28/12/2026); written by `src/l
 
 - Top-level key, per variable type: `{ colors: { groups, modes, defaultModeId }, numbers: { groups, modes } }`. Group `{ id: "vg-…", label, variableIds }`, mode `{ id: "vm-…", label, enabled, definitions: { "<id>": value } }`. A type without modes has `modes: []` and no `defaultModeId`.
 - That export has `presets: []`, a `variable_configuration_source` hash (origin unknown, we leave it out), colours listed a second time in `global_variables` (type `colors`), and a `variableConfiguration` copy on the first item of each type. We write only the top-level key.
-- Its groups and Dark mode were empty, so filled ones follow the 5.21 source notes in `divi5-theme-internals` and still need a real import. Also unknown: whether a second file with other `numbers` groups adds to the groups on the site or replaces them.
+- Its groups and Dark mode were empty, so filled ones follow the 5.21 source notes in `divi5-theme-internals` and are not confirmed here item by item (the owner reports the import works fine, 28/12/2026). Not recorded: whether a second file with other `numbers` groups adds to the groups on the site or replaces them.
 
 ## References
 

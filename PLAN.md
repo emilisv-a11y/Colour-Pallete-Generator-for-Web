@@ -147,7 +147,7 @@ Tested 24/12/2026 on a clean WordPress 6.8 + Divi 5.21 site (Bistro kit):
 - [ ] On the owner's own site, with existing presets and content
 
 ## Divi opportunities (found in the Divi 5.21 source, not built)
-1. Native Light/Dark **variable modes** and variable folders: built as the Variables tab (28/12/2026, `lib/diviVariables.ts`). Still to check on real Divi: filled groups and modes, and whether importing the Typography and Layout files one after another keeps both groups. Not added to the import file or starter pack.
+1. Native Light/Dark **variable modes** and variable folders: built as the Variables tab (28/12/2026, `lib/diviVariables.ts`). The owner tested it on their own Divi site and reports it works fine (which checks were run is not recorded). Not added to the import file or starter pack.
 2. Ready-made sections for the owner's own Divi modules. The modules themselves are built in the owner's local "Divi 5 Plugins" workspace, not here.
 
 ## Ideas not built yet
