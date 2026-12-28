@@ -41,7 +41,7 @@ Rules:
 
 ## Kits with their own design (`src/data/kits/`, `src/data/kitEffects.ts`)
 
-Bistro, Counsel, Pamaina (SaaS), Pikselis (LED screens), Kregždė (sports club), Putos (online soap shop), Lentyna (homeware shop) and Rida (used cars) each have their own sections, page, header, footer, pictures, dark mode, CSS and scroll effects. No section is shared between kits, and no two kits may show prices, contact or footer the same way.
+Bistro, Counsel, Pamaina (SaaS), Pikselis (LED screens), Kregždė (sports club), Putos (online soap shop), Lentyna (homeware shop), Rida (used cars), Budi (IT support), Dešimt (private lessons) and Svoris (strength gym) each have their own sections, page, header, footer, pictures, dark mode, CSS and scroll effects. In an overlay hero (picture row + text row pulled up with a negative margin) give the text row `position:relative;z-index:2`: Divi rows are positioned, rows in the app preview are not, and the text disappears behind the picture there. No section is shared between kits, and no two kits may show prices, contact or footer the same way.
 
 - One file per kit: `sections`, `page`, `css`, optional `js`. Helpers (`wide`, `full`, `col`, `h`, `t`, `pic`, `btn`, `form`, `header`, `AIR`) are in `kits/base.ts`. `kitEffects.ts` collects them (`KIT_SECTIONS`, `KIT_PAGES`) and builds `kitCode(ids, sys, page)`. A starter kit points at its parts with `site: { page, header, footer }`.
 - **The CSS and script travel in the file itself**: one Code module "Styles and scroll effects (keep this)" (`k-code` section, zero height) at the top of every page/header/footer file with kit sections. Only page files carry the smooth-scroll library (`data/lenis.ts`, MIT, keep its notice).

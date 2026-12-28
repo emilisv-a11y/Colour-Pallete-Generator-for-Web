@@ -8,17 +8,20 @@ import type { SectionSpec } from '../lib/diviLayouts'
 import type { DesignSystem } from '../lib/system'
 import type { Kit, KitId } from './kits/base'
 import { bistro } from './kits/bistro'
+import { budi } from './kits/budi'
 import { club } from './kits/club'
+import { desimt } from './kits/desimt'
 import { law } from './kits/law'
 import { led } from './kits/led'
 import { lentyna } from './kits/lentyna'
 import { putos } from './kits/putos'
 import { rida } from './kits/rida'
 import { saas } from './kits/saas'
+import { svoris } from './kits/svoris'
 import { LENIS } from './lenis'
 
 export type { KitId }
-export const KITS: Kit[] = [bistro, law, saas, led, club, putos, lentyna, rida]
+export const KITS: Kit[] = [bistro, law, saas, led, club, putos, lentyna, rida, budi, desimt, svoris]
 export const KIT_SECTIONS: SectionSpec[] = KITS.flatMap((k) => k.sections.map((s) => ({ ...s, group: k.group, kit: k.id })))
 export const KIT_PAGES = KITS.map((k) => k.page)
 

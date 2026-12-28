@@ -34,3 +34,17 @@ The licence covers the photo, not car brands, logos or designs shown in it. **Th
 | home-stool | Ruslan Bardash | https://unsplash.com/photos/4kTbAMRAHtQ |
 | home-shelf | Vladimir Gladkov | https://unsplash.com/photos/d1hKXgFJUKw |
 | home-room | Kam Idris | https://unsplash.com/photos/wMzpa3WsDkI |
+| it-night | Tsuyoshi Kozu | https://unsplash.com/photos/8jvZNz5RNw0 |
+| it-dawn | Intricate Explorer | https://unsplash.com/photos/nt32yJjldKM |
+| it-laptop | Clay Banks | https://unsplash.com/photos/ZWfOEaNfelY |
+| it-cable | Claudio Schwarz | https://unsplash.com/photos/w0aMCZIW6Qc |
+| it-repair | Samsung Memory | https://unsplash.com/photos/fxKvHGDICcQ |
+| lesson-books | Asal Lotfi | https://unsplash.com/photos/8ePZbdxnpi0 |
+| lesson-writing | Quilia | https://unsplash.com/photos/Ak5c5VTch5E |
+| lesson-room | Ivan Aleksic | https://unsplash.com/photos/PDRFeeDniCk |
+| gym-hall | Ambitious Studio / Rick Barrett | https://unsplash.com/photos/w7jYaN7GqyA |
+| gym-grip | Ivan Pergasi | https://unsplash.com/photos/_P8ZuoU2kgA |
+| gym-back | Sven Mieke | https://unsplash.com/photos/jO6vBWX9h9Y |
+| gym-kettlebells | Heidi Erickson | https://unsplash.com/photos/CPSjcuuV8E8 |
+
+The `it-`, `lesson-` and `gym-` photo pages were opened on 26/12/2026. A wall portrait was removed from lesson-room, and weight labels from gym-kettlebells. The barbell and plates (gym-bar, gym-barbell, gym-plate-*) are our own 3D renders.
