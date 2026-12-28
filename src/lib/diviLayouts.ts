@@ -75,7 +75,7 @@ export type Row = {
   anchor?: string
 }
 export type SectionKind = 'light' | 'surface' | 'subtle' | 'brand' | 'secondary' | 'accent' | 'dark'
-export type LayoutGroup = 'cars' | 'tech' | 'sport' | 'basics' | 'landing' | 'shop' | 'restaurant' | 'advice' | 'trust' | 'media' | 'blog' | 'utility' | 'components'
+export type LayoutGroup = 'cars' | 'education' | 'tech' | 'sport' | 'basics' | 'landing' | 'shop' | 'restaurant' | 'advice' | 'trust' | 'media' | 'blog' | 'utility' | 'components'
 export type SectionSpec = { id: string; label: string; kind: SectionKind; rows: Row[]; part?: 'header' | 'footer'; group?: LayoutGroup; /** less or no space above and below */ pad?: 'tight' | 'none'; /** photo behind the whole section */ backdrop?: { photo: string; label: string }; anchor?: string; /** own space above and below (top, bottom) */ air?: [string, string]; cls?: string; /** needs this starter kit's styles and scroll effects (kitEffects.ts) */ kit?: KitId }
 
 const one = (items: Item[], card = false): Col => ({ width: '4_4', items, card })
@@ -238,8 +238,9 @@ export const LAYOUT_GROUPS: { id: LayoutGroup; label: string }[] = [
   { id: 'cars', label: 'Cars' },
   { id: 'restaurant', label: 'Restaurant & booking' },
   { id: 'advice', label: 'Law & advice' },
-  { id: 'tech', label: 'Software & LED screens' },
-  { id: 'sport', label: 'Sports club' },
+  { id: 'tech', label: 'Software, IT & LED screens' },
+  { id: 'education', label: 'Lessons & courses' },
+  { id: 'sport', label: 'Sports club & gym' },
   { id: 'trust', label: 'Services & trust' },
   { id: 'media', label: 'Media' },
   { id: 'blog', label: 'Blog & portfolio' },

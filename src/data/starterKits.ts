@@ -6,7 +6,7 @@ import type { TypeSettings } from '../lib/typography'
 import type { DesignSystem } from '../lib/system'
 import type { EffectSettings, ShadowTint } from '../lib/effects'
 
-export type KitGroup = 'food' | 'professional' | 'health' | 'shops' | 'tech' | 'sport' | 'cars'
+export type KitGroup = 'food' | 'professional' | 'health' | 'shops' | 'tech' | 'sport' | 'cars' | 'education'
 
 export type StarterKit = {
   id: string
@@ -32,7 +32,8 @@ export const KIT_GROUPS: { id: KitGroup; label: string }[] = [
   { id: 'food', label: 'Food & hospitality' },
   { id: 'professional', label: 'Professional services' },
   { id: 'tech', label: 'Software & technology' },
-  { id: 'sport', label: 'Sports clubs' },
+  { id: 'sport', label: 'Sports & fitness' },
+  { id: 'education', label: 'Lessons & courses' },
   { id: 'cars', label: 'Cars' },
   { id: 'health', label: 'Health & beauty' },
   { id: 'shops', label: 'Shops & creative' },
@@ -296,6 +297,78 @@ export const STARTER_KITS: StarterKit[] = [
       'The list is edited by hand. When a car sells, change it here and in the “Which car?” list of the form.',
       'Only keep “Known faults” if the dealer will really write them down for every car.',
       'Ask the dealer to confirm the seven days, the 500 km and the two-day check. Those are promises customers can hold them to.',
+    ],
+  },
+  {
+    id: 'budi',
+    group: 'tech',
+    name: 'Budi',
+    for: 'IT support, computer repair, network and security companies',
+    palette: ['#17222d', '#e6ebee', '#ffd98f', '#4f5d69'],
+    fonts: { heading: 'Geologica', body: 'Geologica' },
+    radius: 0,
+    type: { minBase: 17, maxBase: 17, minRatio: 1.22, maxRatio: 1.4, stepsUp: 5, smallRatio: 1.125, headingWeight: 200 },
+    effects: { shadowTint: 'neutral', shadowStrength: 0.7 },
+    overrides: {
+      light: { text: '#17222d', surface: '#e6ebee', 'secondary-text': '#4f5d69', 'accent-text': '#7a5200', 'error-text': '#a01c1c', 'text-muted': '#4f5d69' },
+      dark: { bg: '#0f1720', surface: '#1a2632', text: '#eef2f4', 'text-muted': '#b3bfc8', primary: '#e6ebee', 'primary-text': '#e6ebee', 'on-primary': '#17222d', 'primary-hover': '#ffffff', 'primary-active': '#ffffff', secondary: '#e6ebee', 'on-secondary': '#17222d' },
+    },
+    plan: ['dark', 'light', 'light', 'surface', 'light', 'dark'],
+    layouts: ['budi-hero', 'budi-say', 'budi-care', 'budi-fast', 'budi-price', 'budi-ask'],
+    site: { page: 'budi-home', header: 'header-budi', footer: 'footer-budi' },
+    tips: [
+      'Only promise nights if somebody really is on duty. For a daytime company, change the clock to a morning: the times come from the list in the first section.',
+      'Ask the client to confirm the answer times and what the price includes. Customers will hold them to both.',
+      'Swap the pictures for their own office and people when you have them.',
+      'Divi’s form sends a message. Agree who reads it, or the free visit is never booked.',
+    ],
+  },
+  {
+    id: 'desimt',
+    group: 'education',
+    name: 'Dešimt',
+    for: 'Tutors, language schools, after-school lessons, courses',
+    palette: ['#1c2a56', '#e8edf6', '#c22f2a', '#56618a'],
+    fonts: { heading: 'Newsreader', body: 'Schibsted Grotesk' },
+    radius: 0,
+    type: { minBase: 17, maxBase: 17, minRatio: 1.22, maxRatio: 1.4, stepsUp: 5, smallRatio: 1.125, headingWeight: 300 },
+    effects: { shadowTint: 'brand', shadowStrength: 0.7 },
+    overrides: {
+      light: { text: '#1c2a56', surface: '#e8edf6', 'secondary-text': '#56618a', 'text-muted': '#56618a' },
+      dark: { bg: '#10172e', surface: '#1b2548', text: '#eef1fa', 'text-muted': '#b6bfdb', primary: '#dfe6f8', 'primary-text': '#dfe6f8', 'on-primary': '#1c2a56', 'primary-hover': '#ffffff', 'primary-active': '#ffffff', secondary: '#dfe6f8', 'on-secondary': '#1c2a56' },
+    },
+    plan: ['surface', 'light', 'light', 'light', 'surface', 'light'],
+    layouts: ['desimt-hero', 'desimt-sum', 'desimt-prices', 'desimt-same', 'desimt-parents', 'desimt-try'],
+    site: { page: 'desimt-home', header: 'header-desimt', footer: 'footer-desimt' },
+    tips: [
+      'The sum is ordinary text, so you can swap it for another one or for a sentence with a grammar mistake. Keep the classes: “bad” is the circled line, “fix” its correction, “ten” the mark.',
+      'Change the subjects in two places: the price table and the form.',
+      'Ask the client to confirm the €10 trial, paying after each lesson and changing teachers. Those are promises to parents.',
+      'Ask for written permission before showing real pupils, and never show their names or marks.',
+    ],
+  },
+  {
+    id: 'svoris',
+    group: 'sport',
+    name: 'Svoris',
+    for: 'Gyms, personal trainers, crossfit, small training studios',
+    palette: ['#1b1d1e', '#e4e7e7', '#2a5288', '#4d5355'],
+    fonts: { heading: 'Sofia Sans Extra Condensed', body: 'Sofia Sans' },
+    radius: 0,
+    type: { minBase: 18, maxBase: 18, minRatio: 1.25, maxRatio: 1.42, stepsUp: 5, smallRatio: 1.125, headingWeight: 600 },
+    effects: { shadowTint: 'neutral', shadowStrength: 0.7 },
+    overrides: {
+      light: { text: '#1b1d1e', surface: '#e4e7e7', 'secondary-text': '#4d5355', 'error-text': '#a01c1c', 'text-muted': '#4d5355' },
+      dark: { bg: '#121414', surface: '#212425', text: '#f1f3f3', 'text-muted': '#b7bcbd', primary: '#e4e7e7', 'primary-text': '#e4e7e7', 'on-primary': '#1b1d1e', 'primary-hover': '#ffffff', 'primary-active': '#ffffff', secondary: '#e4e7e7', 'on-secondary': '#1b1d1e' },
+    },
+    plan: ['dark', 'surface', 'light', 'light', 'light', 'dark', 'light'],
+    layouts: ['svoris-hero', 'svoris-bar', 'svoris-six', 'svoris-week', 'svoris-first', 'svoris-pay', 'svoris-book'],
+    site: { page: 'svoris-home', header: 'header-svoris', footer: 'footer-svoris' },
+    tips: [
+      'Let a real coach set the weights and weeks. The numbers count up from the list in the barbell section, and people read them as a promise.',
+      'When the timetable changes, change it in two places: the table and the “When?” list in the form.',
+      'The form sends a message, it doesn’t reserve a place. Keep the sentence about writing back.',
+      'Swap the pictures for the gym’s own rooms and members, with their permission.',
     ],
   },
   {

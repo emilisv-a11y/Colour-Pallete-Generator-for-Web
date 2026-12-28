@@ -67,7 +67,7 @@ Stack: Vite, React, TypeScript, `culori` (colour maths), hash routing, static ho
 - [x] Kits redesign: Bistro and Counsel rebuilt with more white space, own 3D pictures, smooth scroll effects and large footers (24/12/2026, second version)
 - [x] New kits, round 1: Pamaina (SaaS), Pikselis (LED screens), Kregždė (sports club)
 - [x] Round 2: Putos (online soap shop, replaces "Fresh shop"), Lentyna (homeware shop), Rida (used cars)
-- [ ] Round 3: IT company, tuition, sports (gym or coach)
+- [x] Round 3: Budi (IT support), Dešimt (private lessons), Svoris (strength gym)
 - [ ] Round 4: media, portfolio (replaces "Studio"), personal
 - [ ] Later: café, consultant, spa, clinic in the same style
 
