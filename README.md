@@ -50,6 +50,7 @@ The full feature roadmap is in [PLAN.md](./PLAN.md).
 
 ## Phase 4 features (Divi 5)
 
+- **Variables:** colours, typography and layout for Divi's Variable Manager without any presets, as one file or one file each. Sorted into Variable Groups, with Light and Dark Variable Modes. Choose the 50–950 scales (same names as the import file) or tints, shades and tones calculated from Primary, Secondary and Accent.
 - **Your Divi site:** upload a presets export from Divi 5 to see its global colours (including linked and relative colours), variables and presets.
 - **Import file:** a Divi 5 JSON file with global colours (scales and semantic colours, linked so editing a scale colour in Divi updates the rest), number variables (fluid `text-*`, `space-*`, `radius-*` as `clamp()`), and presets for headings H1–H6, text, buttons, sections, and radius/padding option groups.
   - Merges with your uploaded export by name: existing ids are reused, default presets are kept, and every existing item that would change is listed (old → new), with an option to keep your current values instead.

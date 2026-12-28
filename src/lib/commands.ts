@@ -9,7 +9,7 @@ export const PAGES: { to: string; label: string; keywords?: string }[] = [
   { to: '/visualize', label: 'Visualizer', keywords: 'mockup landing page' },
   { to: '/system', label: 'Design system', keywords: 'roles scales tokens type' },
   { to: '/brand-kit', label: 'Brand kit', keywords: 'guidelines print pdf' },
-  { to: '/divi', label: 'Divi 5', keywords: 'import presets variables layouts dark mode' },
+  { to: '/divi', label: 'Divi 5', keywords: 'import presets variables groups modes layouts dark mode' },
   { to: '/contrast', label: 'Contrast checker', keywords: 'wcag accessibility' },
   { to: '/library', label: 'Library', keywords: 'saved palettes colours backup' },
   { to: '/projects', label: 'Projects', keywords: 'clients handoff' },
